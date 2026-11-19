@@ -59,6 +59,7 @@ export class DuplicateEventService {
               .map((module) => module.moduleKey),
           }),
         slug,
+        tx,
       );
 
       await this.audit.record({

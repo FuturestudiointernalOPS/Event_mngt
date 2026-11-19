@@ -129,7 +129,7 @@ export class EventsService {
         }
       }
 
-      return toDetail(await createWithFreeSlug(insert, slug));
+      return toDetail(await createWithFreeSlug(insert, slug, tx));
     });
   }
 
