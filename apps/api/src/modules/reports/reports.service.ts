@@ -7,6 +7,12 @@ import type {
 import { AppException } from '../../common/app-exception';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
 import { ReportsPortfolioRepository } from './reports-portfolio.repository';
+import {
+  capacityByEvent,
+  portfolioEventExtras,
+  toRecentRegistrations,
+  totalCapacity,
+} from './reports.portfolio.rules';
 import { ReportsRepository } from './reports.repository';
 import {
   buildEditionEntries,
@@ -120,16 +126,35 @@ export class ReportsService {
 
   organizationSummary(): Promise<OrganizationReport> {
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
-      const [events, counts, checkedIn] = await Promise.all([
-        this.portfolio.eventsForOrganization(tx, tenant.organizationId),
-        this.portfolio.organizationStatusCounts(tx, tenant.organizationId),
-        this.portfolio.countCheckIns(tx, tenant.organizationId),
-      ]);
+      const org = tenant.organizationId;
+      const [events, counts, checkedIn, badgesIssued, meetings, categories, recent] =
+        await Promise.all([
+          this.portfolio.eventsForOrganization(tx, org),
+          this.portfolio.organizationStatusCounts(tx, org),
+          this.portfolio.countCheckIns(tx, org),
+          this.portfolio.countIssuedBadges(tx, org),
+          this.portfolio.countMeetings(tx, org),
+          this.portfolio.activeCategoryCapacities(tx, org),
+          this.portfolio.recentRegistrations(tx, org, 5),
+        ]);
+
+      const capacities = capacityByEvent(categories);
+      const reportEvents = buildOrganizationEvents(events, counts).map((entry, index) => ({
+        ...entry,
+        ...portfolioEventExtras(events[index]!, capacities),
+      }));
 
       return {
         generatedAt: new Date().toISOString(),
-        totals: { ...buildOrganizationTotals(events, counts), checkedIn },
-        events: buildOrganizationEvents(events, counts),
+        totals: {
+          ...buildOrganizationTotals(events, counts),
+          checkedIn,
+          badgesIssued,
+          meetings,
+          capacity: totalCapacity(reportEvents),
+        },
+        events: reportEvents,
+        recentRegistrations: toRecentRegistrations(recent),
       };
     });
   }

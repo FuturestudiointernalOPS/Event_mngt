@@ -41,17 +41,17 @@ export const brandingSchema = z.object({
 export type Branding = z.infer<typeof brandingSchema>;
 
 export const DEFAULT_BRANDING: Branding = {
-  primaryColor: '#173F5F',
-  secondaryColor: '#206A8A',
-  accentColor: '#F5A623',
-  backgroundColor: '#FFFFFF',
-  surfaceColor: '#F5F7FA',
-  textColor: '#172B4D',
+  primaryColor: '#1B3F5F',
+  secondaryColor: '#406183',
+  accentColor: '#E8A33D',
+  backgroundColor: '#F6F8FA',
+  surfaceColor: '#FFFFFF',
+  textColor: '#14283B',
   colorMode: 'light',
   logoUrl: null,
   logoDarkUrl: null,
   faviconUrl: null,
-  borderRadius: '0.5rem',
+  borderRadius: '0.625rem',
 };
 
 export const updateBrandingRequestSchema = brandingSchema.partial();

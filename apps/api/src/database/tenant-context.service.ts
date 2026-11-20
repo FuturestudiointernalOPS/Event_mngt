@@ -16,6 +16,8 @@ export interface TenantContext {
   capabilities?: string[];
   /** Legacy permissions implied by the capabilities (compatibility only). */
   permissions: string[];
+  /** A platform administrator acting as support rather than as a member. */
+  support?: boolean;
   /** Correlation and origin of the request, when there is one (not set for jobs). */
   requestId?: string;
   ipAddress?: string;

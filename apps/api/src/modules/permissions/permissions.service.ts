@@ -4,6 +4,7 @@ import type { TenantAccess } from '../../common/types/authenticated-user';
 import { MemberStatus, OrganizationStatus } from '../../database/prisma-client';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
+import { toSupportAccess } from '../../common/access/support-access';
 import { toTenantAccess } from './permissions.mapper';
 
 /**
@@ -22,7 +23,46 @@ import { toTenantAccess } from './permissions.mapper';
 export class PermissionsService {
   constructor(private readonly tenantTransaction: TenantTransactionService) {}
 
-  async resolveTenantAccessBySlug(userId: string, slug: string): Promise<TenantAccess> {
+  /**
+   * `platformAdmin` lets a platform administrator who is not a member of the workspace in
+   * as support (docs/03). A member keeps their own role; only a missing membership falls
+   * back to support access, and only for a verified platform administrator.
+   */
+  async resolveTenantAccessBySlug(
+    userId: string,
+    slug: string,
+    platformAdmin = false,
+  ): Promise<TenantAccess> {
+    try {
+      return await this.resolveMemberAccessBySlug(userId, slug);
+    } catch (error) {
+      if (platformAdmin && isMembershipRequired(error)) {
+        return this.resolveSupportAccess(userId, slug);
+      }
+      throw error;
+    }
+  }
+
+  /** Any organisation, whatever its status: support must be able to look at a suspended one. */
+  private resolveSupportAccess(userId: string, slug: string): Promise<TenantAccess> {
+    return this.tenantTransaction.withPlatformAdmin(userId, async (tx) => {
+      const organization = await tx.organization.findFirst({
+        where: { slug },
+        select: { id: true, capabilities: { select: { capabilityKey: true } } },
+      });
+
+      if (!organization) {
+        throw membershipRequired();
+      }
+
+      return toSupportAccess(
+        organization.id,
+        organization.capabilities.map((entry) => entry.capabilityKey),
+      );
+    });
+  }
+
+  private async resolveMemberAccessBySlug(userId: string, slug: string): Promise<TenantAccess> {
     return this.tenantTransaction.withUserScope(userId, async (tx) => {
       const organization = await tx.organization.findFirst({
         where: { slug, status: OrganizationStatus.ACTIVE },
@@ -83,6 +123,10 @@ export class PermissionsService {
 
     return toTenantAccess(organizationId, membership);
   }
+}
+
+function isMembershipRequired(error: unknown): boolean {
+  return error instanceof AppException && error.code === 'membership_required';
 }
 
 function membershipRequired(): AppException {

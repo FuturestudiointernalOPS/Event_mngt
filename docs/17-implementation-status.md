@@ -36,10 +36,21 @@ upload and up to three colour overrides; anything left unset inherits the worksp
 **Public and staff.** Public event page, registration form and showcase; a staff check-in
 page with an offline queue and a manual fallback.
 
-**Platform.** A console that lists workspaces with their status and toggles the capabilities
-each workspace is entitled to. Creating a workspace on someone's behalf, suspend/reactivate
-buttons and an audited support summary are **not** in the screen; suspension exists in the
-API under `platform.organizations.manage`.
+**Platform.** The console at `/platform`, in four tabs: a **general dashboard** across every organisation (organisations, active members, events and registrations by status, participants, check-ins, live and upcoming events, latest registrations, most active organisations, recent activity), the **organisation list**, the **global audit log** (filter by organisation and action) and an **access overview** (platform administrators and each organisation's administrators). Details of the console: (platform administrators only; a platform administrator always lands there after sign-in, and a link appears in the workspace menu). It shows every organisation with its
+members, events and registrations, with search and a status filter; creates a workspace for a customer
+(an existing account becomes its owner); suspends and reactivates an organisation with a confirmation and an
+optional reason (suspension is audited in that organisation's log, hides its public pages and blocks its
+members); opens any organisation's workspace as support (see below); and switches each organisation's features on or off. An audited support summary is not in the
+screen. The first platform administrator is created with `npm run db:seed` (`SEED_ADMIN_EMAIL`,
+`SEED_ADMIN_PASSWORD`).
+
+**Platform support access.** A platform administrator can open the workspace of any organisation, whatever
+its status (suspended ones included), with the organisation administrator's rights limited by what the
+organisation is entitled to. It is the only way a non-member enters a tenant: the tenant guard falls back to
+it only when there is no membership and only for a verified platform administrator; a member keeps their own
+role. Every opening (`platform.support.entered`) and every change (`platform.support.action`, with method and
+path) is written to the customer's own audit log under the administrator's name; plain reads are not logged
+one by one. The workspace shows a support-mode banner.
 
 ## Where the build deliberately differs
 
@@ -51,6 +62,23 @@ API under `platform.organizations.manage`.
 | Event appearance | `banner_url` plus three nullable colour columns on the event; null means inherit | No backfill, and the editing screen can tell "set" from "inherits" |
 | Upload storage | Local disk by default (`local`), served by the API at `/static`; `console` only logs; `s3` has no adapter yet and falls back to console | One deployment, one server for the beta; the port is already in place for an object store |
 | Event slug changes | A unique violation is translated into a `slug_taken` conflict instead of leaking a database error | The user needs an actionable message |
+
+## Innovation Village concept: what was added to match the note
+
+- **Introduction queue in five steps.** Received (`REQUESTED`) > Under review (`ASSIGNED`) >
+  Approved > Introduced > Closed, plus Declined until introduced. Approval can be skipped
+  (an assigned request may be introduced directly). `CLOSED` records a final outcome.
+- **Post-event outcomes.** Funding, pilots, partnerships, mentorship and other results,
+  recorded against an event with an optional amount, date and profile. Capabilities
+  `outcomes.view` / `outcomes.manage`; a per-kind summary feeds the Outcomes tab.
+- **Public data wall.** `GET /public/events/:eventSlug/wall` returns anonymised live counts
+  (registered, checked in, meetings, introductions, outcomes) for a published public event;
+  `/e/:eventSlug/wall` shows them full screen and refreshes every ten seconds.
+- **Organiser dashboard** follows the Stitch design with real portfolio data (badges issued,
+  check-in rate, meetings, capacity gauge, latest registrations).
+
+Still open against the note: year-over-year comparison of people and innovations (edition
+comparison covers registrations only) and the P2 items (AI briefs, secure data room).
 
 ## Known limits
 

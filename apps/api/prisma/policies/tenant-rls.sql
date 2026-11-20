@@ -526,3 +526,35 @@ CREATE POLICY events_public_read ON events
 --   SELECT set_config('app.current_organization_id', '<tenant-a-uuid>', true);
 --   SELECT count(*) FROM events;                                 -- tenant A only
 -- COMMIT;
+
+ALTER TABLE event_outcomes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_outcomes FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_outcomes_tenant_isolation ON event_outcomes;
+CREATE POLICY event_outcomes_tenant_isolation ON event_outcomes
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
+-- Platform console: read-only, cross-organisation reads for the dashboard, the global audit
+-- log and the participant totals. Same flag as the other support reads above, set only by
+-- the dedicated platform-support scope for a verified platform administrator.
+DROP POLICY IF EXISTS people_platform_support_read ON people;
+CREATE POLICY people_platform_support_read ON people
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+DROP POLICY IF EXISTS check_ins_platform_support_read ON check_ins;
+CREATE POLICY check_ins_platform_support_read ON check_ins
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+DROP POLICY IF EXISTS audit_logs_platform_support_read ON audit_logs;
+CREATE POLICY audit_logs_platform_support_read ON audit_logs
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+-- The access overview names each organisation's administrators, which filters members by role.
+DROP POLICY IF EXISTS organization_roles_platform_support_read ON organization_roles;
+CREATE POLICY organization_roles_platform_support_read ON organization_roles
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+

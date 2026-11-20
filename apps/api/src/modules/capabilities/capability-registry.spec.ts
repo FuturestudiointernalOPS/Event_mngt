@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   ALL_CAPABILITY_KEYS,
@@ -129,16 +129,18 @@ describe('capability registry', () => {
     );
   });
 
-  it('backfills exactly the organisation capabilities in the migration', () => {
-    const migration = readFileSync(
-      resolve(process.cwd(), 'prisma/migrations/20261111090000_capabilities/migration.sql'),
-      'utf8',
-    );
-    const backfilled = [...migration.matchAll(/\('([a-z_]+(?:\.[a-z_]+)+)'\)/g)].map(
-      ([, key]) => key,
-    );
+  it('backfills exactly the organisation capabilities across the migrations', () => {
+    // The first migration entitles existing organisations to every capability it knew;
+    // later migrations add the entitlement for each capability introduced afterwards.
+    const root = resolve(process.cwd(), 'prisma/migrations');
+    const backfilled = readdirSync(root)
+      .map((name) => resolve(root, name, 'migration.sql'))
+      .filter((file) => existsSync(file))
+      .map((file) => readFileSync(file, 'utf8'))
+      .filter((sql) => sql.includes('"organization_capabilities"') && sql.includes('INSERT'))
+      .flatMap((sql) => [...sql.matchAll(/\('([a-z_]+(?:\.[a-z_]+)+)'\)/g)].map(([, key]) => key));
 
-    expect(backfilled.sort()).toEqual([...ORGANIZATION_CAPABILITY_KEYS].sort());
+    expect([...new Set(backfilled)].sort()).toEqual([...ORGANIZATION_CAPABILITY_KEYS].sort());
   });
 });
 

@@ -39,6 +39,11 @@ export interface TenantAccess {
   directCapabilities: string[];
   /** Legacy permissions implied by the effective capabilities (compatibility only). */
   permissions: string[];
+  /**
+   * True when a platform administrator entered the workspace without being a member: full
+   * administrator rights inside the organisation's entitlements, every entry audited.
+   */
+  support?: boolean;
 }
 
 /**

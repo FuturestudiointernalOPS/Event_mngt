@@ -54,6 +54,9 @@ export const CAPABILITY_KEYS = {
   introductionsView: 'introductions.view',
   introductionsManage: 'introductions.manage',
 
+  outcomesView: 'outcomes.view',
+  outcomesManage: 'outcomes.manage',
+
   reportsView: 'reports.view',
   reportsExport: 'reports.export',
 

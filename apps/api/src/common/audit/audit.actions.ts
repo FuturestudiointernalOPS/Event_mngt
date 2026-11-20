@@ -27,6 +27,8 @@ export const AUDIT_ACTIONS = {
   organizationSuspended: 'organization.suspended',
   organizationReactivated: 'organization.reactivated',
   platformOrganizationViewed: 'platform.organization.viewed',
+  platformSupportEntered: 'platform.support.entered',
+  platformSupportAction: 'platform.support.action',
   registrationSubmitted: 'registration.submitted',
   personErased: 'person.erased',
   retentionPurged: 'retention.purged',

@@ -78,6 +78,12 @@ export class RegistrationsErasureRepository {
       },
       data: { status: RegistrationStatus.CANCELLED },
     });
+    // An erased person must not keep a usable badge: it would otherwise stay ISSUED (and be
+    // counted as issued) while its registration is cancelled.
+    await tx.badge.updateMany({
+      where: { organizationId, registrationId: { in: registrationIds }, status: 'ISSUED' },
+      data: { status: 'REVOKED', revokedAt: new Date() },
+    });
     const updated = await tx.person.updateMany({
       where: { id: personId, organizationId },
       data: erasedPerson(personId),

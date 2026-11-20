@@ -61,6 +61,8 @@ export const RATE_LIMIT_BUDGETS = {
     registration: [
       { bucket: 'public-registration', key: 'ip', limit: 120, windowSeconds: 60 },
     ],
+    /** A data wall polls every few seconds; this leaves room for a screen and a few viewers. */
+    wall: [{ bucket: 'public-wall', key: 'ip', limit: 60, windowSeconds: 60 }],
   },
   /** The participant space is reached with a secret link, so budgets key on the address. */
   participant: {

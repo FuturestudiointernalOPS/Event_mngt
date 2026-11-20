@@ -20,6 +20,10 @@ import { HealthModule } from '../../modules/health/health.module';
 import { routes as healthRoutes } from '../../modules/health/routes';
 import { IntroductionsModule } from '../../modules/introductions/introductions.module';
 import { routes as introductionRoutes } from '../../modules/introductions/routes';
+import { OutcomesModule } from '../../modules/outcomes/outcomes.module';
+import { routes as outcomeRoutes } from '../../modules/outcomes/routes';
+import { WallModule } from '../../modules/wall/wall.module';
+import { routes as wallRoutes } from '../../modules/wall/routes';
 import { MeetingsModule } from '../../modules/meetings/meetings.module';
 import { routes as meetingRoutes } from '../../modules/meetings/routes';
 import { MembershipsModule } from '../../modules/memberships/memberships.module';
@@ -65,6 +69,8 @@ export const MODULES: Array<Type<unknown>> = [
   EventsModule,
   HealthModule,
   IntroductionsModule,
+  OutcomesModule,
+  WallModule,
   MeetingsModule,
   MembershipsModule,
   ModuleRegistryModule,
@@ -90,6 +96,8 @@ export const CATALOGUES: Record<string, RouteDefinition[]> = {
   events: eventRoutes,
   health: healthRoutes,
   introductions: introductionRoutes,
+  outcomes: outcomeRoutes,
+  wall: wallRoutes,
   meetings: meetingRoutes,
   memberships: membershipRoutes,
   'module-registry': moduleRegistryRoutes,

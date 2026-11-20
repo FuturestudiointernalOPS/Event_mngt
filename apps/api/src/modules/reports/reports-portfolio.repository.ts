@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
 import type { EventRow, EventStatusCountRow } from './reports.rules';
+import type { PortfolioEventRow, RecentRegistrationRow } from './reports.portfolio.rules';
 
 export interface EventLocationRow {
   id: string;
@@ -31,7 +32,7 @@ export class ReportsPortfolioRepository {
   eventsForOrganization(
     tx: TenantPrismaClient,
     organizationId: string,
-  ): Promise<EventRow[]> {
+  ): Promise<PortfolioEventRow[]> {
     return tx.event.findMany({
       where: { organizationId },
       orderBy: [{ startsAt: 'desc' }, { name: 'asc' }],
@@ -41,7 +42,51 @@ export class ReportsPortfolioRepository {
         slug: true,
         status: true,
         startsAt: true,
+        endsAt: true,
+        venueName: true,
+        bannerUrl: true,
         parentEventId: true,
+      },
+    });
+  }
+
+  activeCategoryCapacities(
+    tx: TenantPrismaClient,
+    organizationId: string,
+  ): Promise<{ eventId: string; capacity: number | null }[]> {
+    return tx.participantCategory.findMany({
+      where: { organizationId, isActive: true },
+      select: { eventId: true, capacity: true },
+    });
+  }
+
+  countIssuedBadges(tx: TenantPrismaClient, organizationId: string): Promise<number> {
+    return tx.badge.count({ where: { organizationId, status: 'ISSUED' } });
+  }
+
+  countMeetings(tx: TenantPrismaClient, organizationId: string): Promise<number> {
+    return tx.meeting.count({
+      where: { organizationId, status: { in: ['ACCEPTED', 'COMPLETED'] } },
+    });
+  }
+
+  recentRegistrations(
+    tx: TenantPrismaClient,
+    organizationId: string,
+    take: number,
+  ): Promise<RecentRegistrationRow[]> {
+    return tx.registration.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+      take,
+      select: {
+        id: true,
+        eventId: true,
+        status: true,
+        createdAt: true,
+        event: { select: { name: true } },
+        category: { select: { name: true } },
+        person: { select: { firstName: true, lastName: true, organizationName: true } },
       },
     });
   }

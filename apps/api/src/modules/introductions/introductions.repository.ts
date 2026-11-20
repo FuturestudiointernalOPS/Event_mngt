@@ -234,7 +234,9 @@ export class IntroductionsRepository {
       include: REQUEST_INCLUDE,
     });
 
-    await this.appendHistory(tx, input);
+    // The history row takes the transition's identity, not the row update's `data`.
+    const { data: _update, ...entry } = input;
+    await this.appendHistory(tx, entry);
 
     return row;
   }

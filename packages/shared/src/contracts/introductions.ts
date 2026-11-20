@@ -11,7 +11,9 @@ import { paginationQuerySchema, uuidSchema } from './common';
 export const introductionStatusSchema = z.enum([
   'REQUESTED',
   'ASSIGNED',
+  'APPROVED',
   'INTRODUCED',
+  'CLOSED',
   'DECLINED',
 ]);
 
@@ -86,6 +88,15 @@ export const updateIntroductionRequestSchema = z.union([
   z.object({
     action: z.literal('decline'),
     outcome: z.enum(['NO_MATCH', 'DECLINED']),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  z.object({
+    action: z.literal('approve'),
+    notes: z.string().trim().max(1000).optional(),
+  }),
+  z.object({
+    action: z.literal('close'),
+    outcome: z.enum(['CONNECTED', 'FOLLOW_UP', 'NO_MATCH']),
     notes: z.string().trim().max(1000).optional(),
   }),
   z.object({

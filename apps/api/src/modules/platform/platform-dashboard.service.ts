@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common';
+import type {
+  PlatformAccess,
+  PlatformAuditEntry,
+  PlatformAuditQuery,
+  PlatformDashboard,
+} from '@event-platform/shared';
+import type { PaginatedResult } from '../../common/types/authenticated-user';
+import { TenantTransactionService } from '../../database/tenant-transaction.service';
+import {
+  toAccess,
+  toAuditEntries,
+  toLiveEvents,
+  toRecentRegistrations,
+  toTopOrganizations,
+  toTotals,
+} from './platform-dashboard.mapper';
+import { PlatformDashboardRepository } from './platform-dashboard.repository';
+
+const ACTIVITY_ITEMS = 10;
+
+/** The platform console's read models, built inside the read-only platform-support scope. */
+@Injectable()
+export class PlatformDashboardService {
+  constructor(
+    private readonly tenantTransaction: TenantTransactionService,
+    private readonly repository: PlatformDashboardRepository,
+  ) {}
+
+  dashboard(actorUserId: string): Promise<PlatformDashboard> {
+    return this.tenantTransaction.withPlatformSupport(actorUserId, async (tx) => {
+      const [totals, live, registrations, top, activity] = await Promise.all([
+        this.repository.totals(tx),
+        this.repository.liveEvents(tx, new Date()),
+        this.repository.recentRegistrations(tx),
+        this.repository.topOrganizations(tx),
+        this.repository.recentActivity(tx, ACTIVITY_ITEMS),
+      ]);
+
+      return {
+        generatedAt: new Date().toISOString(),
+        totals: toTotals(totals),
+        liveEvents: toLiveEvents(live),
+        recentRegistrations: toRecentRegistrations(registrations),
+        topOrganizations: toTopOrganizations(top),
+        recentActivity: toAuditEntries(activity).map((entry) => ({
+          id: entry.id,
+          createdAt: entry.createdAt,
+          action: entry.action,
+          organizationName: entry.organizationName,
+          organizationSlug: entry.organizationSlug,
+          actorEmail: entry.actorEmail,
+        })),
+      };
+    });
+  }
+
+  audit(query: PlatformAuditQuery, actorUserId: string): Promise<PaginatedResult<PlatformAuditEntry>> {
+    return this.tenantTransaction.withPlatformSupport(actorUserId, async (tx) => {
+      const { rows, total } = await this.repository.auditPage(tx, query);
+      return { items: toAuditEntries(rows), page: query.page, pageSize: query.pageSize, total };
+    });
+  }
+
+  access(actorUserId: string): Promise<PlatformAccess> {
+    return this.tenantTransaction.withPlatformSupport(actorUserId, async (tx) => {
+      const [admins, organizations] = await Promise.all([
+        this.repository.platformAdmins(),
+        this.repository.organizationAdmins(tx),
+      ]);
+      return toAccess(admins, organizations);
+    });
+  }
+}

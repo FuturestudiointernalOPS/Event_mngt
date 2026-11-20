@@ -35,17 +35,51 @@ describe('introduction state machine', () => {
     ).toThrowError(expect.objectContaining({ code: 'invalid_transition' }));
   });
 
-  it('keeps introduced and declined terminal', () => {
-    for (const status of [
+  it('follows Received > Under review > Approved > Introduced > Closed', () => {
+    expect(assertIntroductionTransition(IntroductionStatus.ASSIGNED, 'approve')).toBe(
+      IntroductionStatus.APPROVED,
+    );
+    expect(assertIntroductionTransition(IntroductionStatus.APPROVED, 'introduce')).toBe(
       IntroductionStatus.INTRODUCED,
+    );
+    expect(assertIntroductionTransition(IntroductionStatus.INTRODUCED, 'close')).toBe(
+      IntroductionStatus.CLOSED,
+    );
+  });
+
+  it('lets an approved request still be declined, but not an introduced one', () => {
+    expect(assertIntroductionTransition(IntroductionStatus.APPROVED, 'decline')).toBe(
       IntroductionStatus.DECLINED,
-    ]) {
-      for (const action of ['assign', 'decline', 'introduce'] as const) {
+    );
+    expect(() =>
+      assertIntroductionTransition(IntroductionStatus.INTRODUCED, 'decline'),
+    ).toThrowError(expect.objectContaining({ code: 'invalid_transition' }));
+  });
+
+  it('refuses to approve a request nobody has reviewed, or to close one not introduced', () => {
+    expect(() =>
+      assertIntroductionTransition(IntroductionStatus.REQUESTED, 'approve'),
+    ).toThrowError(expect.objectContaining({ code: 'invalid_transition' }));
+    expect(() =>
+      assertIntroductionTransition(IntroductionStatus.ASSIGNED, 'close'),
+    ).toThrowError(expect.objectContaining({ code: 'invalid_transition' }));
+  });
+
+  it('keeps closed and declined terminal', () => {
+    for (const status of [IntroductionStatus.CLOSED, IntroductionStatus.DECLINED]) {
+      for (const action of ['assign', 'approve', 'decline', 'introduce', 'close'] as const) {
         expect(() => assertIntroductionTransition(status, action)).toThrowError(
           expect.objectContaining({ code: 'invalid_transition' }),
         );
       }
     }
+  });
+
+  it('records a closing outcome only on a closed request', () => {
+    expect(() => assertOutcomeForStatus(IntroductionStatus.CLOSED, 'NO_MATCH')).not.toThrow();
+    expect(() => assertOutcomeForStatus(IntroductionStatus.APPROVED, 'CONNECTED')).toThrowError(
+      expect.objectContaining({ code: 'invalid_outcome' }),
+    );
   });
 
   it('refuses a second assignment', () => {

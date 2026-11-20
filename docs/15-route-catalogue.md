@@ -50,6 +50,7 @@ see `docs/16-capability-authorization.md`.
 | capabilities | DELETE | `/platform/organizations/:organizationId/capabilities/:capabilityKey` | `platform.organizations.manage` | `PlatformCapabilitiesController.revoke` |
 | check-in | POST | `/workspaces/:slug/events/:eventId/check-ins` | `check_in.operate` | `CheckInsController.record` |
 | check-in | POST | `/workspaces/:slug/events/:eventId/check-ins/sync` | `check_in.operate` | `CheckInsController.sync` |
+| check-in | GET | `/workspaces/:slug/events/:eventId/check-ins/search` | `check_in.operate` | `CheckInsController.search` |
 | check-in | GET | `/workspaces/:slug/events/:eventId/check-ins` | `check_in.view` | `CheckInsController.list` |
 | check-in | GET | `/workspaces/:slug/events/:eventId/check-ins/summary` | `check_in.view` | `CheckInsController.summary` |
 | consent | GET | `/workspaces/:slug/events/:eventId/consent-documents` | `registrations.view_consent` | `ConsentController.list` |
@@ -73,6 +74,11 @@ see `docs/16-capability-authorization.md`.
 | introductions | POST | `/workspaces/:slug/events/:eventId/introductions` | `introductions.manage` | `IntroductionsController.create` |
 | introductions | GET | `/workspaces/:slug/events/:eventId/introductions/:introductionId` | `introductions.view` | `IntroductionsController.detail` |
 | introductions | PATCH | `/workspaces/:slug/events/:eventId/introductions/:introductionId` | `introductions.manage` | `IntroductionsController.update` |
+| outcomes | GET | `/workspaces/:slug/events/:eventId/outcomes` | `outcomes.view` | `OutcomesController.list` |
+| outcomes | POST | `/workspaces/:slug/events/:eventId/outcomes` | `outcomes.manage` | `OutcomesController.create` |
+| outcomes | PATCH | `/workspaces/:slug/events/:eventId/outcomes/:outcomeId` | `outcomes.manage` | `OutcomesController.update` |
+| outcomes | DELETE | `/workspaces/:slug/events/:eventId/outcomes/:outcomeId` | `outcomes.manage` | `OutcomesController.remove` |
+| wall | GET | `/public/events/:eventSlug/wall` | — | `WallController.forEvent` |
 | meetings | GET | `/workspaces/:slug/events/:eventId/meetings` | `meetings.view` | `MeetingsController.list` |
 | meetings | POST | `/workspaces/:slug/events/:eventId/meetings` | `meetings.manage` | `MeetingsController.propose` |
 | meetings | PATCH | `/workspaces/:slug/events/:eventId/meetings/:meetingId` | `meetings.manage` | `MeetingsController.update` |
@@ -106,6 +112,9 @@ see `docs/16-capability-authorization.md`.
 | platform | GET | `/platform/organizations/:organizationId` | `platform.organizations.manage` | `PlatformOrganizationsController.detail` |
 | platform | POST | `/platform/organizations` | `platform.organizations.manage` | `PlatformOrganizationsController.create` |
 | platform | PATCH | `/platform/organizations/:organizationId/status` | `platform.organizations.manage` | `PlatformOrganizationsController.updateStatus` |
+| platform | GET | `/platform/dashboard` | `platform.organizations.manage` | `PlatformDashboardController.dashboard` |
+| platform | GET | `/platform/audit` | `platform.organizations.manage` | `PlatformDashboardController.audit` |
+| platform | GET | `/platform/access` | `platform.organizations.manage` | `PlatformDashboardController.access` |
 | profiles | GET | `/workspaces/:slug/events/:eventId/profiles` | `profiles.view` | `ParticipantProfilesController.list` |
 | profiles | GET | `/workspaces/:slug/events/:eventId/profiles/:profileId` | `profiles.view` | `ParticipantProfilesController.detail` |
 | profiles | PUT | `/workspaces/:slug/events/:eventId/registrations/:registrationId/profile` | `profiles.edit` | `ParticipantProfilesController.upsert` |

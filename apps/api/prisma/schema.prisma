@@ -152,10 +152,20 @@ enum MeetingOutcome {
   FOLLOW_UP
 }
 
+enum OutcomeKind {
+  FUNDING
+  PILOT
+  PARTNERSHIP
+  MENTORSHIP
+  OTHER
+}
+
 enum IntroductionStatus {
   REQUESTED
   ASSIGNED
+  APPROVED
   INTRODUCED
+  CLOSED
   DECLINED
 }
 
@@ -294,6 +304,7 @@ model Organization {
   reportExports        ReportExport[]
 
   @@map("organizations")
+  eventOutcomes EventOutcome[]
 }
 
 model OrganizationMember {
@@ -513,6 +524,7 @@ model Event {
   @@index([organizationId, status])
   @@index([organizationId, startsAt])
   @@map("events")
+  outcomes EventOutcome[]
 }
 
 /// Modules enabled for one event. Disabling never deletes history.
@@ -789,6 +801,7 @@ model ParticipantProfile {
 
   @@index([organizationId, eventId, moderationStatus])
   @@map("participant_profiles")
+  outcomes EventOutcome[]
 }
 
 /// The workspace's own listing. One per organisation, not per event.
@@ -1056,4 +1069,30 @@ model AuditLog {
   @@index([organizationId, createdAt])
   @@index([targetType, targetId])
   @@map("audit_logs")
+}
+
+/// A result the village follows up after an event: funding, a pilot, a partnership,
+/// mentorship. Optionally tied to the profile it concerns and the introduction behind it.
+model EventOutcome {
+  id               String      @id @default(uuid()) @db.Uuid
+  organizationId   String      @map("organization_id") @db.Uuid
+  eventId          String      @map("event_id") @db.Uuid
+  kind             OutcomeKind
+  title            String
+  profileId        String?     @map("profile_id") @db.Uuid
+  introductionId   String?     @map("introduction_id") @db.Uuid
+  amountCents      Int?        @map("amount_cents")
+  currency         String?
+  notes            String?
+  occurredOn       DateTime?   @map("occurred_on") @db.Date
+  recordedByUserId String?     @map("recorded_by_user_id") @db.Uuid
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  profile      ParticipantProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, eventId, kind])
+  @@map("event_outcomes")
 }
