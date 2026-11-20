@@ -23,9 +23,6 @@ const COLOR_FIELDS: Array<{ key: ColorKey; label: string }> = [
   { key: 'primaryColor', label: 'Primary' },
   { key: 'secondaryColor', label: 'Secondary' },
   { key: 'accentColor', label: 'Accent' },
-  { key: 'backgroundColor', label: 'Background' },
-  { key: 'surfaceColor', label: 'Surface' },
-  { key: 'textColor', label: 'Text' },
 ];
 
 /**
@@ -94,20 +91,20 @@ export default function BrandingSettingsPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-brand-text">
+        <h1 className="text-3xl font-semibold tracking-tight text-brand-text">
           {t('workspace.branding.title')}
         </h1>
-        <p className="mt-1 text-sm text-brand-text/70">
+        <p className="mt-1 text-sm text-muted">
           {t('workspace.branding.subtitle')}
         </p>
       </div>
 
-      <section className="rounded-brand border border-brand-primary/10 bg-white p-5">
+      <section className="rounded-card border border-line bg-brand-surface p-5">
         <BrandAssetUploads slug={slug} />
       </section>
 
       <form
-        className="space-y-4 rounded-brand border border-brand-primary/10 bg-white p-5"
+        className="space-y-4 rounded-card border border-line bg-brand-surface p-5"
         onSubmit={(event) => {
           event.preventDefault();
           saveMutation.mutate({
@@ -133,7 +130,7 @@ export default function BrandingSettingsPage(): JSX.Element {
                 aria-label={label}
                 value={String(form[key] ?? '#000000')}
                 onChange={(event) => updateColor(key, event.target.value)}
-                className="h-10 w-14 cursor-pointer rounded border border-brand-primary/20"
+                className="h-10 w-14 cursor-pointer rounded border border-line-strong"
               />
               <Field label={label} htmlFor={`color-${key}`}>
                 <Input
@@ -173,7 +170,7 @@ export default function BrandingSettingsPage(): JSX.Element {
         </div>
 
         {warnings.length > 0 ? (
-          <ul role="status" className="space-y-1 rounded-brand bg-amber-50 p-3 text-xs text-amber-800">
+          <ul role="status" className="space-y-1 rounded-brand bg-warning-soft p-3 text-xs text-warning-text">
             {warnings.map((warning) => (
               <li key={warning.pair}>
                 {t('workspace.branding.contrastWarning', {
@@ -187,7 +184,7 @@ export default function BrandingSettingsPage(): JSX.Element {
         ) : null}
 
         {saveMutation.isError ? (
-          <p role="alert" className="text-sm font-medium text-red-600">
+          <p role="alert" className="text-sm font-medium text-danger">
             {saveMutation.error instanceof ApiRequestError
               ? saveMutation.error.message
               : t('common.error')}
@@ -195,7 +192,7 @@ export default function BrandingSettingsPage(): JSX.Element {
         ) : null}
 
         {saved ? (
-          <p role="status" className="text-sm font-medium text-emerald-700">
+          <p role="status" className="text-sm font-medium text-success">
             {t('workspace.branding.saved')}
           </p>
         ) : null}

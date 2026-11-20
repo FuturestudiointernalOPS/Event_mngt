@@ -37,13 +37,13 @@ export default function SecurityPage(): JSX.Element {
 
   return (
     <AuthCard title={t('mfa.title')}>
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
       {enabled === null ? <p role="status">{t('common.loading')}</p> : null}
 
       {codes ? (
         <div className="space-y-3">
           <p className="text-sm font-medium">{t('mfa.saveCodes')}</p>
-          <ul className="grid grid-cols-2 gap-1 rounded-brand bg-brand-surface p-3 font-mono text-sm">
+          <ul className="grid grid-cols-2 gap-1 rounded-brand bg-brand-background p-3 font-mono text-sm">
             {codes.map((c) => <li key={c}>{c}</li>)}
           </ul>
           <Button className="w-full" onClick={() => { setCodes(null); setSetup(null); setCode(''); void load(); }}>{t('mfa.savedThem')}</Button>
@@ -63,12 +63,12 @@ export default function SecurityPage(): JSX.Element {
         </form>
       ) : enabled ? (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void run(async () => { await authApi.mfaDisable(code); setCode(''); await load(); }); }}>
-          <p role="status" className="text-sm font-medium text-green-700">{t('mfa.on')} · {t('mfa.codesLeft', { count: left })}</p>
+          <p role="status" className="text-sm font-medium text-success">{t('mfa.on')} · {t('mfa.codesLeft', { count: left })}</p>
           <Field label={t('mfa.codeToDisable')} htmlFor="mfa-off"><Input id="mfa-off" required value={code} onChange={(e) => setCode(e.target.value)} /></Field>
           <Button type="submit" variant="danger" className="w-full">{t('mfa.disable')}</Button>
         </form>
       ) : null}
-      <Link to="/" className="block text-center text-sm text-brand-primary underline">{t('common.back')}</Link>
+      <Link to="/" className="block text-center text-sm text-brand-link underline">{t('common.back')}</Link>
     </AuthCard>
   );
 }

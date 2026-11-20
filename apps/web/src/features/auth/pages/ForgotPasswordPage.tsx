@@ -38,7 +38,7 @@ export default function ForgotPasswordPage(): JSX.Element {
           </Button>
         </form>
       )}
-      <Link to="/login" className="block text-center text-sm text-brand-primary underline">
+      <Link to="/login" className="block text-center text-sm text-brand-link underline">
         {t('auth.signIn')}
       </Link>
     </AuthCard>

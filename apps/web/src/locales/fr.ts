@@ -1,5 +1,8 @@
 import type { TranslationKey } from './en';
 import { frFeatures } from './fr.features';
+import { frDashboard } from './fr.dashboard';
+import { frForms } from './fr.forms';
+import { frPlatform } from './fr.platform';
 
 export const fr: Record<TranslationKey, string> = {
   'app.name': 'Plateforme Événementielle',
@@ -115,4 +118,7 @@ export const fr: Record<TranslationKey, string> = {
   'notFound.title': 'Page introuvable',
   'notFound.body': 'La page que vous cherchez n’existe pas.',
   ...frFeatures,
+  ...frDashboard,
+  ...frForms,
+  ...frPlatform,
 };

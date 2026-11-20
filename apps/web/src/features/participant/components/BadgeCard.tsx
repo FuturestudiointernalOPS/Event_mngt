@@ -14,11 +14,11 @@ export function BadgeCard({ payload, name, category, reference }: { payload: str
   }, [payload]);
 
   return (
-    <div className="mx-auto w-full max-w-xs rounded-brand border border-brand-primary/20 bg-white p-5 text-center shadow-sm">
-      {src ? <img src={src} alt={`QR ${reference}`} className="mx-auto h-64 w-64" /> : <div className="mx-auto h-64 w-64 animate-pulse bg-brand-surface" />}
+    <div className="mx-auto w-full max-w-xs rounded-brand border border-line-strong bg-white p-5 text-center shadow-sm">
+      {src ? <img src={src} alt={`QR ${reference}`} className="mx-auto h-64 w-64" /> : <div className="mx-auto h-64 w-64 animate-pulse bg-brand-background" />}
       <p className="mt-3 text-lg font-semibold">{name}</p>
-      {category ? <p className="text-sm text-brand-text/70">{category}</p> : null}
-      <p className="mt-1 font-mono text-xs text-brand-text/70">{reference}</p>
+      {category ? <p className="text-sm text-muted">{category}</p> : null}
+      <p className="mt-1 font-mono text-xs text-muted">{reference}</p>
     </div>
   );
 }

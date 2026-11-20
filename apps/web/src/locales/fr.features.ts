@@ -2,6 +2,10 @@
 export const frFeatures = {
   'auth.forgotSent': 'Si un compte existe pour cette adresse, un lien de réinitialisation vient d\'être envoyé.',
   'auth.forgotTitle': 'Réinitialiser votre mot de passe',
+  'nav.theme': 'Thème de marque',
+  'nav.themeActive': 'Actif',
+  'auth.showPassword': 'Afficher',
+  'auth.hidePassword': 'Masquer',
   'auth.newPassword': 'Nouveau mot de passe (12 caractères ou plus)',
   'auth.resetTitle': 'Choisir un nouveau mot de passe',
   'auth.sendLink': 'Envoyer le lien',

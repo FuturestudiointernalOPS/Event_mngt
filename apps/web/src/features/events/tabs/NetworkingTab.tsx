@@ -5,7 +5,7 @@ import type { IntroductionRequest, Meeting } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/field';
-import { Pill, Section } from '@/components/ui/section';
+import { Pill, Section, toneForStatus } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
@@ -71,6 +71,19 @@ export default function NetworkingTab(): JSX.Element {
     onSuccess: () => { setError(null); reloadIntros(); },
     onError,
   });
+  const step = useMutation({
+    mutationFn: (input: { id: string; action: 'approve' | 'close' }) =>
+      staffOpsApi.updateIntroduction(
+        slug,
+        eventId,
+        input.id,
+        input.action === 'approve'
+          ? { action: 'approve', notes: notes[input.id] }
+          : { action: 'close', outcome: 'CONNECTED', notes: notes[input.id] },
+      ),
+    onSuccess: () => { setError(null); reloadIntros(); },
+    onError,
+  });
   const answerMeeting = useMutation({
     mutationFn: (input: { id: string; action: 'accept' | 'decline' | 'cancel' }) =>
       staffOpsApi.updateMeeting(slug, eventId, input.id, { action: input.action }),
@@ -93,9 +106,9 @@ export default function NetworkingTab(): JSX.Element {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="max-w-xl">
           <p className="text-sm font-medium">{row.requestingProfile.displayName}</p>
-          <p className="text-xs text-brand-text/70">{row.reason}</p>
-          <p className="text-xs text-brand-text/70">{t('intro.offers')}: {row.offeredHelp}</p>
-          {row.outcome ? <p className="text-xs text-brand-text/70">{t('intro.outcome')}: {statusLabel(row.outcome)}</p> : null}
+          <p className="text-xs text-muted">{row.reason}</p>
+          <p className="text-xs text-muted">{t('intro.offers')}: {row.offeredHelp}</p>
+          {row.outcome ? <p className="text-xs text-muted">{t('intro.outcome')}: {statusLabel(row.outcome)}</p> : null}
           <button
             type="button"
             className="mt-1 text-xs underline"
@@ -104,17 +117,18 @@ export default function NetworkingTab(): JSX.Element {
             {t('intro.history')}
           </button>
           {historyId === row.id && detail.data ? (
-            <p className="mt-1 text-xs text-brand-text/70">
+            <p className="mt-1 text-xs text-muted">
               {detail.data.history.map((entry) => statusLabel(entry.toStatus)).join(' → ')}
             </p>
           ) : null}
         </div>
-        <Pill>{statusLabel(row.status)}</Pill>
+        <Pill tone={toneForStatus(row.status)}>{statusLabel(row.status)}</Pill>
       </div>
-      {canManageIntro ? (
+      {canManageIntro && row.status !== 'CLOSED' && row.status !== 'DECLINED' ? (
         <div className="flex flex-wrap items-center gap-2">
           <Select
             aria-label={t('intro.assignee')}
+            disabled={row.status !== 'REQUESTED'}
             className="w-48"
             value={row.assignedToUserId ?? ''}
             onChange={(e) => e.target.value && assign.mutate({ id: row.id, userId: e.target.value })}
@@ -133,12 +147,26 @@ export default function NetworkingTab(): JSX.Element {
             value={notes[row.id] ?? ''}
             onChange={(e) => setNotes({ ...notes, [row.id]: e.target.value })}
           />
-          <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.id, outcome: 'CONNECTED' })}>
-            {statusLabel('INTRODUCED')}
-          </Button>
-          <Button size="sm" variant="secondary" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.id, outcome: 'NO_MATCH' })}>
-            {statusLabel('DECLINED')}
-          </Button>
+          {row.status === 'ASSIGNED' ? (
+            <Button size="sm" disabled={step.isPending} onClick={() => step.mutate({ id: row.id, action: 'approve' })}>
+              {t('intro.approve')}
+            </Button>
+          ) : null}
+          {row.status === 'ASSIGNED' || row.status === 'APPROVED' ? (
+            <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.id, outcome: 'CONNECTED' })}>
+              {statusLabel('INTRODUCED')}
+            </Button>
+          ) : null}
+          {row.status === 'INTRODUCED' ? (
+            <Button size="sm" disabled={step.isPending} onClick={() => step.mutate({ id: row.id, action: 'close' })}>
+              {t('intro.close')}
+            </Button>
+          ) : null}
+          {row.status === 'REQUESTED' || row.status === 'ASSIGNED' || row.status === 'APPROVED' ? (
+            <Button size="sm" variant="secondary" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.id, outcome: 'NO_MATCH' })}>
+              {statusLabel('DECLINED')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </li>
@@ -150,13 +178,13 @@ export default function NetworkingTab(): JSX.Element {
         <p className="text-sm font-medium">
           {meeting.proposer.displayName} ↔ {meeting.recipient.displayName}
         </p>
-        <p className="text-xs text-brand-text/70">
+        <p className="text-xs text-muted">
           {meeting.note ?? ''} {meeting.outcome ? `· ${meeting.outcome}` : ''} {meeting.outcomeNotes ?? ''}
         </p>
         {meeting.requiresStaffConfirmation ? <Pill>{t('meetings.confirm')}</Pill> : null}
       </div>
       <div className="flex items-center gap-2">
-        <Pill>{statusLabel(meeting.status)}</Pill>
+        <Pill tone={toneForStatus(meeting.status)}>{statusLabel(meeting.status)}</Pill>
         {canManageMeetings && meeting.status === 'PROPOSED' ? (
           <>
             <Button size="sm" onClick={() => answerMeeting.mutate({ id: meeting.id, action: 'accept' })}>
@@ -193,19 +221,19 @@ export default function NetworkingTab(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      {error ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
 
       {hasIntro ? (
         <Section title={t('intro.queue')}>
           {intros.data?.items.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-          <ul className="divide-y divide-brand-primary/10">{intros.data?.items.map(introRow)}</ul>
+          <ul className="divide-y divide-line">{intros.data?.items.map(introRow)}</ul>
         </Section>
       ) : null}
 
       {hasMeetings ? (
         <Section title={t('meetings.title')}>
           {meetings.data?.items.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-          <ul className="divide-y divide-brand-primary/10">{meetings.data?.items.map(meetingRow)}</ul>
+          <ul className="divide-y divide-line">{meetings.data?.items.map(meetingRow)}</ul>
         </Section>
       ) : null}
     </div>

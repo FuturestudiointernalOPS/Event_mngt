@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/field';
+import { Field } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
 
@@ -33,9 +34,8 @@ export default function ResetPasswordPage(): JSX.Element {
     <AuthCard title={t('auth.resetTitle')}>
       <form className="space-y-4" onSubmit={(e) => void submit(e)}>
         <Field label={t('auth.newPassword')} htmlFor="password" error={error ?? undefined}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             minLength={12}
             required
@@ -47,7 +47,7 @@ export default function ResetPasswordPage(): JSX.Element {
           {t('common.save')}
         </Button>
       </form>
-      <Link to="/login" className="block text-center text-sm text-brand-primary underline">
+      <Link to="/login" className="block text-center text-sm text-brand-link underline">
         {t('auth.signIn')}
       </Link>
     </AuthCard>

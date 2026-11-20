@@ -2,19 +2,23 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'outline' | 'accent' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand-primary text-white hover:opacity-90',
-  secondary: 'bg-brand-surface text-brand-text border border-brand-primary/20 hover:bg-brand-surface/70',
-  ghost: 'bg-transparent text-brand-text hover:bg-brand-surface',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary: 'bg-brand-primary text-on-primary hover:bg-primary-deep',
+  secondary:
+    'bg-primary-soft text-brand-link hover:bg-primary-softer',
+  outline:
+    'bg-brand-surface text-brand-text border border-line hover:bg-brand-background hover:border-line-strong',
+  accent: 'bg-brand-accent text-on-accent hover:brightness-95',
+  ghost: 'bg-transparent text-muted hover:bg-primary-soft hover:text-brand-text',
+  danger: 'bg-danger text-white hover:brightness-90',
 };
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-sm',
+  sm: 'h-8 px-3 text-sm',
+  md: 'h-10 px-4 text-sm',
   lg: 'h-12 px-6 text-base',
 };
 

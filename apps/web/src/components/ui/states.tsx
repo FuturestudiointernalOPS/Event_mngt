@@ -3,8 +3,8 @@ import { Button } from './button';
 
 export function LoadingState({ label }: { label?: string }): JSX.Element {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 p-8 text-sm text-brand-text/70">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-primary/30 border-t-brand-primary" />
+    <div role="status" className="flex items-center justify-center gap-3 p-8 text-sm text-muted">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-brand-primary" />
       {label ?? 'Loading…'}
     </div>
   );
@@ -19,9 +19,9 @@ export interface ErrorStateProps {
 
 export function ErrorState({ title, message, onRetry, retryLabel }: ErrorStateProps): JSX.Element {
   return (
-    <div role="alert" className="rounded-brand border border-red-200 bg-red-50 p-6">
-      <p className="font-semibold text-red-800">{title ?? 'Something went wrong'}</p>
-      <p className="mt-1 text-sm text-red-700">{message}</p>
+    <div role="alert" className="rounded-card border border-danger/30 bg-danger-soft p-6">
+      <p className="font-semibold text-danger">{title ?? 'Something went wrong'}</p>
+      <p className="mt-1 text-sm text-danger/90">{message}</p>
       {onRetry ? (
         <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>
           {retryLabel ?? 'Try again'}
@@ -41,9 +41,9 @@ export function EmptyState({
   action?: ReactNode;
 }): JSX.Element {
   return (
-    <div className="rounded-brand border border-dashed border-brand-primary/20 p-10 text-center">
+    <div className="rounded-card border border-dashed border-line-strong bg-brand-surface p-10 text-center">
       <p className="font-medium text-brand-text">{title}</p>
-      {description ? <p className="mt-1 text-sm text-brand-text/70">{description}</p> : null}
+      {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -67,7 +67,7 @@ export function ForbiddenState({
   return (
     <div
       role="alert"
-      className="rounded-brand border border-amber-200 bg-amber-50 p-6 text-amber-900"
+      className="rounded-brand border border-warning/30 bg-warning-soft p-6 text-warning-text"
     >
       <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm">{message}</p>

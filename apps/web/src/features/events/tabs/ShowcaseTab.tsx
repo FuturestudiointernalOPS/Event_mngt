@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import type { Innovation, ParticipantProfile } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
-import { Pill, Section } from '@/components/ui/section';
+import { Pill, Section, toneForStatus } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { useStatusLabel } from '@/lib/status';
 import { staffOpsApi } from '@/services/staff-ops.api';
@@ -52,7 +52,7 @@ export default function ShowcaseTab(): JSX.Element {
     status: string,
   ) => (
     <div className="flex items-center gap-2">
-      <Pill>{statusLabel(status)}</Pill>
+      <Pill tone={toneForStatus(status)}>{statusLabel(status)}</Pill>
       {canModerate && status !== 'APPROVED' ? (
         <Button
           size="sm"
@@ -85,7 +85,7 @@ export default function ShowcaseTab(): JSX.Element {
     <li key={profile.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
       <div className="min-w-0 max-w-xl">
         <p className="text-sm font-medium">{profile.headline ?? profile.reference}</p>
-        <p className="text-xs text-brand-text/70">
+        <p className="text-xs text-muted">
           {[profile.company, profile.jobTitle].filter(Boolean).join(' · ')}
         </p>
       </div>
@@ -100,7 +100,7 @@ export default function ShowcaseTab(): JSX.Element {
     <li key={innovation.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
       <div className="min-w-0 max-w-xl">
         <p className="text-sm font-medium">{innovation.title}</p>
-        <p className="text-xs text-brand-text/70">{innovation.summary}</p>
+        <p className="text-xs text-muted">{innovation.summary}</p>
       </div>
       <div className="flex items-center gap-2">
         {innovation.visibility === 'PRIVATE' ? <Pill>{t('showcase.hidden')}</Pill> : null}
@@ -113,22 +113,22 @@ export default function ShowcaseTab(): JSX.Element {
     <div className="space-y-5">
       <Section title={t('showcase.profiles')}>
         {profiles.data?.items.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-        <ul className="divide-y divide-brand-primary/10">{profiles.data?.items.map(profileRow)}</ul>
+        <ul className="divide-y divide-line">{profiles.data?.items.map(profileRow)}</ul>
       </Section>
       <Section title={t('showcase.innovations')}>
         {innovations.data?.items.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-        <ul className="divide-y divide-brand-primary/10">{innovations.data?.items.map(innovationRow)}</ul>
+        <ul className="divide-y divide-line">{innovations.data?.items.map(innovationRow)}</ul>
       </Section>
       {organization.data ? (
         <Section title={t('showcase.organization')}>
           <div className="flex flex-wrap items-center justify-between gap-2 py-3">
             <div className="min-w-0 max-w-xl">
               <p className="text-sm font-medium">{organization.data.name}</p>
-              <p className="text-xs text-brand-text/70">{organization.data.sector ?? organization.data.description}</p>
+              <p className="text-xs text-muted">{organization.data.sector ?? organization.data.description}</p>
             </div>
             <div className="flex items-center gap-2">
               {organization.data.visibility === 'PRIVATE' ? <Pill>{t('showcase.hidden')}</Pill> : null}
-              <Pill>{statusLabel(organization.data.moderationStatus)}</Pill>
+              <Pill tone={toneForStatus(organization.data.moderationStatus)}>{statusLabel(organization.data.moderationStatus)}</Pill>
               {canModerate && organization.data.moderationStatus !== 'APPROVED' ? (
                 <Button size="sm" onClick={() => moderateOrganization.mutate('APPROVED')}>
                   {t('showcase.approve')}

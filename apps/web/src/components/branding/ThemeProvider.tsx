@@ -43,9 +43,14 @@ export function applyBranding(branding: Branding | null): void {
   root.style.setProperty('--brand-primary', resolved.primaryColor);
   root.style.setProperty('--brand-secondary', resolved.secondaryColor);
   root.style.setProperty('--brand-accent', resolved.accentColor);
-  root.style.setProperty('--brand-background', resolved.backgroundColor);
-  root.style.setProperty('--brand-surface', resolved.surfaceColor);
-  root.style.setProperty('--brand-text', resolved.textColor);
+  // Neutral surfaces, canvas and body text belong to the light / dark mode (the stylesheet),
+  // never to the tenant: a custom surface colour could make cards and text unreadable.
+  // A value written by an older build is cleared so it cannot leak through.
+  for (const name of ['--brand-background', '--brand-surface', '--brand-text']) {
+    root.style.removeProperty(name);
+  }
+  root.style.setProperty('--brand-on-primary', readableTextOn(resolved.primaryColor));
+  root.style.setProperty('--brand-on-accent', readableTextOn(resolved.accentColor));
 
   if (resolved.borderRadius) {
     root.style.setProperty('--brand-radius', resolved.borderRadius);
@@ -55,4 +60,17 @@ export function applyBranding(branding: Branding | null): void {
   if (favicon instanceof HTMLLinkElement && resolved.faviconUrl) {
     favicon.href = resolved.faviconUrl;
   }
+}
+
+/** Black or white, whichever reads better on the given brand colour (WCAG relative luminance). */
+export function readableTextOn(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return '#ffffff';
+  const value = parseInt(match[1] ?? '', 16);
+  const channel = (shift: number): number => {
+    const c = ((value >> shift) & 255) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+  return luminance > 0.4 ? '#14283b' : '#ffffff';
 }

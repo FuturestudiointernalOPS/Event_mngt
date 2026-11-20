@@ -43,7 +43,7 @@ export default function JoinPage(): JSX.Element {
   return (
     <AuthCard title={t('team.joinTitle')}>
       <p className="text-sm">{t('team.joinBody', { workspace })}</p>
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
       <Button className="w-full" onClick={() => void accept()} disabled={busy || !token}>
         {t('team.accept')}
       </Button>

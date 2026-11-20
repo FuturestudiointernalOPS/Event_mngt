@@ -7,6 +7,7 @@ import { useI18n } from '@/app/providers/I18nProvider';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
 
@@ -41,7 +42,7 @@ export default function RegisterPage(): JSX.Element {
   return (
     <ThemeProvider value={null}>
       <div className="flex min-h-screen items-center justify-center bg-brand-background px-4">
-        <div className="w-full max-w-sm rounded-brand border border-brand-primary/10 bg-white p-8 shadow-sm">
+        <div className="w-full max-w-sm rounded-card border border-line bg-brand-surface p-8 shadow-sm">
           <h1 className="text-xl font-semibold text-brand-text">{t('auth.registerTitle')}</h1>
 
           {done ? (
@@ -73,9 +74,8 @@ export default function RegisterPage(): JSX.Element {
                 htmlFor="password"
                 error={errors.password?.message}
               >
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.password)}
                   {...register('password')}
@@ -83,7 +83,7 @@ export default function RegisterPage(): JSX.Element {
               </Field>
 
               {failure ? (
-                <p role="alert" className="text-sm font-medium text-red-600">
+                <p role="alert" className="text-sm font-medium text-danger">
                   {failure}
                 </p>
               ) : null}
@@ -94,9 +94,9 @@ export default function RegisterPage(): JSX.Element {
             </form>
           )}
 
-          <p className="mt-6 text-sm text-brand-text/70">
+          <p className="mt-6 text-sm text-muted">
             {t('auth.haveAccount')}{' '}
-            <Link to="/login" className="font-medium text-brand-primary underline">
+            <Link to="/login" className="font-medium text-brand-link underline">
               {t('auth.signIn')}
             </Link>
           </p>

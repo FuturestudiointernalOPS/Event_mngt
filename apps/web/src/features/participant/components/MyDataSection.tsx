@@ -37,8 +37,8 @@ export function MyDataSection({ canWithdraw, onGone }: { canWithdraw: boolean; o
 
   return (
     <Section title={t('participant.myData')}>
-      {error ? <p role="alert" className="mb-3 text-sm text-red-600">{error}</p> : null}
-      <p className="mb-3 text-xs text-brand-text/70">{t('participant.myDataHint')}</p>
+      {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
+      <p className="mb-3 text-xs text-muted">{t('participant.myDataHint')}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={() => void download()}>{t('participant.download')}</Button>
         {canWithdraw ? <Button size="sm" variant="secondary" onClick={() => void leave('withdrawn')}>{t('participant.withdraw')}</Button> : null}

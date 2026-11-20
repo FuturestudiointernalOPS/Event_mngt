@@ -3,6 +3,9 @@ import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { CAPABILITY_KEYS } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { PageHeader, Pill, toneForStatus } from '@/components/ui/section';
+import { formatDateRange } from '@/lib/date';
+import { useStatusLabel } from '@/lib/status';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import type { WorkspaceOutletContext } from '@/components/layout/WorkspaceShell';
 import { queryKeys } from '@/lib/query-keys';
@@ -11,7 +14,8 @@ import { eventsApi } from '@/services/events.api';
 
 export default function EventsListPage(): JSX.Element {
   const { slug = '' } = useParams<{ slug: string }>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const statusLabel = useStatusLabel();
   const { can } = useOutletContext<WorkspaceOutletContext>();
   const canCreate = can(CAPABILITY_KEYS.eventsCreate);
 
@@ -23,14 +27,16 @@ export default function EventsListPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-brand-text">{t('events.title')}</h1>
-        {canCreate ? (
-          <Link to={`/workspace/${slug}/events/new`}>
-            <Button>{t('events.new')}</Button>
-          </Link>
-        ) : null}
-      </div>
+      <PageHeader
+        title={t('events.title')}
+        actions={
+          canCreate ? (
+            <Link to={`/workspace/${slug}/events/new`}>
+              <Button>{t('events.new')}</Button>
+            </Link>
+          ) : null
+        }
+      />
 
       {eventsQuery.isLoading ? <LoadingState label={t('common.loading')} /> : null}
 
@@ -61,39 +67,30 @@ export default function EventsListPage(): JSX.Element {
       ) : null}
 
       {eventsQuery.data && eventsQuery.data.items.length > 0 ? (
-        <div className="overflow-x-auto rounded-brand border border-brand-primary/10">
-          <table className="min-w-full divide-y divide-brand-primary/10 text-sm">
-            <thead className="bg-brand-surface text-left text-xs uppercase tracking-wide text-brand-text/70">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {t('events.name')}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {t('events.status')}
-                </th>
-                <th scope="col" className="px-4 py-3 font-medium">
-                  {t('events.visibility')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-brand-primary/5 bg-white">
-              {eventsQuery.data.items.map((event) => (
-                <tr key={event.id}>
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/workspace/${slug}/events/${event.id}`}
-                      className="font-medium text-brand-primary underline"
-                    >
-                      {event.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-brand-text/70">{event.status}</td>
-                  <td className="px-4 py-3 text-brand-text/70">{event.visibility}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {eventsQuery.data.items.map((event) => (
+            <li key={event.id}>
+              <Link
+                to={`/workspace/${slug}/events/${event.id}`}
+                className="group flex h-full flex-col rounded-card border border-line bg-brand-surface p-5 shadow-[var(--shadow-card)] transition hover:border-line-strong hover:shadow-[var(--shadow-pop)]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-lg font-semibold tracking-tight text-brand-text group-hover:text-brand-link">
+                    {event.name}
+                  </h2>
+                  <Pill tone={toneForStatus(event.status)}>{statusLabel(event.status)}</Pill>
+                </div>
+                <p className="tnum mt-2 text-sm text-muted">
+                  {formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}
+                </p>
+                <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
+                  <span>{statusLabel(event.visibility)}</span>
+                  <span className="font-medium text-brand-link">→</span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );

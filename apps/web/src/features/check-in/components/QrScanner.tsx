@@ -75,7 +75,7 @@ export function QrScanner({
   }, [active, cooldownMs]);
 
   if (problem) {
-    return <p role="alert" className="rounded-brand bg-red-50 p-4 text-sm text-red-700">Camera unavailable. Use the manual search below.</p>;
+    return <p role="alert" className="rounded-brand bg-danger-soft p-4 text-sm text-danger">Camera unavailable. Use the manual search below.</p>;
   }
 
   return (

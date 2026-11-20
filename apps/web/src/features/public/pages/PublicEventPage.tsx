@@ -4,6 +4,7 @@ import { useI18n } from '@/app/providers/I18nProvider';
 import { BrandLogo } from '@/components/branding/BrandLogo';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { formatDateRange } from '@/lib/date';
 import { queryKeys } from '@/lib/query-keys';
@@ -49,54 +50,62 @@ export default function PublicEventPage(): JSX.Element {
   return (
     <ThemeProvider value={{ organization, branding }}>
       <div className="min-h-screen bg-brand-background">
-        <header className="border-b border-brand-primary/10 bg-brand-surface">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <header className="border-b border-line bg-brand-surface">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
             <BrandLogo />
-            <Link to="/login" className="text-sm font-medium text-brand-primary underline">
-              {t('auth.signIn')}
-            </Link>
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <Link to="/login" className="text-sm font-medium text-brand-link hover:underline">
+                {t('auth.signIn')}
+              </Link>
+            </div>
           </div>
         </header>
 
-        {event.bannerUrl ? <img src={event.bannerUrl} alt="" className="max-h-64 w-full object-cover" /> : null}
-
-        <main className="mx-auto max-w-4xl px-4 py-10">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-secondary">
-            {t('public.organisedBy')} {organization.name}
-          </p>
-
-          <h1 className="mt-2 text-3xl font-semibold text-brand-text">{event.name}</h1>
-
-          <p className="mt-3 text-sm text-brand-text/80">
-            {formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}
-          </p>
-
-          {event.venueName ? (
-            <p className="mt-1 text-sm text-brand-text/70">
-              {event.venueName}
-              {event.venueAddress ? ` — ${event.venueAddress}` : ''}
+        <section className="relative overflow-hidden bg-gradient-to-br from-brand-primary to-primary-deep text-white">
+          {event.bannerUrl ? (
+            <img src={event.bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+          ) : (
+            <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-brand-accent/30 blur-3xl" />
+          )}
+          <div className="relative mx-auto max-w-5xl px-4 py-16 sm:py-24">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
+              {t('public.organisedBy')} {organization.name}
             </p>
-          ) : null}
-
-          {event.description ? (
-            <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-brand-text/80">
-              {event.description}
+            <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">{event.name}</h1>
+            <p className="tnum mt-4 text-base text-white/85">
+              {formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}
             </p>
-          ) : null}
-
-          <div className="mt-8">
-            <div className="flex flex-wrap gap-3">
+            {event.venueName ? (
+              <p className="mt-1 text-base text-white/85">
+                {event.venueName}
+                {event.venueAddress ? ` — ${event.venueAddress}` : ''}
+              </p>
+            ) : null}
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link to={`/e/${event.slug}/register`}>
-                <Button size="lg">{t('public.register')}</Button>
+                <Button size="lg" variant="accent">
+                  {t('public.register')}
+                </Button>
               </Link>
               {event.visibility === 'PUBLIC' ? (
                 <Link to={`/e/${event.slug}/showcase`}>
-                  <Button size="lg" variant="secondary">{t('showcase.public')}</Button>
+                  <Button size="lg" variant="outline">{t('showcase.public')}</Button>
                 </Link>
               ) : null}
             </div>
           </div>
-        </main>
+        </section>
+
+        {event.description ? (
+          <main className="mx-auto max-w-5xl px-4 py-10">
+            <div className="rounded-card border border-line bg-brand-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+              <p className="whitespace-pre-line text-base leading-relaxed text-brand-text">
+                {event.description}
+              </p>
+            </div>
+          </main>
+        ) : null}
       </div>
     </ThemeProvider>
   );

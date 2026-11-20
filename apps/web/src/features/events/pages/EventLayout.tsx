@@ -3,7 +3,9 @@ import { NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
 import type { WorkspaceOutletContext } from '@/components/layout/WorkspaceShell';
 import type { EventDetail } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
+import { PageHeader, Pill, toneForStatus } from '@/components/ui/section';
 import { ErrorState, LoadingState } from '@/components/ui/states';
+import { formatDateRange } from '@/lib/date';
 import { cn } from '@/lib/cn';
 import { errorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
@@ -21,7 +23,7 @@ export interface EventOutletContext {
 /** Shell of one event: title, status and a tab per enabled area of work. */
 export default function EventLayout(): JSX.Element {
   const { slug = '', eventId = '' } = useParams<{ slug: string; eventId: string }>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const statusLabel = useStatusLabel();
   // Capabilities come from the workspace shell (`/me/capabilities`), the single source the
   // API itself enforces; the UI only hides what the API would refuse.
@@ -59,18 +61,25 @@ export default function EventLayout(): JSX.Element {
     { to: `${base}/showcase`, label: t('event.tab.showcase'), show: has('showcase') },
     { to: `${base}/networking`, label: t('event.tab.networking'), show: has('meetings') || has('introductions') },
     { to: `${base}/check-in`, label: t('event.tab.checkin'), show: has('checkin') },
+    { to: `${base}/outcomes`, label: t('event.tab.outcomes'), show: can('outcomes.view') },
     { to: `${base}/reports`, label: t('event.tab.reports'), show: true },
   ].filter((tab) => tab.show);
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold text-brand-text">{event.name}</h1>
-        <p className="mt-1 text-xs text-brand-text/70">{statusLabel(event.status)}</p>
-      </div>
+      <PageHeader
+        title={event.name}
+        badge={<Pill tone={toneForStatus(event.status)}>{statusLabel(event.status)}</Pill>}
+        subtitle={
+          <span className="tnum">
+            {formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}
+            {event.venueName ? ` · ${event.venueName}` : ''}
+          </span>
+        }
+      />
 
       <nav aria-label={event.name} className="overflow-x-auto">
-        <ul className="flex gap-1 border-b border-brand-primary/10">
+        <ul className="flex gap-1 border-b border-line">
           {tabs.map((tab) => (
             <li key={tab.to}>
               <NavLink
@@ -78,10 +87,10 @@ export default function EventLayout(): JSX.Element {
                 end={tab.end}
                 className={({ isActive }) =>
                   cn(
-                    'block whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium',
+                    'block whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition',
                     isActive
-                      ? 'border-brand-primary text-brand-primary'
-                      : 'border-transparent text-brand-text/70 hover:text-brand-text',
+                      ? 'border-brand-primary font-semibold text-brand-text'
+                      : 'border-transparent text-muted hover:border-line-strong hover:text-brand-text',
                   )
                 }
               >

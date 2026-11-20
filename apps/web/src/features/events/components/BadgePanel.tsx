@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { badgeQrPayload, type IssuedBadge } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
-import { Pill } from '@/components/ui/section';
+import { Pill, toneForStatus } from '@/components/ui/section';
 import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
 import { ApiRequestError } from '@/services/api-client';
@@ -25,7 +25,7 @@ function IssuedBadgeCard({ badge, onDone }: { badge: IssuedBadge; onDone: () => 
   }, [payload]);
 
   return (
-    <div role="status" className="mt-3 space-y-2 rounded-brand border border-brand-primary/20 bg-white p-4 text-center">
+    <div role="status" className="mt-3 space-y-2 rounded-brand border border-line-strong bg-white p-4 text-center">
       <p className="text-sm font-medium">{t('badge.showOnce')}</p>
       {src ? <img src={src} alt={`QR ${badge.reference}`} className="mx-auto h-48 w-48" /> : null}
       <p className="break-all font-mono text-xs">{payload}</p>
@@ -76,16 +76,16 @@ export function BadgePanel({
   });
 
   return (
-    <div className="mt-3 rounded-brand border border-brand-primary/10 p-3">
+    <div className="mt-3 rounded-card border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold">{t('badge.title')}</p>
-        {badge.data ? <Pill>{statusLabel(badge.data.status)}</Pill> : null}
+        {badge.data ? <Pill tone={toneForStatus(badge.data.status)}>{statusLabel(badge.data.status)}</Pill> : null}
       </div>
-      {error ? <p role="alert" className="mt-2 text-sm text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-sm text-danger">{error}</p> : null}
       {badge.isLoading ? <p className="mt-2 text-xs">{t('common.loading')}</p> : null}
-      {noBadge ? <p className="mt-2 text-xs text-brand-text/70">{t('badge.none')}</p> : null}
+      {noBadge ? <p className="mt-2 text-xs text-muted">{t('badge.none')}</p> : null}
       {badge.data ? (
-        <p className="mt-2 text-xs text-brand-text/70">
+        <p className="mt-2 text-xs text-muted">
           {t('badge.reference')}: {badge.data.reference} · {t('badge.reissues', { count: badge.data.reissueCount })}
         </p>
       ) : null}

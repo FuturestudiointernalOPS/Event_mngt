@@ -54,11 +54,11 @@ export function EventAppearance({ slug, event }: { slug: string; event: EventDet
   return (
     <Section title={t('event.appearance')}>
       {error ? (
-        <p role="alert" className="mb-3 rounded-brand bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mb-3 rounded-brand bg-danger-soft p-3 text-sm text-danger">
           {error}
         </p>
       ) : null}
-      <p className="mb-3 text-xs text-brand-text/70">{t('event.appearanceHint')}</p>
+      <p className="mb-3 text-xs text-muted">{t('event.appearanceHint')}</p>
       <div className="flex flex-wrap items-end gap-4">
         {COLOURS.map(({ key, label }) => (
           <label key={key} className="text-sm">

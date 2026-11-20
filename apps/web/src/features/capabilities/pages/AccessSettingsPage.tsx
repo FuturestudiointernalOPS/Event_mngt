@@ -102,17 +102,17 @@ export default function AccessSettingsPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-brand-text">{t('access.title')}</h1>
-        <p className="mt-1 text-sm text-brand-text/70">{t('access.subtitle')}</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-brand-text">{t('access.title')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('access.subtitle')}</p>
       </header>
 
-      <section className="rounded-brand border border-brand-primary/10 bg-brand-surface p-4 text-sm text-brand-text/80">
+      <section className="rounded-card border border-line bg-brand-background p-4 text-sm text-muted">
         {t('access.entitlement', {
           granted: entitlement.granted,
           total: entitlement.total,
         })}
         {!canManage ? (
-          <p className="mt-1 text-xs text-amber-800">{t('access.readOnly')}</p>
+          <p className="mt-1 text-xs text-warning-text">{t('access.readOnly')}</p>
         ) : null}
       </section>
 
@@ -124,7 +124,7 @@ export default function AccessSettingsPage(): JSX.Element {
           id="member"
           value={memberId}
           onChange={(event) => setMemberId(event.target.value)}
-          className="rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
+          className="rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
         >
           {(membersQuery.data ?? []).map((member) => (
             <option key={member.id} value={member.id}>
@@ -188,8 +188,8 @@ export default function AccessSettingsPage(): JSX.Element {
 
 function Summary({ label, value }: { label: string; value: string }): JSX.Element {
   return (
-    <div className="rounded-brand border border-brand-primary/10 bg-white p-4">
-      <p className="text-xs uppercase tracking-wide text-brand-text/50">{label}</p>
+    <div className="rounded-card border border-line bg-brand-surface p-4">
+      <p className="text-xs uppercase tracking-wide text-muted">{label}</p>
       <p className="mt-1 text-lg font-semibold text-brand-text">{value}</p>
     </div>
   );

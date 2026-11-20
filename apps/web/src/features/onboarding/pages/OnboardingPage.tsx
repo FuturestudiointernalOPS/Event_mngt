@@ -47,7 +47,7 @@ export default function OnboardingPage(): JSX.Element {
 
   return (
     <AuthCard title={t('onboarding.title')}>
-      <p className="text-sm text-brand-text/70">
+      <p className="text-sm text-muted">
         {t('onboarding.intro', { name: user?.displayName ?? user?.email ?? '' })}
       </p>
       <form className="space-y-4" onSubmit={(e) => void submit(e)}>

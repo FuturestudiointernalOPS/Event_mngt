@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { eventAdminApi, type EventAction } from '@/services/event-admin.api';
 import { EventAppearance } from '../components/EventAppearance';
+import { ShareLinks } from '../components/ShareLinks';
 import type { EventOutletContext } from '../pages/EventLayout';
 
 /** Details, lifecycle actions and a small editor for the descriptive fields. */
@@ -77,7 +78,7 @@ export default function OverviewTab(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      {error ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
 
       <Section
         title={t('events.details.title')}
@@ -94,9 +95,10 @@ export default function OverviewTab(): JSX.Element {
           </div>
         }
       >
-        <p className="text-sm text-brand-text/80">{formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}</p>
-        <p className="mt-1 text-xs text-brand-text/70">/e/{event.slug}</p>
+        <p className="text-sm text-muted">{formatDateRange(event.startsAt, event.endsAt, event.timeZone, locale)}</p>
       </Section>
+
+      <ShareLinks slug={event.slug} status={event.status} visibility={event.visibility} />
 
       {canEdit && editable ? (
         <Section title={t('event.edit')}>
@@ -121,7 +123,7 @@ export default function OverviewTab(): JSX.Element {
                 <textarea
                   id="ev-desc"
                   rows={4}
-                  className="w-full rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
                   value={draft.description}
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                 />

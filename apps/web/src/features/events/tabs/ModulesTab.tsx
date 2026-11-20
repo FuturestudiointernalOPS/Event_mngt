@@ -52,8 +52,8 @@ export default function ModulesTab(): JSX.Element {
 
   return (
     <Section title={t('events.modules')}>
-      {error ? <p role="alert" className="mb-3 rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-      <ul className="divide-y divide-brand-primary/10">
+      {error ? <p role="alert" className="mb-3 rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
+      <ul className="divide-y divide-line">
         {catalogue.data.map((entry) => {
           const isOn = enabled.has(entry.key) || entry.key === 'core';
           return (
@@ -62,9 +62,9 @@ export default function ModulesTab(): JSX.Element {
                 <p className="text-sm font-medium">
                   {entry.name} <Pill>{entry.priority.toUpperCase()}</Pill>
                 </p>
-                <p className="text-xs text-brand-text/70">{entry.summary}</p>
+                <p className="text-xs text-muted">{entry.summary}</p>
                 {entry.dependsOn.length > 0 ? (
-                  <p className="mt-1 text-xs text-brand-text/70">{t('event.requires')}: {entry.dependsOn.join(', ')}</p>
+                  <p className="mt-1 text-xs text-muted">{t('event.requires')}: {entry.dependsOn.join(', ')}</p>
                 ) : null}
               </div>
               {entry.key === 'core' ? (

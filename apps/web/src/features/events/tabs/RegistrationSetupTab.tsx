@@ -108,18 +108,18 @@ export default function RegistrationSetupTab(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      {error ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
 
       <Section title={t('setup.categories')}>
-        <ul className="divide-y divide-brand-primary/10">
+        <ul className="divide-y divide-line">
           {categories.data?.map((category) => (
             <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span>
-                {category.name} <span className="text-xs text-brand-text/70">({category.key})</span>{' '}
+                {category.name} <span className="text-xs text-muted">({category.key})</span>{' '}
                 {!category.isActive ? <Pill>{t('setup.inactive')}</Pill> : null}
               </span>
               <span className="flex items-center gap-2">
-                <span className="text-xs text-brand-text/70">
+                <span className="text-xs text-muted">
                   {category.registrationCount ?? 0}{category.capacity ? ` / ${category.capacity}` : ''}
                 </span>
                 {canCategories ? (
@@ -144,7 +144,7 @@ export default function RegistrationSetupTab(): JSX.Element {
       </Section>
 
       <Section title={t('setup.fields')}>
-        <ul className="divide-y divide-brand-primary/10">
+        <ul className="divide-y divide-line">
           {draftFields?.map((entry, index) => (
             <li key={entry.key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <span>
@@ -186,10 +186,10 @@ export default function RegistrationSetupTab(): JSX.Element {
       </Section>
 
       <Section title={t('setup.consent')}>
-        <ul className="divide-y divide-brand-primary/10 text-sm">
+        <ul className="divide-y divide-line text-sm">
           {documents.data?.map((entry) => (
             <li key={entry.id} className="flex items-center justify-between gap-2 py-2">
-              <span>{entry.title} <span className="text-xs text-brand-text/70">{entry.key} v{entry.version}</span></span>
+              <span>{entry.title} <span className="text-xs text-muted">{entry.key} v{entry.version}</span></span>
               {entry.required ? <Pill>{t('common.required')}</Pill> : null}
             </li>
           ))}
@@ -209,7 +209,7 @@ export default function RegistrationSetupTab(): JSX.Element {
                 id="doc-body"
                 rows={4}
                 required
-                className="w-full rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
                 value={document.body}
                 onChange={(e) => setDocument({ ...document, body: e.target.value })}
               />

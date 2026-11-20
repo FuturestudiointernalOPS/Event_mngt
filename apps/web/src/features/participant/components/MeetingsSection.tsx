@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
-import { Pill, Section } from '@/components/ui/section';
+import { Pill, Section, toneForStatus } from '@/components/ui/section';
 import { EmptyState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
@@ -26,14 +26,14 @@ export function MeetingsSection(): JSX.Element {
   const propose = useMutation({ mutationFn: (recipientProfileId: string) => participantApi.propose({ recipientProfileId, note: note[recipientProfileId] || undefined }), onSuccess: reload, onError });
   const respond = useMutation({ mutationFn: (i: { id: string; action: 'accept' | 'decline' | 'cancel' }) => participantApi.respond(i.id, { action: i.action }), onSuccess: reload, onError });
 
-  if (!ownId) return <p role="status" className="rounded-brand bg-amber-50 p-4 text-sm">{t('participant.needProfile')}</p>;
+  if (!ownId) return <p role="status" className="rounded-brand bg-warning-soft p-4 text-sm">{t('participant.needProfile')}</p>;
 
   return (
     <div className="space-y-5">
-      {error ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
       <Section title={t('meetings.mine')}>
         {meetings.data?.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-        <ul className="divide-y divide-brand-primary/10">
+        <ul className="divide-y divide-line">
           {meetings.data?.map((m) => {
             const incoming = m.recipient.id === ownId;
             const other = incoming ? m.proposer.displayName : m.recipient.displayName;
@@ -41,14 +41,14 @@ export function MeetingsSection(): JSX.Element {
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <span>{other}{m.note ? ` — ${m.note}` : ''}</span>
                 <span className="flex items-center gap-2">
-                  <Pill>{statusLabel(m.status)}</Pill>
+                  <Pill tone={toneForStatus(m.status)}>{statusLabel(m.status)}</Pill>
                   {incoming && m.status === 'PROPOSED' && !m.requiresStaffConfirmation ? (
                     <>
                       <Button size="sm" onClick={() => respond.mutate({ id: m.id, action: 'accept' })}>{t('meetings.accept')}</Button>
                       <Button size="sm" variant="secondary" onClick={() => respond.mutate({ id: m.id, action: 'decline' })}>{t('meetings.decline')}</Button>
                     </>
                   ) : null}
-                  {m.status === 'PROPOSED' && m.requiresStaffConfirmation ? <span className="text-xs text-brand-text/70">{t('meetings.staffDecides')}</span> : null}
+                  {m.status === 'PROPOSED' && m.requiresStaffConfirmation ? <span className="text-xs text-muted">{t('meetings.staffDecides')}</span> : null}
                   {['PROPOSED', 'ACCEPTED'].includes(m.status) ? <Button size="sm" variant="ghost" onClick={() => respond.mutate({ id: m.id, action: 'cancel' })}>{t('event.cancel')}</Button> : null}
                 </span>
               </li>
@@ -58,7 +58,7 @@ export function MeetingsSection(): JSX.Element {
       </Section>
       <Section title={t('meetings.directory')}>
         {directory.data?.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
-        <ul className="divide-y divide-brand-primary/10">
+        <ul className="divide-y divide-line">
           {directory.data?.map((d) => (
             <li key={d.profileId} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
               <span><strong>{d.displayName}</strong>{d.headline ? ` — ${d.headline}` : ''}{d.company ? ` · ${d.company}` : ''}</span>

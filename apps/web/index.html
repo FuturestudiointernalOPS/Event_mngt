@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#173F5F" />
+    <meta name="theme-color" content="#1B3F5F" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Event Platform</title>
+    <script>
+      try {
+        var m = localStorage.getItem('ui-theme-mode');
+        if (m !== 'light' && m !== 'dark') {
+          m = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = m;
+        document.documentElement.style.colorScheme = m;
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="icon" id="brand-favicon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

@@ -12,6 +12,7 @@ import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
 import { ApiRequestError } from '@/services/api-client';
+import { datetimeLocalToIso } from '@/lib/date';
 import { eventsApi } from '@/services/events.api';
 
 interface FormValues {
@@ -35,6 +36,7 @@ export default function EventCreatePage(): JSX.Element {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
@@ -53,22 +55,39 @@ export default function EventCreatePage(): JSX.Element {
   const onSubmit = handleSubmit(async (values) => {
     setFailure(null);
 
-    // The shared schema is the authority; parse the assembled payload before sending
-    // so the same rules apply as on the server.
+    const startsAt = datetimeLocalToIso(values.startsAt);
+    const endsAt = datetimeLocalToIso(values.endsAt);
+    let blocked = false;
+    const fail = (field: keyof FormValues, message: string): void => {
+      setError(field, { type: 'validate', message });
+      blocked = true;
+    };
+
+    if (startsAt === null) fail('startsAt', t('form.dateInvalid'));
+    if (endsAt === null) fail('endsAt', t('form.dateInvalid'));
+    if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt)) {
+      fail('endsAt', t('form.endBeforeStart'));
+    }
+    if (values.name.trim().length < 3) fail('name', t('form.nameShort'));
+
+    // The shared schema stays the authority: the same rules apply as on the server.
     const parsed = createEventRequestSchema.safeParse({
       name: values.name,
       slug: values.slug ? values.slug : undefined,
       format: values.format,
       visibility: values.visibility,
       timeZone: values.timeZone,
-      startsAt: values.startsAt ? new Date(values.startsAt).toISOString() : '',
-      endsAt: values.endsAt ? new Date(values.endsAt).toISOString() : '',
+      startsAt: startsAt ?? '',
+      endsAt: endsAt ?? '',
       venueName: values.venueName ? values.venueName : undefined,
       description: values.description ? values.description : undefined,
     });
 
-    if (!parsed.success) {
-      setFailure(parsed.error.issues[0]?.message ?? t('common.error'));
+    if (!parsed.success && values.slug && parsed.error.issues.some((issue) => issue.path[0] === 'slug')) {
+      fail('slug', t('form.slugInvalid'));
+    }
+    if (blocked || !parsed.success) {
+      setFailure(t('form.fixErrors'));
       return;
     }
 
@@ -82,7 +101,7 @@ export default function EventCreatePage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold text-brand-text">{t('events.new')}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-brand-text">{t('events.new')}</h1>
 
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         <Field label={t('events.name')} htmlFor="name" error={errors.name?.message}>
@@ -95,7 +114,7 @@ export default function EventCreatePage(): JSX.Element {
           hint="innovation-village-2026"
           error={errors.slug?.message}
         >
-          <Input id="slug" {...register('slug')} />
+          <Input id="slug" placeholder="innovation-village-2026" autoComplete="off" {...register('slug')} />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -129,6 +148,7 @@ export default function EventCreatePage(): JSX.Element {
             <Input
               id="startsAt"
               type="datetime-local"
+              max="9999-12-31T23:59"
               {...register('startsAt', { required: t('common.required') })}
             />
           </Field>
@@ -137,6 +157,7 @@ export default function EventCreatePage(): JSX.Element {
             <Input
               id="endsAt"
               type="datetime-local"
+              max="9999-12-31T23:59"
               {...register('endsAt', { required: t('common.required') })}
             />
           </Field>
@@ -153,13 +174,13 @@ export default function EventCreatePage(): JSX.Element {
           <textarea
             id="description"
             rows={4}
-            className="w-full rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
             {...register('description')}
           />
         </div>
 
         {failure ? (
-          <p role="alert" className="text-sm font-medium text-red-600">
+          <p role="alert" className="text-sm font-medium text-danger">
             {failure}
           </p>
         ) : null}

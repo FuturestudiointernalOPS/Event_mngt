@@ -1,4 +1,7 @@
 import { enFeatures } from './en.features';
+import { enDashboard } from './en.dashboard';
+import { enForms } from './en.forms';
+import { enPlatform } from './en.platform';
 export const en = {
   'app.name': 'Event Platform',
   'common.loading': 'Loading…',
@@ -108,6 +111,9 @@ export const en = {
   'notFound.title': 'Page not found',
   'notFound.body': 'The page you are looking for does not exist.',
   ...enFeatures,
+  ...enDashboard,
+  ...enForms,
+  ...enPlatform,
 } as const;
 
 export type TranslationKey = keyof typeof en;

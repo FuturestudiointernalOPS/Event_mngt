@@ -4,7 +4,7 @@ import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/field';
-import { Pill, Section } from '@/components/ui/section';
+import { Pill, Section, toneForStatus } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
@@ -75,22 +75,27 @@ export default function RegistrationsTab(): JSX.Element {
         </div>
       }
     >
-      {error ? <p role="alert" className="mb-3 rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="mb-3 rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
       {list.isLoading ? <LoadingState label={t('common.loading')} /> : null}
       {list.data && list.data.items.length === 0 ? <EmptyState title={t('common.empty')} /> : null}
 
-      <ul className="divide-y divide-brand-primary/10">
+      <ul className="divide-y divide-line">
         {list.data?.items.map((row) => (
           <li key={row.id} className="py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" className="text-left" onClick={() => setOpenId(openId === row.id ? null : row.id)}>
+              <button type="button" className="flex items-center gap-3 text-left" onClick={() => setOpenId(openId === row.id ? null : row.id)}>
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-xs font-semibold text-brand-link">
+                  {`${row.person.firstName[0] ?? ''}${row.person.lastName[0] ?? ''}`.toUpperCase()}
+                </span>
+                <div>
                 <p className="text-sm font-medium">{row.person.firstName} {row.person.lastName}</p>
-                <p className="text-xs text-brand-text/70">
+                <p className="text-xs text-muted">
                   {row.person.email}{row.category ? ` · ${row.category.name}` : ''}
                 </p>
+                </div>
               </button>
               <div className="flex items-center gap-2">
-                <Pill>{statusLabel(row.status)}</Pill>
+                <Pill tone={toneForStatus(row.status)}>{statusLabel(row.status)}</Pill>
                 {canApprove && row.status === 'PENDING' ? (
                   <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: row.id, decision: 'APPROVED' })}>{t('reg.confirm')}</Button>
                 ) : null}
@@ -110,7 +115,7 @@ export default function RegistrationsTab(): JSX.Element {
               </div>
             </div>
             {openId === row.id && detail.data ? (
-              <dl className="mt-3 grid gap-1 rounded-brand bg-brand-surface p-3 text-xs sm:grid-cols-2">
+              <dl className="mt-3 grid gap-1 rounded-brand bg-brand-background p-3 text-xs sm:grid-cols-2">
                 {detail.data.person.phone ? <div><dt className="font-medium">{t('reg.phone')}</dt><dd>{detail.data.person.phone}</dd></div> : null}
                 {detail.data.answers.map((answer) => (
                   <div key={answer.fieldKey}><dt className="font-medium">{answer.fieldKey}</dt><dd>{String(answer.value)}</dd></div>

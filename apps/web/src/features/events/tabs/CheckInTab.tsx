@@ -46,7 +46,7 @@ export default function CheckInTab(): JSX.Element {
         title={t('reports.byCategory')}
         actions={can('check_in.operate') ? <Link to={`/staff/${slug}/${eventId}/check-in`}><Button size="sm">{t('checkin.openScanner')}</Button></Link> : null}
       >
-        <ul className="divide-y divide-brand-primary/10 text-sm">
+        <ul className="divide-y divide-line text-sm">
           {attendance.data.byCategory.map((category) => (
             <li key={category.key} className="flex justify-between py-2">
               <span>{category.name}</span>

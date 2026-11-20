@@ -42,8 +42,8 @@ function FieldControl({
           <input type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} />
           {label}
         </label>
-        {field.helpText ? <p className="text-xs text-brand-text/70">{field.helpText}</p> : null}
-        {error ? <p role="alert" className="text-xs font-medium text-red-600">{error}</p> : null}
+        {field.helpText ? <p className="text-xs text-muted">{field.helpText}</p> : null}
+        {error ? <p role="alert" className="text-xs font-medium text-danger">{error}</p> : null}
       </div>
     );
   }
@@ -69,7 +69,7 @@ function FieldControl({
             {option.label}
           </label>
         ))}
-        {error ? <p role="alert" className="text-xs font-medium text-red-600">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs font-medium text-danger">{error}</p> : null}
       </fieldset>
     );
   }
@@ -87,7 +87,7 @@ function FieldControl({
         <textarea
           id={id}
           rows={4}
-          className="w-full rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
+          className="w-full rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
           placeholder={field.placeholder ?? undefined}
           value={(value as string) ?? ''}
           onChange={(e) => onChange(e.target.value)}
@@ -183,21 +183,21 @@ export default function EventRegistrationPage(): JSX.Element {
   return (
     <ThemeProvider value={{ organization, branding }}>
       <div className="min-h-screen bg-brand-background">
-        <header className="border-b border-brand-primary/10 bg-brand-surface"><div className="mx-auto flex max-w-2xl items-center px-4 py-3"><BrandLogo /></div></header>
+        <header className="border-b border-line bg-brand-surface"><div className="mx-auto flex max-w-2xl items-center px-4 py-3"><BrandLogo /></div></header>
         <main className="mx-auto max-w-2xl px-4 py-8">
-          <h1 className="text-2xl font-semibold">{data.event.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-brand-text">{data.event.name}</h1>
 
           {receipt ? (
-            <div role="status" className="mt-6 rounded-brand border border-brand-primary/20 bg-brand-surface p-6">
+            <div role="status" className="mt-6 rounded-brand border border-line-strong bg-brand-background p-6">
               <p className="text-lg font-semibold">
                 {receipt.requiresApproval ? t('reg.donePending') : t('reg.doneConfirmed')}
               </p>
               <p className="mt-2 text-sm">{receipt.reference}</p>
             </div>
           ) : !data.window.isOpen ? (
-            <p role="alert" className="mt-6 rounded-brand bg-amber-50 p-4 text-sm">{t('reg.closed')}</p>
+            <p role="alert" className="mt-6 rounded-brand bg-warning-soft p-4 text-sm">{t('reg.closed')}</p>
           ) : (
-            <form className="mt-6 space-y-5" onSubmit={(e) => void submit(e)} noValidate>
+            <form className="mt-6 space-y-5 rounded-card border border-line bg-brand-surface p-6 shadow-[var(--shadow-card)] sm:p-8" onSubmit={(e) => void submit(e)} noValidate>
               {data.categories.length > 0 ? (
                 <Field label={t('reg.category')} htmlFor="category">
                   <Select id="category" value={categoryKey} onChange={(e) => setCategoryKey(e.target.value)}>
@@ -227,7 +227,7 @@ export default function EventRegistrationPage(): JSX.Element {
               ))}
 
               {data.consentDocuments.map((document) => (
-                <div key={document.key} className="rounded-brand bg-brand-surface p-4 text-sm">
+                <div key={document.key} className="rounded-brand bg-brand-background p-4 text-sm">
                   <p className="font-medium">{document.title}</p>
                   <p className="mt-1 whitespace-pre-line">{document.body}</p>
                   <label className="mt-3 flex items-start gap-2 font-medium">
@@ -243,7 +243,7 @@ export default function EventRegistrationPage(): JSX.Element {
                 </div>
               ))}
 
-              {failure ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{failure}</p> : null}
+              {failure ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{failure}</p> : null}
               <Button type="submit" size="lg" disabled={busy || receipt !== null}>{busy ? t('common.saving') : t('public.register')}</Button>
             </form>
           )}

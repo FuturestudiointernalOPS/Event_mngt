@@ -17,7 +17,7 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }): JSX.Eleme
       {rows.map((row) => (
         <li key={row.label} className="text-sm">
           <div className="flex justify-between"><span>{row.label}</span><span>{row.value}</span></div>
-          <div className="mt-1 h-2 rounded-full bg-brand-surface">
+          <div className="mt-1 h-2 rounded-full bg-brand-background">
             <div className="h-2 rounded-full bg-brand-primary" style={{ width: `${(row.value / max) * 100}%` }} role="presentation" />
           </div>
         </li>
@@ -83,12 +83,12 @@ export default function ReportsTab(): JSX.Element {
       {editions.data && editions.data.editions.length > 1 ? (
         <Section title={t('reports.editions')}>
           <table className="w-full text-left text-sm">
-            <thead><tr className="text-xs text-brand-text/70"><th>{t('events.name')}</th><th>{t('reports.registrations')}</th></tr></thead>
+            <thead><tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted"><th>{t('events.name')}</th><th>{t('reports.registrations')}</th></tr></thead>
             <tbody>
               {editions.data.editions.map((entry) => (
-                <tr key={entry.id} className="border-t border-brand-primary/10">
-                  <td className="py-2">{entry.name}</td>
-                  <td>{entry.registrations.total}</td>
+                <tr key={entry.id} className="border-t border-line">
+                  <td className="py-3">{entry.name}</td>
+                  <td className="tnum">{entry.registrations.total}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,11 +101,11 @@ export default function ReportsTab(): JSX.Element {
           <Button variant="secondary" disabled={requestExport.isPending} onClick={() => requestExport.mutate()}>
             {t('reports.exportCsv')}
           </Button>
-          {failure ? <p role="alert" className="mt-2 text-sm text-red-600">{failure}</p> : null}
+          {failure ? <p role="alert" className="mt-2 text-sm text-danger">{failure}</p> : null}
           {exports.data && exports.data.items.length === 0 ? (
             <div className="mt-3"><EmptyState title={t('common.empty')} /></div>
           ) : null}
-          <ul className="mt-3 divide-y divide-brand-primary/10 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {exports.data?.items.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-2 py-2">
                 <span>

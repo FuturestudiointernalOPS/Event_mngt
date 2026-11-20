@@ -43,6 +43,8 @@ const ShowcaseTab = lazy(() => import('@/features/events/tabs/ShowcaseTab'));
 const NetworkingTab = lazy(() => import('@/features/events/tabs/NetworkingTab'));
 const CheckInTab = lazy(() => import('@/features/events/tabs/CheckInTab'));
 const ReportsTab = lazy(() => import('@/features/events/tabs/ReportsTab'));
+const PublicWallPage = lazy(() => import('@/features/public/pages/PublicWallPage'));
+const OutcomesTab = lazy(() => import('@/features/events/tabs/OutcomesTab'));
 const PublicShowcasePage = lazy(() => import('@/features/public/pages/PublicShowcasePage'));
 const SecurityPage = lazy(() => import('@/features/account/pages/SecurityPage'));
 const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
@@ -113,6 +115,7 @@ export const router = createBrowserRouter([
           { path: 'showcase', element: suspended(<ShowcaseTab />) },
           { path: 'networking', element: suspended(<NetworkingTab />) },
           { path: 'check-in', element: suspended(<CheckInTab />) },
+          { path: 'outcomes', element: suspended(<OutcomesTab />) },
           { path: 'reports', element: suspended(<ReportsTab />) },
         ],
       },
@@ -149,6 +152,7 @@ export const router = createBrowserRouter([
   { path: '/e/:eventSlug', element: suspended(<PublicEventPage />) },
   { path: '/e/:eventSlug/register', element: suspended(<EventRegistrationPage />) },
   { path: '/e/:eventSlug/showcase', element: suspended(<PublicShowcasePage />) },
+  { path: '/e/:eventSlug/wall', element: suspended(<PublicWallPage />) },
 
   // Participant experience: opened from the link in the badge e-mail, authenticated by its
   // credential rather than by a staff session.

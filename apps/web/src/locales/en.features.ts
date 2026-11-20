@@ -2,6 +2,10 @@
 export const enFeatures = {
   'auth.forgotSent': 'If an account exists for this address, a reset link is on its way.',
   'auth.forgotTitle': 'Reset your password',
+  'nav.theme': 'Brand theme',
+  'nav.themeActive': 'Active',
+  'auth.showPassword': 'Show',
+  'auth.hidePassword': 'Hide',
   'auth.newPassword': 'New password (12 characters or more)',
   'auth.resetTitle': 'Choose a new password',
   'auth.sendLink': 'Send reset link',

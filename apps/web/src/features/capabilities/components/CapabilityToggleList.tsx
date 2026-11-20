@@ -30,14 +30,14 @@ export function CapabilityToggleList({
         return (
           <section
             key={module.key}
-            className="rounded-brand border border-brand-primary/10 bg-white"
+            className="rounded-card border border-line bg-brand-surface"
           >
-            <header className="border-b border-brand-primary/10 px-5 py-3">
+            <header className="border-b border-line px-5 py-3">
               <h3 className="text-sm font-semibold text-brand-text">{module.name}</h3>
-              <p className="mt-0.5 text-xs text-brand-text/60">{module.description}</p>
+              <p className="mt-0.5 text-xs text-muted">{module.description}</p>
             </header>
 
-            <ul className="divide-y divide-brand-primary/5">
+            <ul className="divide-y divide-line">
               {items.map((capability) => (
                 <li key={capability.key} className="flex items-start gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1">
@@ -46,25 +46,25 @@ export function CapabilityToggleList({
                         {capability.name}
                       </span>
                       {capability.sensitive ? (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-text">
                           Sensitive
                         </span>
                       ) : null}
                       {capability.destructive ? (
-                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
+                        <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger">
                           Destructive
                         </span>
                       ) : null}
                     </div>
 
-                    <p className="mt-1 text-xs text-brand-text/60">{capability.description}</p>
+                    <p className="mt-1 text-xs text-muted">{capability.description}</p>
 
                     <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
                       <span
                         className={`rounded-full px-2 py-0.5 font-medium ${
                           capability.effective
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-brand-surface text-brand-text/60'
+                            ? 'bg-success-soft text-success'
+                            : 'bg-brand-background text-muted'
                         }`}
                       >
                         {capability.effective ? 'Effective' : 'Not effective'}
@@ -89,14 +89,14 @@ export function CapabilityToggleList({
                       ) : null}
 
                       {capability.missingDependencies.length > 0 ? (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">
+                        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-warning-text">
                           Requires: {capability.missingDependencies.join(', ')}
                         </span>
                       ) : null}
                     </div>
                   </div>
 
-                  <label className="flex shrink-0 items-center gap-2 text-xs text-brand-text/70">
+                  <label className="flex shrink-0 items-center gap-2 text-xs text-muted">
                     <input
                       type="checkbox"
                       checked={capability.directGranted}
@@ -107,7 +107,7 @@ export function CapabilityToggleList({
                       }
                       onChange={() => onToggle(capability)}
                       aria-label={`Grant ${capability.name} directly`}
-                      className="h-4 w-4 rounded border-brand-primary/30"
+                      className="h-4 w-4 rounded border-line-strong"
                     />
                     Direct
                   </label>
