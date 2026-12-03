@@ -4,7 +4,7 @@ import {
   type TenantPrismaClient,
 } from '../../database/tenant-transaction.service';
 import type { BadgeLookup } from '@event-platform/shared';
-import { hashBadgeToken, tokenFromQrPayload } from './badge.tokens';
+import { hashBadgeToken, referenceFromTypedCode, tokenFromQrPayload } from './badge.tokens';
 import { BadgesRepository, type BadgeVerification } from './badges.repository';
 
 export type { BadgeVerification } from './badges.repository';
@@ -52,6 +52,11 @@ export class BadgeVerificationService {
     eventId: string,
     token: string,
   ): Promise<BadgeVerification | null> {
+    const reference = referenceFromTypedCode(token);
+    if (reference) {
+      return this.repository.verifyForReference(tx, organizationId, eventId, reference);
+    }
+
     return this.repository.verifyForEvent(
       tx,
       organizationId,
@@ -84,9 +89,14 @@ export class BadgeVerificationService {
   /** Whose badge is this, and for which event: for staff at the wrong door. */
   describe(badgeCode: string): Promise<BadgeLookup> {
     const token = tokenFromQrPayload(badgeCode) ?? badgeCode;
+    const typed = referenceFromTypedCode(badgeCode);
 
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
-      const row = await this.repository.findByTokenHash(tx, tenant.organizationId, hashBadgeToken(token));
+      const row = await this.repository.findByCode(
+        tx,
+        tenant.organizationId,
+        typed ? { reference: typed, eventIds: tenant.eventIds } : { tokenHash: hashBadgeToken(token) },
+      );
       // A check-in agent is not told who holds the badge of an event they do not work at.
       if (!row || (tenant.eventIds && !tenant.eventIds.includes(row.event.id))) return { found: false, badge: null };
 

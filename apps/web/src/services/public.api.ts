@@ -4,6 +4,7 @@ import {
   type PublicCatalogItem,
   type PublicRegistrationForm,
   type PublicShowcase,
+  type RecognizedRegistration,
   type RegistrationReceipt,
   type SubmitRegistrationRequest,
 } from '@event-platform/shared';
@@ -33,5 +34,8 @@ export const publicApi = {
       body: payload,
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
+  /** This browser's own confirmation, if it already registered to the event. */
+  myRegistration: (eventSlug: string) => apiRequest<RecognizedRegistration>(`${pub(eventSlug)}/my-registration`),
+  forgetRegistration: (eventSlug: string) => apiRequest<void>(`${pub(eventSlug)}/my-registration`, { method: 'DELETE' }),
   showcase: (eventSlug: string) => apiRequest<PublicShowcase>(`${pub(eventSlug)}/showcase`),
 };

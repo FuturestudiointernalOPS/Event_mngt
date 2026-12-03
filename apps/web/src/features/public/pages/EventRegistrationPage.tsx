@@ -1,9 +1,8 @@
 import { paths } from '@/lib/paths';
-import { BadgeCard } from '@/features/participant/components/BadgeCard';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import type { RegistrationAnswerValue, RegistrationReceipt } from '@event-platform/shared';
+import type { RegistrationAnswerValue } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { BrandLogo } from '@/components/branding/BrandLogo';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
@@ -15,10 +14,11 @@ import { queryKeys } from '@/lib/query-keys';
 import { ApiRequestError } from '@/services/api-client';
 import { eventsApi } from '@/services/events.api';
 import { publicApi } from '@/services/public.api';
-import { EventActions } from '../components/EventActions';
 import { FieldControl } from '../components/FieldControl';
+import { RegistrationConfirmation } from '../components/RegistrationConfirmation';
 import { StepIndicator } from '../components/StepIndicator';
 import { formAnswers, identityForm, identityProblems, readIdentity } from '../registration-identity';
+import { useMyRegistration } from '../use-my-registration';
 
 type Answer = RegistrationAnswerValue;
 
@@ -42,11 +42,11 @@ export default function EventRegistrationPage(): JSX.Element {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] = useState<RegistrationReceipt | null>(null);
+  const mine = useMyRegistration(eventSlug);
   // One key per form instance: a double click or a retry after a timeout cannot register twice.
-  const idempotencyKey = useMemo(() => crypto.randomUUID(), []);
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
-  if (context.isLoading || form.isLoading) return <LoadingState label={t('common.loading')} />;
+  if (context.isLoading || form.isLoading || mine.isLoading) return <LoadingState label={t('common.loading')} />;
   if (context.data && form.isError) {
     return (
       <div className="mx-auto max-w-lg space-y-4 p-8">
@@ -68,6 +68,15 @@ export default function EventRegistrationPage(): JSX.Element {
     emailHelp: t('site.reg.emailHelp'),
   });
   const person = readIdentity(asked, answers);
+  const confirmation = mine.confirmation;
+
+  async function startOver(): Promise<void> {
+    await mine.forget();
+    setAnswers({});
+    setConsents({});
+    setCategoryKey('');
+    setIdempotencyKey(crypto.randomUUID());
+  }
 
   async function submit(event: React.FormEvent): Promise<void> {
     event.preventDefault();
@@ -78,8 +87,7 @@ export default function EventRegistrationPage(): JSX.Element {
     if (Object.keys(problems).length > 0) return;
     setBusy(true);
     try {
-      setReceipt(
-        await publicApi.register(
+      const receipt = await publicApi.register(
           eventSlug,
           {
             firstName: person.firstName,
@@ -95,8 +103,8 @@ export default function EventRegistrationPage(): JSX.Element {
               .map((document) => ({ key: document.key, version: document.version, accepted: true as const })),
           },
           idempotencyKey,
-        ),
       );
+      mine.remember({ receipt, firstName: person.firstName, lastName: person.lastName, categoryKey: categoryKey || null });
     } catch (error) {
       if (error instanceof ApiRequestError && error.code === 'invalid_answers') {
         setErrors((error.details as { fields?: Record<string, string> } | undefined)?.fields ?? {});
@@ -120,36 +128,22 @@ export default function EventRegistrationPage(): JSX.Element {
         <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
           <h1 className="text-3xl font-bold tracking-tight text-brand-text">{data.event.name}</h1>
 
-          {!receipt && !data.window.isOpen ? (
+          {!confirmation && !data.window.isOpen ? (
             <p role="alert" className="rounded-brand bg-warning-soft p-4 text-warning-text">{t('reg.closed')}</p>
           ) : (
             <>
-              <StepIndicator current={receipt ? 2 : 1} />
+              <StepIndicator current={confirmation ? 2 : 1} />
               <div className="rounded-card border border-line bg-brand-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
-                {receipt ? (
-                  <div role="status" className="space-y-4">
-                    <p className="text-2xl font-bold text-brand-text">
-                      {t('reg.doneConfirmed')}
-                    </p>
-                    <p className="rounded-brand border-2 border-dashed border-line-strong p-4 text-lg font-semibold">{receipt.reference}</p>
-                    {receipt.badgeCode ? (
-                      <>
-                        <BadgeCard
-                          autoDownload
-                          payload={receipt.badgeCode}
-                          reference={receipt.reference}
-                          eventName={data.event.name}
-                          name={`${person.firstName} ${person.lastName}`}
-                          category={data.categories.find((c) => c.key === categoryKey)?.name ?? null}
-                        />
-                        <p className="text-center text-sm text-muted">{t('badge.keep')}</p>
-                      </>
-                    ) : (
-                      <p className="text-sm text-muted">{t('badge.byEmail')}</p>
-                    )}
-                    <EventActions event={context.data.event} reference={receipt.reference} meetingUrl={receipt.meetingUrl} />
-                    <LinkButton to={paths.publicEvent(eventSlug)} variant="outline">{t('site.event.back')}</LinkButton>
-                  </div>
+                {confirmation ? (
+                  <RegistrationConfirmation
+                    confirmation={confirmation}
+                    event={context.data.event}
+                    eventSlug={eventSlug}
+                    eventName={data.event.name}
+                    categoryName={data.categories.find((c) => c.key === confirmation.categoryKey)?.name ?? null}
+                    justSent={mine.justSent}
+                    onSomeoneElse={() => void startOver()}
+                  />
                 ) : (
                   <form className="space-y-5" onSubmit={(e) => void submit(e)} noValidate>
                     <p className="text-sm text-muted">{t('site.reg.required')}</p>

@@ -34,6 +34,7 @@ export interface PublicEventContextView {
     venueName: string | null;
     venueAddress: string | null;
     bannerUrl: string | null;
+    showcaseEnabled?: boolean;
   };
   organization: { slug: string; name: string };
   branding: import('@event-platform/shared').Branding;

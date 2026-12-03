@@ -1,4 +1,5 @@
 import { paths } from '@/lib/paths';
+import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, TextLink } from '@/components/ui/button';
 import { registerRequestSchema, type RegisterRequest } from '@event-platform/shared';
@@ -42,6 +43,7 @@ export default function RegisterPage(): JSX.Element {
 
   return (
     <AuthCard title={t('auth.registerTitle')}>
+          {pendingInvitationPath() ? <p className="text-sm font-medium text-brand-text">{t('team.joinSameEmail')}</p> : null}
           {registered ? (
             <div className="space-y-4">
               <p role="status" className="text-brand-text">

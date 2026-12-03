@@ -43,6 +43,7 @@ function publicRow(overrides: Partial<PublicEventContextRow> = {}): PublicEventC
     venueName: null,
     venueAddress: null,
     bannerUrl: null,
+    modules: [],
     brandPrimaryColor: null,
     brandSecondaryColor: null,
     brandAccentColor: null,
@@ -87,6 +88,11 @@ describe('toPublicContext', () => {
     expect(context.event.bannerUrl).toBe('https://cdn.example/banner.png');
     expect(context.branding.accentColor).toBe('#123456');
     expect(context.branding.primaryColor).toBe('#111111');
+  });
+
+  it('says whether there is a showcase to link to (regression: the button led to "not found")', () => {
+    expect(toPublicContext(publicRow()).event.showcaseEnabled).toBe(false);
+    expect(toPublicContext(publicRow({ modules: [{ moduleKey: 'showcase' }] })).event.showcaseEnabled).toBe(true);
   });
 
   it('falls back to the neutral branding when the workspace has none', () => {

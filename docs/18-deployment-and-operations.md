@@ -37,12 +37,17 @@ See `apps/api/.env.example`. Production essentials:
 | `REDIS_URL` | Enables durable queued e-mail and export jobs; without it both run in-process |
 | `JOBS_WORKER_ENABLED` | `false` on API-only instances when a separate worker runs |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | **Only the console adapter is implemented today**: nothing is sent externally until a provider adapter is added (`17-implementation-status.md`) |
-| `STORAGE_PROVIDER` | `local` (default) writes uploads to `LOCAL_STORAGE_DIR` and serves them at `PUBLIC_API_URL/static`. Single-server only: a multi-instance deployment must move to an object store. `console` only logs. `s3` has no adapter yet and falls back to console |
+| `STORAGE_PROVIDER` | `local` (default) writes uploads to `LOCAL_STORAGE_DIR` and serves them at `PUBLIC_API_URL/static`. Single-server only: a multi-instance deployment must move to an object store. `console` only logs. `s3` writes to an S3-compatible bucket, including Supabase Storage: see below |
 | `LOCAL_STORAGE_DIR` | Directory for the local provider, resolved from the API working directory. Mount a persistent volume here |
 | `PUBLIC_API_URL` | The origin the browser uses to fetch uploaded files; must be reachable and match the API's public address |
 | `S3_*` | Reserved for the object-store adapter; unused today |
 | `RATE_LIMIT_DEFAULT_LIMIT`, `RATE_LIMIT_DEFAULT_WINDOW_SECONDS` | Fallback only; production routes carry explicit budgets |
 | `RATE_LIMIT_RETENTION_HOURS` | How long fixed-window counters are kept; default 48 |
+
+**Supabase Storage.** In the Supabase dashboard, open Storage > S3 access keys, create a key and put
+`S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `apps/api/.env`. Then run `npm run storage:supabase`:
+it creates the public `media` bucket, copies the local images there, rewrites their addresses in the
+database and sets the other `S3_*` variables. Local files are kept.
 
 Never put any of these in the web build: the browser only knows the API origin.
 

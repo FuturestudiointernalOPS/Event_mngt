@@ -53,4 +53,16 @@ export const routes: RouteDefinition[] = [
     capability: null,
     handler: { controller: PublicRegistrationsController, method: 'submit' },
   },
+  {
+    method: 'GET',
+    path: '/public/events/:eventSlug/my-registration',
+    capability: null,
+    handler: { controller: PublicRegistrationsController, method: 'mine' },
+  },
+  {
+    method: 'DELETE',
+    path: '/public/events/:eventSlug/my-registration',
+    capability: null,
+    handler: { controller: PublicRegistrationsController, method: 'forget' },
+  },
 ];

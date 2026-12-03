@@ -162,6 +162,8 @@ see `docs/16-capability-authorization.md`.
 | registrations | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/erase` | `registrations.erase` | `RegistrationsController.erase` |
 | registrations | POST | `/workspaces/:slug/retention/purge` | `registrations.erase` | `RegistrationsRetentionController.purge` |
 | registrations | POST | `/public/events/:eventSlug/registrations` | — | `PublicRegistrationsController.submit` |
+| registrations | GET | `/public/events/:eventSlug/my-registration` | — | `PublicRegistrationsController.mine` |
+| registrations | DELETE | `/public/events/:eventSlug/my-registration` | — | `PublicRegistrationsController.forget` |
 | reports | GET | `/workspaces/:slug/events/:eventId/reports/summary` | `reports.view` | `ReportsController.eventSummary` |
 | reports | GET | `/workspaces/:slug/reports/summary` | `reports.view` | `ReportsController.organizationSummary` |
 | reports | GET | `/workspaces/:slug/events/:eventId/reports/editions` | `reports.view` | `ReportsController.editions` |

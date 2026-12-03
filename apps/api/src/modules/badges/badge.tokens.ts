@@ -35,3 +35,14 @@ export function tokenFromQrPayload(payload: string): string | null {
 export function hashBadgeToken(token: string): string {
   return hashOpaqueToken(token);
 }
+
+/**
+ * The reference printed under the QR code (`EP-7WMZ3W`), which is what staff can actually type
+ * at the door. It is not a secret: only check-in staff, who may also search by name, use it.
+ * Typed loosely: any case, with or without the dash.
+ */
+export function referenceFromTypedCode(code: string): string | null {
+  const match = /^EP[- ]?([A-Z0-9]{6})$/i.exec(code.trim());
+
+  return match ? `EP-${match[1]!.toUpperCase()}` : null;
+}

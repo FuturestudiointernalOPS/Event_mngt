@@ -78,7 +78,7 @@ export default function PublicEventPage(): JSX.Element {
                 <p className="mt-3 max-w-2xl whitespace-pre-line leading-relaxed text-brand-text">{event.description}</p>
               </section>
             ) : null}
-            {event.visibility === 'PUBLIC' ? (
+            {event.visibility === 'PUBLIC' && event.showcaseEnabled ? (
               <LinkButton to={paths.publicShowcase(event.slug)} variant="outline">{t('showcase.public')}</LinkButton>
             ) : null}
           </div>

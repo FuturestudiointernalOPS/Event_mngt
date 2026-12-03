@@ -1,4 +1,5 @@
 import { paths } from '@/lib/paths';
+import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, TextLink } from '@/components/ui/button';
 import { loginRequestSchema, type LoginRequest } from '@event-platform/shared';
@@ -26,7 +27,7 @@ export default function LoginPage(): JSX.Element {
   const [params] = useSearchParams();
   // Only same-site paths are honoured, so the parameter cannot redirect off-site.
   const requested = params.get('next');
-  const next = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : null;
+  const next = requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : pendingInvitationPath();
   const [failure, setFailure] = useState<string | null>(null);
   const [needsCode, setNeedsCode] = useState(false);
   const [unverified, setUnverified] = useState<string | null>(null);

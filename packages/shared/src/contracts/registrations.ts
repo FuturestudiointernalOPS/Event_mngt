@@ -107,6 +107,23 @@ export const registrationReceiptSchema = z.object({
 
 export type RegistrationReceipt = z.infer<typeof registrationReceiptSchema>;
 
+/**
+ * What a returning browser gets back for an event it registered to: its own confirmation,
+ * with the name it typed. `null` when the browser is not recognised.
+ */
+export const recognizedRegistrationSchema = z.object({
+  registration: z
+    .object({
+      receipt: registrationReceiptSchema,
+      firstName: z.string(),
+      lastName: z.string(),
+      categoryKey: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export type RecognizedRegistration = z.infer<typeof recognizedRegistrationSchema>;
+
 export const personSummarySchema = z.object({
   id: uuidSchema,
   email: z.string(),

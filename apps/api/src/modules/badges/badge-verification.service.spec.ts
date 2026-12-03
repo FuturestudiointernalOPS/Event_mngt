@@ -3,7 +3,7 @@ import { BadgeVerificationService } from './badge-verification.service';
 import { hashBadgeToken } from './badge.tokens';
 
 function setup(row: unknown) {
-  const repository = { findByTokenHash: vi.fn().mockResolvedValue(row) };
+  const repository = { findByCode: vi.fn().mockResolvedValue(row) };
   const transaction = {
     withTenant: vi.fn((callback: (tx: unknown, tenant: unknown) => unknown) => callback({}, { organizationId: 'org-1' })),
   };
@@ -20,7 +20,7 @@ describe('BadgeVerificationService.describe', () => {
 
     const result = await service.describe('ep-badge:secret');
 
-    expect(repository.findByTokenHash).toHaveBeenCalledWith({}, 'org-1', hashBadgeToken('secret'));
+    expect(repository.findByCode).toHaveBeenCalledWith({}, 'org-1', { tokenHash: hashBadgeToken('secret') });
     expect(result.badge).toMatchObject({ displayName: 'Ama K', event: { name: 'Expo', venueName: 'Hall A' } });
   });
 
@@ -41,5 +41,20 @@ describe('BadgeVerificationService.verifyForEventInTransaction', () => {
       hashBadgeToken('secret'),
       hashBadgeToken('secret'),
     ]);
+  });
+
+  it('accepts the reference printed on the badge (regression: typing it said "Invalid badge")', async () => {
+    const repository = { verifyForEvent: vi.fn(), verifyForReference: vi.fn().mockResolvedValue(null) };
+    const service = new BadgeVerificationService({} as never, repository as never);
+
+    for (const typed of ['EP-7WMZ3W', ' ep7wmz3w ']) {
+      await service.verifyForEventInTransaction({} as never, 'org-1', 'e1', typed);
+    }
+
+    expect(repository.verifyForReference.mock.calls.map((call) => call.slice(1))).toEqual([
+      ['org-1', 'e1', 'EP-7WMZ3W'],
+      ['org-1', 'e1', 'EP-7WMZ3W'],
+    ]);
+    expect(repository.verifyForEvent).not.toHaveBeenCalled();
   });
 });

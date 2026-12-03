@@ -32,6 +32,7 @@ export const PUBLIC_EVENT_CONTEXT_SELECT = {
   venueName: true,
   venueAddress: true,
   bannerUrl: true,
+  modules: { where: { moduleKey: 'showcase', enabled: true }, select: { moduleKey: true } },
   brandPrimaryColor: true,
   brandSecondaryColor: true,
   brandAccentColor: true,
@@ -62,6 +63,8 @@ export interface PublicEventContext {
     venueName: string | null;
     venueAddress: string | null;
     bannerUrl: string | null;
+    /** The public showcase page only exists when this module is on. */
+    showcaseEnabled: boolean;
   };
   organization: { slug: string; name: string };
   branding: Branding;
@@ -96,6 +99,7 @@ export function toPublicContext(row: PublicEventContextRow): PublicEventContext 
       venueName: row.venueName,
       venueAddress: row.venueAddress,
       bannerUrl: row.bannerUrl,
+      showcaseEnabled: row.modules.length > 0,
     },
     organization: {
       slug: row.organization.slug,
