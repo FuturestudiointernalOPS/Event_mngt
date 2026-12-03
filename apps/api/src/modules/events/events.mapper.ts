@@ -52,6 +52,7 @@ export function toDetail(event: EventWithModules): EventDetail {
     description: event.description,
     venueName: event.venueName,
     venueAddress: event.venueAddress,
+    meetingUrl: event.meetingUrl,
     parentEventId: event.parentEventId,
     registrationOpensAt: event.registrationOpensAt
       ? event.registrationOpensAt.toISOString()

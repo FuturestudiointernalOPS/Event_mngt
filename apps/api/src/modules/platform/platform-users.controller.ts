@@ -27,8 +27,9 @@ export class PlatformUsersController {
   @Get()
   list(
     @Query(new ZodValidationPipe(listPlatformUsersQuerySchema)) query: ListPlatformUsersQuery,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<PaginatedResult<PlatformUserSummary>> {
-    return this.users.list(query);
+    return this.users.list(query, user.id);
   }
 
   @RequireCapability(CAPABILITY_KEYS.platformUsersManage)

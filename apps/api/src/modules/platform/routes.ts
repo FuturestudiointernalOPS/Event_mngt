@@ -38,6 +38,12 @@ export const routes: RouteDefinition[] = [
   },
   {
     method: 'GET',
+    path: '/platform/events',
+    capability: CAPABILITY_KEYS.platformOrganizationsManage,
+    handler: { controller: PlatformDashboardController, method: 'events' },
+  },
+  {
+    method: 'GET',
     path: '/platform/audit',
     capability: CAPABILITY_KEYS.platformOrganizationsManage,
     handler: { controller: PlatformDashboardController, method: 'audit' },

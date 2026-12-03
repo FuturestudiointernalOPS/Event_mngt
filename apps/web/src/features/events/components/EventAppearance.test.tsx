@@ -21,7 +21,7 @@ const event: EventDetail = {
   editionCount: 0,
   description: null,
   venueName: null,
-  venueAddress: null,
+  venueAddress: null, meetingUrl: null,
   parentEventId: null,
   registrationOpensAt: null,
   registrationClosesAt: null,

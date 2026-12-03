@@ -13,7 +13,6 @@ function userRow(overrides: Record<string, unknown> = {}) {
     emailVerifiedAt: new Date('2026-11-01T00:00:00Z'),
     mfaEnabledAt: null,
     createdAt: new Date('2026-11-01T00:00:00Z'),
-    _count: { memberships: 1 },
     sessions: [],
     ...overrides,
   };
@@ -33,6 +32,7 @@ function setup(user = userRow()) {
     anonymise: vi.fn(),
     deleteVerificationTokens: vi.fn(),
     memberships: vi.fn().mockResolvedValue([]),
+    membershipCounts: vi.fn().mockResolvedValue(new Map()),
     removeMembership: vi.fn().mockResolvedValue({ count: 1 }),
     removeAllMemberships: vi.fn(),
     soleAdminOrganizations: vi.fn().mockResolvedValue([]),
@@ -52,6 +52,17 @@ function setup(user = userRow()) {
 }
 
 describe('PlatformUsersService', () => {
+  it('counts organisations inside the administrator scope, where memberships are visible', async () => {
+    const { service, repository } = setup();
+    repository.list.mockResolvedValue([[userRow(), userRow({ id: 'u-2' })], 2]);
+    repository.membershipCounts.mockResolvedValue(new Map([['u-1', 2]]));
+
+    const result = await service.list({ page: 1, pageSize: 20 }, 'admin-1');
+
+    expect(repository.membershipCounts).toHaveBeenCalledWith({}, ['u-1', 'u-2']);
+    expect(result.items.map((user) => user.organizationCount)).toEqual([2, 0]);
+  });
+
   it('suspends an account, ends its sessions and audits it', async () => {
     const { service, repository, audit } = setup();
     await service.setStatus('u-1', { status: 'SUSPENDED', reason: 'abuse' }, 'admin-1');

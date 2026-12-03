@@ -13,7 +13,6 @@ const USER_SELECT = {
   emailVerifiedAt: true,
   mfaEnabledAt: true,
   createdAt: true,
-  _count: { select: { memberships: true } },
   sessions: {
     where: { revokedAt: null },
     orderBy: { createdAt: 'desc' },
@@ -150,6 +149,19 @@ export class PlatformUsersRepository {
       },
       orderBy: { createdAt: 'asc' },
     });
+  }
+
+  /**
+   * Organisations per account. Memberships are tenant-owned: counted outside the
+   * administrator scope, row-level security hides them all and every account shows zero.
+   */
+  async membershipCounts(tx: TenantPrismaClient, userIds: string[]): Promise<Map<string, number>> {
+    const rows = await tx.organizationMember.groupBy({
+      by: ['userId'],
+      where: { userId: { in: userIds } },
+      _count: { _all: true },
+    });
+    return new Map(rows.map((row) => [row.userId, row._count._all]));
   }
 
   removeMembership(tx: TenantPrismaClient, userId: string, organizationId: string) {

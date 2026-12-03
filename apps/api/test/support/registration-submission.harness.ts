@@ -45,6 +45,8 @@ export const TARGET: PublicEventTarget = {
   visibility: EventVisibility.PUBLIC,
   registrationOpensAt: null,
   registrationClosesAt: null,
+  format: 'IN_PERSON',
+  meetingUrl: null,
 };
 
 function personRow(overrides: Partial<Person> = {}): Person {

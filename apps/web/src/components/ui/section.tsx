@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
@@ -53,26 +54,37 @@ export function Stat({
   value,
   hint,
   icon,
+  to,
+  onClick,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   icon?: ReactNode;
+  /** Makes the whole card a link to the page behind the number. */
+  to?: string;
+  /** Or a button, when the detail is further down the same page. */
+  onClick?: () => void;
 }): JSX.Element {
-  return (
-    <div className="group rounded-card border border-line bg-brand-surface p-5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
-      <div className="flex flex-col-reverse items-start gap-3">
-        <p className="text-sm font-semibold text-muted">{label}</p>
+  const card = 'group block w-full rounded-card border border-line bg-brand-surface p-5 text-left shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]';
+  const pressable = `${card} cursor-pointer hover:border-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/60`;
+  const content = (
+    <>
+      <span className="flex flex-col-reverse items-start gap-3">
+        <span className="text-sm font-semibold text-muted">{label}</span>
         {icon ? (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-brand-link transition group-hover:scale-105">
             {icon}
           </span>
         ) : null}
-      </div>
-      <p className="tnum mt-3 text-3xl font-bold tracking-tight text-brand-text">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-    </div>
+      </span>
+      <span className="tnum mt-3 block text-3xl font-bold tracking-tight text-brand-text">{value}</span>
+      {hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
+    </>
   );
+  if (to) return <Link to={to} className={pressable}>{content}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={pressable}>{content}</button>;
+  return <div className={card}>{content}</div>;
 }
 
 export type PillTone = 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 'danger' | 'info';

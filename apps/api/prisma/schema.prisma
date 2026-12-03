@@ -524,6 +524,7 @@ model Event {
   endsAt               DateTime        @map("ends_at")
   venueName            String?         @map("venue_name")
   venueAddress         String?         @map("venue_address")
+  meetingUrl           String?         @map("meeting_url")
   // Presentation overrides. Null means "inherit the workspace branding"; the public
   // read model merges whatever is set over the workspace colours.
   bannerUrl            String?         @map("banner_url")

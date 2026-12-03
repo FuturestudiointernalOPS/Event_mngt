@@ -7,6 +7,7 @@ import type {
   PlatformAccess,
   PlatformAuditEntry,
   PlatformDashboard,
+  PlatformEvent,
   OrganizationStatus,
   PlatformOrganizationDetail,
   PlatformOrganizationOverview,
@@ -43,6 +44,15 @@ export const platformApi = {
     }),
 
   dashboard: () => apiRequest<PlatformDashboard>('/api/v1/platform/dashboard'),
+
+  async events(page: number): Promise<{ items: PlatformEvent[]; total: number; pageSize: number }> {
+    const envelope = await apiRequestWithMeta<PlatformEvent[]>(`/api/v1/platform/events?page=${page}&pageSize=20`);
+    return {
+      items: envelope.data,
+      total: envelope.meta.pagination?.total ?? envelope.data.length,
+      pageSize: envelope.meta.pagination?.pageSize ?? 20,
+    };
+  },
 
   access: () => apiRequest<PlatformAccess>('/api/v1/platform/access'),
 

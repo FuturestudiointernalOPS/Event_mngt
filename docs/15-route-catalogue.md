@@ -120,6 +120,7 @@ see `docs/16-capability-authorization.md`.
 | platform | POST | `/platform/organizations` | `platform.organizations.manage` | `PlatformOrganizationsController.create` |
 | platform | PATCH | `/platform/organizations/:organizationId/status` | `platform.organizations.manage` | `PlatformOrganizationsController.updateStatus` |
 | platform | GET | `/platform/dashboard` | `platform.organizations.manage` | `PlatformDashboardController.dashboard` |
+| platform | GET | `/platform/events` | `platform.organizations.manage` | `PlatformDashboardController.events` |
 | platform | GET | `/platform/audit` | `platform.organizations.manage` | `PlatformDashboardController.audit` |
 | platform | GET | `/platform/access` | `platform.organizations.manage` | `PlatformDashboardController.access` |
 | platform | GET | `/platform/users` | `platform.users.manage` | `PlatformUsersController.list` |

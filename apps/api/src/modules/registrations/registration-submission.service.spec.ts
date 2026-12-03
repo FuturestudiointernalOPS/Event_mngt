@@ -178,6 +178,20 @@ function person() {
   };
 }
 
+describe('meeting link of an online event', () => {
+  const link = 'https://meet.example.org/abc';
+
+  it('is given to someone who registers', async () => {
+    const { service } = createSubmissionHarness({ target: { ...TARGET, format: 'ONLINE', meetingUrl: link } });
+    await expect(service.submit('village-2026', input(), null)).resolves.toMatchObject({ meetingUrl: link });
+  });
+
+  it('is not given for an event held in person', async () => {
+    const { service } = createSubmissionHarness({ target: { ...TARGET, meetingUrl: link } });
+    expect((await service.submit('village-2026', input(), null)).meetingUrl).toBeUndefined();
+  });
+});
+
 describe('registration receipt badge', () => {
   const automatic = { duplicatePolicy: 'warn' };
 

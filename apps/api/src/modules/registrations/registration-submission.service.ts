@@ -184,6 +184,7 @@ export class RegistrationSubmissionService {
             duplicate: existing !== null,
             badgeIssued: notice !== null,
             ...(notice?.token ? { badgeCode: badgeQrPayload(notice.token) } : {}),
+            ...(target.format !== 'IN_PERSON' && target.meetingUrl ? { meetingUrl: target.meetingUrl } : {}),
           },
         };
       },

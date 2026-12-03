@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
-import type { PlatformAuditQuery } from '@event-platform/shared';
+import type { PlatformAuditQuery, PlatformEventsQuery } from '@event-platform/shared';
 
 const LIVE_STATUSES = ['PUBLISHED', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED'] as const;
+
+const EVENT_ROW = {
+  id: true,
+  name: true,
+  status: true,
+  startsAt: true,
+  organization: { select: { name: true, slug: true } },
+  _count: { select: { registrations: true } },
+} as const;
 
 /**
  * Cross-organisation reads for the platform console. Callers run inside the platform-support
@@ -30,15 +39,22 @@ export class PlatformDashboardRepository {
       where: { status: { in: [...LIVE_STATUSES] }, endsAt: { gte: now } },
       orderBy: { startsAt: 'asc' },
       take: 8,
-      select: {
-        id: true,
-        name: true,
-        status: true,
-        startsAt: true,
-        organization: { select: { name: true, slug: true } },
-        _count: { select: { registrations: true } },
-      },
+      select: EVENT_ROW,
     });
+  }
+
+  /** Every event of every organisation, whatever its status, latest date first. */
+  async eventsPage(tx: TenantPrismaClient, query: PlatformEventsQuery) {
+    const [rows, total] = await Promise.all([
+      tx.event.findMany({
+        orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        select: EVENT_ROW,
+      }),
+      tx.event.count(),
+    ]);
+    return { rows, total };
   }
 
   recentRegistrations(tx: TenantPrismaClient) {

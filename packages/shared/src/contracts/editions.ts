@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { paginationQuerySchema } from './common';
-import { eventFormatSchema, eventVisibilitySchema } from './events';
+import { eventFormatSchema, eventVisibilitySchema, meetingUrlSchema } from './events';
 import { slugSchema } from './workspace';
 
 /**
@@ -24,6 +24,7 @@ export const createEditionRequestSchema = z
     endsAt: isoDateTimeSchema,
     venueName: z.string().trim().max(180).optional(),
     venueAddress: z.string().trim().max(400).optional(),
+    meetingUrl: meetingUrlSchema.optional(),
   })
   .refine((value) => new Date(value.endsAt) > new Date(value.startsAt), {
     message: 'The end must be after the start',

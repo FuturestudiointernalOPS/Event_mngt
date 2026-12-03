@@ -2,10 +2,13 @@ import { Controller, Get, Query } from '@nestjs/common';
 import {
   CAPABILITY_KEYS,
   platformAuditQuerySchema,
+  platformEventsQuerySchema,
   type PlatformAccess,
   type PlatformAuditEntry,
   type PlatformAuditQuery,
   type PlatformDashboard,
+  type PlatformEvent,
+  type PlatformEventsQuery,
 } from '@event-platform/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequireCapability } from '../../common/decorators/require-capability.decorator';
@@ -22,6 +25,15 @@ export class PlatformDashboardController {
   @Get('dashboard')
   dashboard(@CurrentUser() user: AuthenticatedUser): Promise<PlatformDashboard> {
     return this.dashboards.dashboard(user.id);
+  }
+
+  @RequireCapability(CAPABILITY_KEYS.platformOrganizationsManage)
+  @Get('events')
+  events(
+    @Query(new ZodValidationPipe(platformEventsQuerySchema)) query: PlatformEventsQuery,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<PaginatedResult<PlatformEvent>> {
+    return this.dashboards.events(query, user.id);
   }
 
   @RequireCapability(CAPABILITY_KEYS.platformOrganizationsManage)

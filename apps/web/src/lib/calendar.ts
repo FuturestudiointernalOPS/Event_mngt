@@ -4,6 +4,7 @@ export interface CalendarEntry {
   startsAt: string;
   endsAt: string;
   location?: string;
+  description?: string;
   url?: string;
 }
 
@@ -29,6 +30,7 @@ export function toIcs(entry: CalendarEntry, now: Date = new Date()): string {
     `DTEND:${stamp(entry.endsAt)}`,
     `SUMMARY:${escapeText(entry.title)}`,
     ...(entry.location ? [`LOCATION:${escapeText(entry.location)}`] : []),
+    ...(entry.description ? [`DESCRIPTION:${escapeText(entry.description)}`] : []),
     ...(entry.url ? [`URL:${entry.url}`] : []),
     'END:VEVENT',
     'END:VCALENDAR',

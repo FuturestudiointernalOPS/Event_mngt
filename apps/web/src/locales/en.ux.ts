@@ -57,4 +57,9 @@ export const enUx = {
   'status.PUBLIC': 'Public page',
   'status.STAFF': 'Added by staff',
   'status.IMPORT': 'Imported',
+  'event.editField': 'Edit {field}',
+  'event.stopEditing': 'Stop editing {field}',
+  'event.meetingUrl': 'Meeting link',
+  'event.meetingUrlHint': 'Sent only to people who registered, in their calendar entry.',
+  'form.linkInvalid': 'Enter a valid web link.',
 } as const;

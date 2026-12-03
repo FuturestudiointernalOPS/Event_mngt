@@ -117,6 +117,7 @@ export class EventsService {
           endsAt: new Date(input.endsAt),
           venueName: input.venueName ?? null,
           venueAddress: input.venueAddress ?? null,
+          meetingUrl: input.meetingUrl || null,
           initialModuleKeys: INITIAL_MODULE_KEYS,
         });
 

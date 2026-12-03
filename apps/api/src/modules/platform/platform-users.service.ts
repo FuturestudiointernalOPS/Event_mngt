@@ -34,9 +34,13 @@ export class PlatformUsersService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(query: ListPlatformUsersQuery): Promise<PaginatedResult<PlatformUserSummary>> {
+  async list(query: ListPlatformUsersQuery, actorUserId: string): Promise<PaginatedResult<PlatformUserSummary>> {
     const [rows, total] = await this.repository.list(query);
-    return { items: rows.map(toPlatformUserSummary), page: query.page, pageSize: query.pageSize, total };
+    const counts = await this.tenantTransaction.withPlatformAdmin(actorUserId, (tx) =>
+      this.repository.membershipCounts(tx, rows.map((row) => row.id)),
+    );
+    const items = rows.map((row) => toPlatformUserSummary(row, counts.get(row.id) ?? 0));
+    return { items, page: query.page, pageSize: query.pageSize, total };
   }
 
   async detail(userId: string, actorUserId: string): Promise<PlatformUserDetail> {

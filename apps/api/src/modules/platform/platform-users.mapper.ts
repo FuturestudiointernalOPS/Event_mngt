@@ -1,7 +1,7 @@
 import type { PlatformUserDetail, PlatformUserSummary } from '@event-platform/shared';
 import type { PlatformUserRow } from './platform-users.repository';
 
-export function toPlatformUserSummary(row: PlatformUserRow): PlatformUserSummary {
+export function toPlatformUserSummary(row: PlatformUserRow, organizationCount: number): PlatformUserSummary {
   const lastActive = row.sessions[0]?.lastUsedAt ?? row.sessions[0]?.createdAt ?? null;
   return {
     id: row.id,
@@ -11,7 +11,7 @@ export function toPlatformUserSummary(row: PlatformUserRow): PlatformUserSummary
     isPlatformAdmin: row.isPlatformAdmin,
     emailVerified: row.emailVerifiedAt !== null,
     mfaEnabled: row.mfaEnabledAt !== null,
-    organizationCount: row._count.memberships,
+    organizationCount,
     lastActiveAt: lastActive ? lastActive.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   };
@@ -28,7 +28,7 @@ export function toPlatformUserDetail(
   activeSessions: number,
 ): PlatformUserDetail {
   return {
-    ...toPlatformUserSummary(row),
+    ...toPlatformUserSummary(row, memberships.length),
     activeSessions,
     memberships: memberships.map((m) => ({
       organizationId: m.organizationId,

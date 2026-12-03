@@ -26,6 +26,8 @@ export interface PublicEventTarget {
   visibility: EventVisibility;
   registrationOpensAt: Date | null;
   registrationClosesAt: Date | null;
+  format: EventFormat;
+  meetingUrl: string | null;
 }
 
 export interface CreateEventData {
@@ -42,6 +44,7 @@ export interface CreateEventData {
   endsAt: Date;
   venueName: string | null;
   venueAddress: string | null;
+  meetingUrl: string | null;
   initialModuleKeys: string[];
 }
 
@@ -151,6 +154,7 @@ export class EventsRepository {
         endsAt: data.endsAt,
         venueName: data.venueName,
         venueAddress: data.venueAddress,
+        meetingUrl: data.meetingUrl,
         registrationForm: startingRegistrationForm(data.organizationId),
         modules: {
           create: moduleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
@@ -221,6 +225,8 @@ export class EventsRepository {
         visibility: true,
         registrationOpensAt: true,
         registrationClosesAt: true,
+        format: true,
+        meetingUrl: true,
       },
     });
   }

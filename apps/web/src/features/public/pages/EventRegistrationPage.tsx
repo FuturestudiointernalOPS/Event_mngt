@@ -147,7 +147,7 @@ export default function EventRegistrationPage(): JSX.Element {
                     ) : (
                       <p className="text-sm text-muted">{t('badge.byEmail')}</p>
                     )}
-                    <EventActions event={context.data.event} />
+                    <EventActions event={context.data.event} reference={receipt.reference} meetingUrl={receipt.meetingUrl} />
                     <LinkButton to={paths.publicEvent(eventSlug)} variant="outline">{t('site.event.back')}</LinkButton>
                   </div>
                 ) : (

@@ -54,6 +54,7 @@ export class DuplicateEventService {
             endsAt: source.endsAt,
             venueName: source.venueName,
             venueAddress: source.venueAddress,
+            meetingUrl: source.meetingUrl,
             initialModuleKeys: source.modules
               .filter((module) => module.enabled)
               .map((module) => module.moduleKey),

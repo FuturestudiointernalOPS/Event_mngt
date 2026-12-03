@@ -101,6 +101,8 @@ export const registrationReceiptSchema = z.object({
    * personal data: the participant space also needs the registration id, never sent here.
    */
   badgeCode: z.string().optional(),
+  /** Link to join an online or hybrid event: given to those who registered, not to visitors. */
+  meetingUrl: z.string().optional(),
 });
 
 export type RegistrationReceipt = z.infer<typeof registrationReceiptSchema>;

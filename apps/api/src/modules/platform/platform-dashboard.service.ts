@@ -4,13 +4,15 @@ import type {
   PlatformAuditEntry,
   PlatformAuditQuery,
   PlatformDashboard,
+  PlatformEvent,
+  PlatformEventsQuery,
 } from '@event-platform/shared';
 import type { PaginatedResult } from '../../common/types/authenticated-user';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
 import {
   toAccess,
   toAuditEntries,
-  toLiveEvents,
+  toEvents,
   toRecentRegistrations,
   toTopOrganizations,
   toTotals,
@@ -40,7 +42,7 @@ export class PlatformDashboardService {
       return {
         generatedAt: new Date().toISOString(),
         totals: toTotals(totals),
-        liveEvents: toLiveEvents(live),
+        liveEvents: toEvents(live),
         recentRegistrations: toRecentRegistrations(registrations),
         topOrganizations: toTopOrganizations(top),
         recentActivity: toAuditEntries(activity).map((entry) => ({
@@ -52,6 +54,13 @@ export class PlatformDashboardService {
           actorEmail: entry.actorEmail,
         })),
       };
+    });
+  }
+
+  events(query: PlatformEventsQuery, actorUserId: string): Promise<PaginatedResult<PlatformEvent>> {
+    return this.tenantTransaction.withPlatformSupport(actorUserId, async (tx) => {
+      const { rows, total } = await this.repository.eventsPage(tx, query);
+      return { items: toEvents(rows), page: query.page, pageSize: query.pageSize, total };
     });
   }
 

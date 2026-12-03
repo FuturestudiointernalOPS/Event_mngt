@@ -113,4 +113,7 @@ export const enSite = {
   'signup.register': 'Register',
   'signup.details': 'Details',
   'signup.empty': 'No upcoming activity yet.',
+  'site.event.calendarNumber': 'Registration number: {reference}',
+  'site.event.calendarPlace': 'Location: {place}',
+  'site.event.calendarMeeting': 'Join online: {link}',
 } as const;

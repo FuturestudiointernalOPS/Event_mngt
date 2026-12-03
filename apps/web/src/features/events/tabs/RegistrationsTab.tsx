@@ -10,6 +10,7 @@ import { EmptyState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
 import { eventAdminApi } from '@/services/event-admin.api';
 import { BadgePanel } from '../components/BadgePanel';
+import { CheckInButton } from '../components/CheckInButton';
 import { RegistrationFiles } from '../components/RegistrationFiles';
 import { RegistrationsTable } from '../components/RegistrationsTable';
 import { fullName } from '../registration-table';
@@ -62,7 +63,10 @@ export default function RegistrationsTab(): JSX.Element {
     <Section
       title={t('event.tab.registrations')}
       actions={
-        <Input aria-label={t('common.search')} placeholder={t('common.search')} className="w-48" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Input aria-label={t('common.search')} placeholder={t('common.search')} className="w-48" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <CheckInButton slug={slug} eventId={eventId} event={event} can={can} />
+        </div>
       }
     >
       <div className="mb-4">

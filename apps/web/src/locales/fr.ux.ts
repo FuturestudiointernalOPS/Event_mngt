@@ -57,4 +57,9 @@ export const frUx = {
   'status.PUBLIC': 'Page publique',
   'status.STAFF': 'Ajouté par l’équipe',
   'status.IMPORT': 'Importé',
+  'event.editField': 'Modifier : {field}',
+  'event.stopEditing': 'Ne plus modifier : {field}',
+  'event.meetingUrl': 'Lien de la réunion',
+  'event.meetingUrlHint': 'Donné seulement aux personnes inscrites, dans leur rendez-vous d’agenda.',
+  'form.linkInvalid': 'Saisissez un lien web valide.',
 } as const;

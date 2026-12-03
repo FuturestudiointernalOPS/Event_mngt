@@ -11,15 +11,17 @@ import { UsersView } from '../components/UsersView';
 import { PlatformAccessView } from '../components/PlatformAccessView';
 import { PlatformAuditView } from '../components/PlatformAuditView';
 import { PlatformDashboardView } from '../components/PlatformDashboardView';
+import { PlatformEventsView } from '../components/PlatformEventsView';
 import { PlatformHealthView } from '../components/PlatformHealthView';
 
-const TABS = ['dashboard', 'orgs', 'users', 'audit', 'access', 'health'] as const;
+const TABS = ['dashboard', 'orgs', 'events', 'users', 'audit', 'access', 'health'] as const;
 type Tab = (typeof TABS)[number];
 
 /** How each tab is named in the address. */
 const TAB_NAMES: Record<Tab, string> = {
   dashboard: 'tableau-de-bord',
   orgs: 'organisations',
+  events: 'evenements',
   users: 'utilisateurs',
   audit: 'journal',
   access: 'acces',
@@ -46,6 +48,7 @@ export default function PlatformAdminPage(): JSX.Element {
   const labels: Record<Tab, string> = {
     dashboard: t('plat.tab.dashboard'),
     orgs: t('plat.tab.orgs'),
+    events: t('plat.tab.events'),
     users: t('plat.tab.users'),
     audit: t('plat.tab.audit'),
     access: t('plat.tab.access'),
@@ -79,6 +82,7 @@ export default function PlatformAdminPage(): JSX.Element {
 
         {tab === 'dashboard' ? <PlatformDashboardView /> : null}
         {tab === 'orgs' ? <OrganizationsView /> : null}
+        {tab === 'events' ? <PlatformEventsView /> : null}
         {tab === 'users' ? <UsersView /> : null}
         {tab === 'audit' ? <PlatformAuditView /> : null}
         {tab === 'access' ? <PlatformAccessView /> : null}

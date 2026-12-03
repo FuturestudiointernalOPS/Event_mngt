@@ -35,7 +35,7 @@ export function toTotals(totals: Totals): PlatformDashboard['totals'] {
   };
 }
 
-export function toLiveEvents(rows: Rows<'liveEvents'>): PlatformDashboard['liveEvents'] {
+export function toEvents(rows: Rows<'liveEvents'> | Rows<'eventsPage'>['rows']): PlatformDashboard['liveEvents'] {
   return rows.map((row) => ({
     id: row.id,
     name: row.name,

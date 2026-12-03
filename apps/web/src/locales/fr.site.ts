@@ -113,4 +113,7 @@ export const frSite = {
   'signup.register': 'S’inscrire',
   'signup.details': 'Détails',
   'signup.empty': 'Aucune activité à venir pour le moment.',
+  'site.event.calendarNumber': 'Numéro d’inscription : {reference}',
+  'site.event.calendarPlace': 'Lieu : {place}',
+  'site.event.calendarMeeting': 'Rejoindre en ligne : {link}',
 } as const;

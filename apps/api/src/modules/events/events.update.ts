@@ -21,6 +21,7 @@ export function toEventUpdate(input: UpdateEventRequest): Prisma.EventUpdateInpu
     ...(input.endsAt !== undefined && { endsAt: new Date(input.endsAt) }),
     ...(input.venueName !== undefined && { venueName: input.venueName }),
     ...(input.venueAddress !== undefined && { venueAddress: input.venueAddress }),
+    ...(input.meetingUrl !== undefined && { meetingUrl: input.meetingUrl || null }),
     ...(input.slug !== undefined && { slug: slugify(input.slug) }),
     ...(input.brandOverrides !== undefined && {
       brandPrimaryColor: input.brandOverrides?.primaryColor ?? null,

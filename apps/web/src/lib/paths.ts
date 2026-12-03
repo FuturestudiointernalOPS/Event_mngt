@@ -21,6 +21,8 @@ export const paths = {
   invitation: '/invitation',
   platform: '/administration',
   platformOrganizations: '/administration?onglet=organisations',
+  platformUsers: '/administration?onglet=utilisateurs',
+  platformEvents: '/administration?onglet=evenements',
 
   publicEvent,
   publicRegistration: (event: string) => `${publicEvent(event)}/inscription`,

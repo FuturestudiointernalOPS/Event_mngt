@@ -30,6 +30,7 @@ interface FormValues {
   startsAt: string;
   endsAt: string;
   venueName: string;
+  meetingUrl: string;
   description: string;
 }
 
@@ -56,6 +57,7 @@ export default function EventCreatePage(): JSX.Element {
       startsAt: '',
       endsAt: '',
       venueName: '',
+      meetingUrl: '',
       description: '',
     },
   });
@@ -94,8 +96,12 @@ export default function EventCreatePage(): JSX.Element {
       endsAt: endsAt ?? '',
       venueName: values.venueName ? values.venueName : undefined,
       description: values.description ? values.description : undefined,
+      meetingUrl: values.format !== 'IN_PERSON' && values.meetingUrl ? values.meetingUrl : undefined,
     });
 
+    if (!parsed.success && parsed.error.issues.some((issue) => issue.path[0] === 'meetingUrl')) {
+      fail('meetingUrl', t('form.linkInvalid'));
+    }
     if (!parsed.success && values.slug && parsed.error.issues.some((issue) => issue.path[0] === 'slug')) {
       fail('slug', t('form.slugInvalid'));
     }
@@ -198,6 +204,11 @@ export default function EventCreatePage(): JSX.Element {
         <Field label={t('events.venue')} htmlFor="venueName">
           <Input id="venueName" {...register('venueName')} />
         </Field>
+        {watch('format') !== 'IN_PERSON' ? (
+          <Field label={t('event.meetingUrl')} htmlFor="meetingUrl" hint={t('event.meetingUrlHint')} error={errors.meetingUrl?.message}>
+            <Input id="meetingUrl" inputMode="url" placeholder="https://meet.google.com/…" {...register('meetingUrl')} />
+          </Field>
+        ) : null}
         </fieldset>
         <fieldset className="space-y-4 rounded-card border border-line bg-brand-surface p-5 sm:p-6">
         <legend className="px-2 font-display text-lg font-bold">{t('create.presentation')}</legend>

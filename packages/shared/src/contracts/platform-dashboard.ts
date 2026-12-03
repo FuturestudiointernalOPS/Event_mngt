@@ -7,6 +7,24 @@ import { uuidSchema } from './common';
  */
 const counts = z.record(z.string(), z.number().int().min(0));
 
+/** One event of any organisation, as the platform console lists it. */
+export const platformEventSchema = z.object({
+  id: uuidSchema,
+  name: z.string(),
+  status: z.string(),
+  startsAt: z.string(),
+  organizationName: z.string(),
+  organizationSlug: z.string(),
+  registrations: z.number().int().min(0),
+});
+export type PlatformEvent = z.infer<typeof platformEventSchema>;
+
+export const platformEventsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+export type PlatformEventsQuery = z.infer<typeof platformEventsQuerySchema>;
+
 export const platformDashboardSchema = z.object({
   generatedAt: z.string(),
   totals: z.object({
@@ -21,17 +39,7 @@ export const platformDashboardSchema = z.object({
     participants: z.number().int().min(0),
     checkedIn: z.number().int().min(0),
   }),
-  liveEvents: z.array(
-    z.object({
-      id: uuidSchema,
-      name: z.string(),
-      status: z.string(),
-      startsAt: z.string(),
-      organizationName: z.string(),
-      organizationSlug: z.string(),
-      registrations: z.number().int().min(0),
-    }),
-  ),
+  liveEvents: z.array(platformEventSchema),
   recentRegistrations: z.array(
     z.object({
       id: uuidSchema,
