@@ -45,6 +45,10 @@ export class InvitationsService {
     const token = generateOpaqueToken();
     const expiresAt = new Date(Date.now() + INVITATION_TTL_DAYS * 86_400_000);
 
+    // Identity lookup, outside the tenant transaction: it must not take a second connection
+    // while one is held (that deadlocks where there is only one).
+    const existingUser = await this.repository.findUserByEmail(input.email);
+
     const created = await this.tenantTransaction.withTenant(async (tx, tenant) => {
       const role = await this.repository.findRole(tx, tenant.organizationId, input.roleId);
 
@@ -65,8 +69,6 @@ export class InvitationsService {
         organizationCapabilities,
         role.permissions.map((entry) => entry.permission.key),
       );
-
-      const existingUser = await this.repository.findUserByEmail(input.email);
 
       if (existingUser) {
         const membership = await this.repository.findMembershipForUser(
@@ -113,7 +115,7 @@ export class InvitationsService {
       metadata: { email: created.email, role: created.role.key },
     });
 
-    const url = `${this.config.get('WEB_APP_URL', { infer: true })}/accept-invitation?token=${token}`;
+    const url = `${this.config.get('WEB_APP_URL', { infer: true })}/invitation?token=${token}`;
 
     await this.email.send({
       to: created.email,

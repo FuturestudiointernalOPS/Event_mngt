@@ -113,6 +113,10 @@ export class PlatformOrganizationsRepository {
     });
   }
 
+  async deleteOrganization(tx: TenantPrismaClient, organizationId: string): Promise<number> {
+    return (await tx.organization.deleteMany({ where: { id: organizationId } })).count;
+  }
+
   async updateStatus(
     tx: TenantPrismaClient,
     organizationId: string,

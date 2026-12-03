@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
@@ -8,10 +9,18 @@ import { Pill, toneForStatus } from '@/components/ui/section';
 import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
 import { ApiRequestError } from '@/services/api-client';
+import { downloadBadge } from '@/features/participant/components/badge-image';
 import { eventAdminApi } from '@/services/event-admin.api';
 
+/** What is printed on the badge beside the code. */
+export interface BadgeHolderInfo {
+  name: string;
+  eventName: string;
+  category: string | null;
+}
+
 /** The QR a freshly issued badge encodes, drawn locally (no third-party QR service). */
-function IssuedBadgeCard({ badge, onDone }: { badge: IssuedBadge; onDone: () => void }): JSX.Element {
+function IssuedBadgeCard({ badge, holder, onDone }: { badge: IssuedBadge; holder: BadgeHolderInfo; onDone: () => void }): JSX.Element {
   const { t } = useI18n();
   const payload = badgeQrPayload(badge.token);
   const [src, setSrc] = useState<string | null>(null);
@@ -30,8 +39,9 @@ function IssuedBadgeCard({ badge, onDone }: { badge: IssuedBadge; onDone: () => 
       {src ? <img src={src} alt={`QR ${badge.reference}`} className="mx-auto h-48 w-48" /> : null}
       <p className="break-all font-mono text-xs">{payload}</p>
       <div className="flex justify-center gap-2 print:hidden">
+        <Button size="sm" onClick={() => void downloadBadge({ ...holder, payload, reference: badge.reference })}>{t('badge.downloadStaff')}</Button>
         <Button size="sm" variant="secondary" onClick={() => window.print()}>{t('badge.print')}</Button>
-        <Button size="sm" onClick={onDone}>{t('badge.done')}</Button>
+        <Button size="sm" variant="outline" onClick={onDone}>{t('badge.done')}</Button>
       </div>
     </div>
   );
@@ -43,11 +53,13 @@ export function BadgePanel({
   eventId,
   registrationId,
   canManage,
+  holder = { name: '', eventName: '', category: null },
 }: {
   slug: string;
   eventId: string;
   registrationId: string;
   canManage: boolean;
+  holder?: BadgeHolderInfo;
 }): JSX.Element {
   const { t } = useI18n();
   const statusLabel = useStatusLabel();
@@ -95,18 +107,19 @@ export function BadgePanel({
             size="sm"
             variant="secondary"
             disabled={reissue.isPending}
-            onClick={() => { if (!badge.data || window.confirm(t('badge.reissueConfirm'))) reissue.mutate(); }}
+            onClick={() => { if (!badge.data) reissue.mutate();
+              else void confirmAction({ title: t('ux.confirm.title'), message: t('badge.reissueConfirm'), confirmLabel: t('badge.reissue'), danger: true }).then((ok) => { if (ok) reissue.mutate(); }); }}
           >
             {badge.data ? t('badge.reissue') : t('badge.issue')}
           </Button>
           {badge.data?.status === 'ISSUED' ? (
-            <Button size="sm" variant="danger" disabled={revoke.isPending} onClick={() => { if (window.confirm(t('badge.revokeConfirm'))) revoke.mutate(); }}>
+            <Button size="sm" variant="danger" disabled={revoke.isPending} onClick={() => { void confirmAction({ title: t('ux.confirm.title'), message: t('badge.revokeConfirm'), confirmLabel: t('badge.revoke'), danger: true }).then((ok) => { if (ok) revoke.mutate(); }); }}>
               {t('badge.revoke')}
             </Button>
           ) : null}
         </div>
       ) : null}
-      {issued ? <IssuedBadgeCard badge={issued} onDone={() => setIssued(null)} /> : null}
+      {issued ? <IssuedBadgeCard badge={issued} holder={holder} onDone={() => setIssued(null)} /> : null}
     </div>
   );
 }

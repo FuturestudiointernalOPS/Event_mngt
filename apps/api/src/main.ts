@@ -31,6 +31,8 @@ async function bootstrap(): Promise<void> {
       prefix: '/static/',
       index: false,
       redirect: false,
+      // Helmet's default blocks images being shown on another origin (the web app on :5173).
+      setHeaders: (res) => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
     });
   }
 

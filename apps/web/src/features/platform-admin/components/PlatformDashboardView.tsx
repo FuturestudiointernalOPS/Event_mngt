@@ -1,5 +1,5 @@
+import { MoreList } from '@/components/ui/MoreList';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { NavIcon } from '@/components/layout/nav-icons';
 import { Pill, Section, Stat, toneForStatus } from '@/components/ui/section';
@@ -56,11 +56,11 @@ export function PlatformDashboardView(): JSX.Element {
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title={t('plat.d.live')}>
           {d.liveEvents.length === 0 ? <EmptyState title={t('plat.d.liveEmpty')} /> : (
-            <ul className="divide-y divide-line">
+            <MoreList className="divide-y divide-line">
               {d.liveEvents.map((event) => (
                 <li key={event.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <Link to={`/workspace/${event.organizationSlug}/events/${event.id}`} className="font-semibold text-brand-text hover:text-brand-link hover:underline">{event.name}</Link>
+                    <span className="font-semibold text-brand-text">{event.name}</span>
                     <p className="tnum truncate text-xs text-muted">{event.organizationName} · {when(event.startsAt, locale)}</p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -69,13 +69,13 @@ export function PlatformDashboardView(): JSX.Element {
                   </div>
                 </li>
               ))}
-            </ul>
+            </MoreList>
           )}
         </Section>
 
         <Section title={t('plat.d.recent')}>
           {d.recentRegistrations.length === 0 ? <EmptyState title={t('plat.d.recentEmpty')} /> : (
-            <ul className="divide-y divide-line">
+            <MoreList className="divide-y divide-line">
               {d.recentRegistrations.map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
@@ -88,12 +88,12 @@ export function PlatformDashboardView(): JSX.Element {
                   </div>
                 </li>
               ))}
-            </ul>
+            </MoreList>
           )}
         </Section>
 
         <Section title={t('plat.d.top')}>
-          <ul className="divide-y divide-line">
+          <MoreList className="divide-y divide-line">
             {d.topOrganizations.map((org) => (
               <li key={org.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -103,16 +103,15 @@ export function PlatformDashboardView(): JSX.Element {
                 <div className="tnum flex items-center gap-4 text-sm">
                   <span>{org.events} <span className="text-xs text-muted">{t('plat.stat.events').toLowerCase()}</span></span>
                   <span className="font-semibold">{org.registrations.toLocaleString()} <span className="text-xs font-normal text-muted">{t('plat.d.regsLabel')}</span></span>
-                  <Link to={`/workspace/${org.slug}`} className="text-xs font-semibold text-brand-link hover:underline">{t('plat.access.open')}</Link>
                 </div>
               </li>
             ))}
-          </ul>
+          </MoreList>
         </Section>
 
         <Section title={t('plat.d.activity')}>
           {d.recentActivity.length === 0 ? <EmptyState title={t('plat.d.activityEmpty')} /> : (
-            <ul className="divide-y divide-line">
+            <MoreList className="divide-y divide-line">
               {d.recentActivity.map((entry) => (
                 <li key={entry.id} className="py-3">
                   <p className="font-mono text-xs text-brand-text">{entry.action}</p>
@@ -121,7 +120,7 @@ export function PlatformDashboardView(): JSX.Element {
                   </p>
                 </li>
               ))}
-            </ul>
+            </MoreList>
           )}
         </Section>
       </div>

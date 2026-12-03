@@ -1,8 +1,13 @@
+import { paths } from '@/lib/paths';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CAPABILITY_KEYS } from '@event-platform/shared';
+import { PageTransition } from '@/components/ui/PageTransition';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { Button } from '@/components/ui/button';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { queryKeys } from '@/lib/query-keys';
@@ -26,7 +31,11 @@ export interface WorkspaceOutletContext {
 export function WorkspaceShell(): JSX.Element {
   const { slug = '' } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { t, locale, setLocale } = useI18n();
+  const { pathname } = useLocation();
+  // Animate between sections (and between events), not between the tabs of one section.
+  const segments = pathname.split('/');
+  const sectionKey = segments.slice(0, segments[3] === 'evenements' ? 5 : 4).join('/');
+  const { t } = useI18n();
   const isPlatformAdmin = useSessionStore((state) => state.user?.isPlatformAdmin === true);
 
   const contextQuery = useQuery({
@@ -45,7 +54,8 @@ export function WorkspaceShell(): JSX.Element {
 
   const logout = useMutation({
     mutationFn: () => authApi.logout(),
-    onSuccess: () => navigate('/login', { replace: true }),
+    meta: { silent: true },
+    onSuccess: () => navigate(paths.login, { replace: true }),
   });
 
   if (contextQuery.isLoading || capabilitiesQuery.isLoading) {
@@ -78,55 +88,38 @@ export function WorkspaceShell(): JSX.Element {
     );
   }
 
+  // A platform administrator manages the platform, not organisations: no member seat, no workspace.
+  if (capabilitiesQuery.data.member?.roleKey === 'platform_support') {
+    return <Navigate to={paths.platform} replace />;
+  }
+
   const context = contextQuery.data;
   const capabilities = capabilitiesQuery.data.effectiveCapabilities;
   const can = (capabilityKey: string): boolean => capabilities.includes(capabilityKey);
-  const supportMode = capabilitiesQuery.data.member?.roleKey === 'platform_support';
 
   const navigation = [
-    { to: `/workspace/${slug}`, label: t('nav.dashboard'),
+    { to: paths.workspace(slug), label: t('nav.dashboard'),
       icon: 'dashboard' as const, end: true, visible: true },
     {
-      to: `/workspace/${slug}/events`,
+      to: paths.events(slug),
       label: t('nav.events'),
       icon: 'events' as const,
       end: false,
       visible: can(CAPABILITY_KEYS.eventsView),
     },
     {
-      to: `/workspace/${slug}/team`,
-      label: t('nav.team'),
-      icon: 'team' as const,
+      to: paths.settings(slug),
+      label: t('nav.settings'),
+      icon: 'settings' as const,
       end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewMembers),
+      visible: true,
     },
     {
-      to: `/workspace/${slug}/settings/branding`,
-      label: t('nav.branding'),
-      icon: 'branding' as const,
+      to: paths.help(slug),
+      label: t('help.title'),
+      icon: 'help' as const,
       end: false,
-      visible: can(CAPABILITY_KEYS.organizationManageBranding),
-    },
-    {
-      to: `/workspace/${slug}/settings/access`,
-      label: t('nav.access'),
-      icon: 'access' as const,
-      end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewMembers),
-    },
-    {
-      to: `/workspace/${slug}/settings/retention`,
-      label: t('nav.retention'),
-      icon: 'retention' as const,
-      end: false,
-      visible: can(CAPABILITY_KEYS.registrationsErase),
-    },
-    {
-      to: `/workspace/${slug}/audit`,
-      label: t('nav.audit'),
-      icon: 'audit' as const,
-      end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewAuditLog),
+      visible: true,
     },
   ].filter((item) => item.visible);
 
@@ -138,28 +131,23 @@ export function WorkspaceShell(): JSX.Element {
         <WorkspaceSidebar
           organizationName={context.organization.name}
           items={navigation}
-          securityLabel={t('nav.security')}
-          securityTo="/account/security"
-          signOutLabel={t('nav.signOut')}
-          onSignOut={() => logout.mutate()}
-          signingOut={logout.isPending}
           platformLabel={isPlatformAdmin ? t('plat.platformLink') : undefined}
-          themeLabel={t('nav.theme')}
-          themeState={t('nav.themeActive')}
-          locale={locale}
-          onLocaleChange={setLocale}
         />
-        <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
-          <div className="mx-auto max-w-6xl">
-            {supportMode ? (
-              <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning/40 bg-warning-soft p-4 text-sm text-warning-text">
-                <span>{t('plat.supportBanner', { org: context.organization.name })}</span>
-                <Link to="/platform" className="font-semibold underline">{t('plat.backToConsole')}</Link>
-              </div>
-            ) : null}
-            <Outlet context={{ context, capabilities, can } satisfies WorkspaceOutletContext} />
+        <div className="min-w-0 flex-1">
+          {/* Preferences and sign-out stay at the top right. */}
+          <div className="flex items-center justify-end gap-2 px-4 pt-4 md:px-8">
+            <LanguageSwitcher />
+            <ThemeToggle />
+            <Button variant="ghost" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending}>
+              {t('nav.signOut')}
+            </Button>
           </div>
-        </main>
+          <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
+            <PageTransition routeKey={sectionKey}>
+              <Outlet context={{ context, capabilities, can } satisfies WorkspaceOutletContext} />
+            </PageTransition>
+          </main>
+        </div>
       </div>
     </ThemeProvider>
   );

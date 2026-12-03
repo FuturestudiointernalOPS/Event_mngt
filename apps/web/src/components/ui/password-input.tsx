@@ -24,7 +24,7 @@ export const PasswordInput = forwardRef<
         aria-pressed={visible}
         aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
         title={visible ? t('auth.hidePassword') : t('auth.showPassword')}
-        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted hover:text-brand-link"
+        className="absolute inset-y-0 right-0 flex items-center rounded-brand px-3 text-muted transition hover:text-brand-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
       >
         <svg
           viewBox="0 0 24 24"

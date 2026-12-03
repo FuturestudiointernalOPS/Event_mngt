@@ -1,4 +1,5 @@
-import type { OrganizationReportEvent } from '@event-platform/shared';
+import { paths } from '@/lib/paths';
+import type { OrganizationReport, OrganizationReportEvent } from '@event-platform/shared';
 
 /** Approved registrations: the seats actually taken. */
 export function seatsTaken(event: OrganizationReportEvent): number {
@@ -12,10 +13,6 @@ export function percent(part: number, whole: number): number {
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
-}
-
-export function firstName(displayName: string | null | undefined, fallback: string): string {
-  return displayName?.trim().split(/\s+/)[0] || fallback;
 }
 
 /** "14 – 16 October 2025", collapsing the month and year when they match. */
@@ -43,3 +40,15 @@ export function timeAgo(iso: string, locale: string, nowLabel: string): string {
   if (Math.abs(hours) < 24) return rtf.format(hours, 'hour');
   return rtf.format(Math.round(hours / 24), 'day');
 }
+
+/**
+ * Where the registration figures lead: straight to the list when a single event holds them,
+ * otherwise to the events, to choose which one.
+ */
+export function registrationsTarget(report: Pick<OrganizationReport, 'events'>, slug: string): string {
+  const withPeople = report.events.filter((event) => event.registrations.total > 0);
+  const base = paths.events(slug);
+  const only = withPeople.length === 1 ? withPeople[0] : undefined;
+  return only ? paths.eventRegistrations(slug, only.slug) : base;
+}
+

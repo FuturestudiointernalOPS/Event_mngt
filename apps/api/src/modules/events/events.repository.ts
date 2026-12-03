@@ -83,6 +83,17 @@ export class EventsRepository {
     });
   }
 
+  findBySlug(
+    tx: TenantPrismaClient,
+    organizationId: string,
+    slug: string,
+  ): Promise<EventWithModules | null> {
+    return tx.event.findFirst({
+      where: { slug, organizationId },
+      include: { modules: true },
+    });
+  }
+
   findStatus(
     tx: TenantPrismaClient,
     organizationId: string,
@@ -116,7 +127,15 @@ export class EventsRepository {
     });
   }
 
-  create(tx: TenantPrismaClient, data: CreateEventData): Promise<EventWithModules> {
+  /** Every new event also gets the modules the platform administrator gave its organisation. */
+  async create(tx: TenantPrismaClient, data: CreateEventData): Promise<EventWithModules> {
+    const organization = await tx.organization.findUnique({
+      where: { id: data.organizationId },
+      select: { moduleKeys: true },
+    });
+    const granted = Array.isArray(organization?.moduleKeys) ? (organization.moduleKeys as string[]) : [];
+    const moduleKeys = [...new Set([...data.initialModuleKeys, ...granted])];
+
     return tx.event.create({
       data: {
         organizationId: data.organizationId,
@@ -133,7 +152,7 @@ export class EventsRepository {
         venueName: data.venueName,
         venueAddress: data.venueAddress,
         modules: {
-          create: data.initialModuleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
+          create: moduleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
         },
       },
       include: { modules: true },

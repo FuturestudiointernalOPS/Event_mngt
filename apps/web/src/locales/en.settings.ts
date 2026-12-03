@@ -1,0 +1,18 @@
+export const enSettings = {
+  'nav.settings': 'Settings',
+  'settings.title': 'Settings',
+  'settings.subtitle': 'Your profile, your organisation and who can do what, in one place.',
+  'settings.group.you': 'You',
+  'settings.group.org': 'Organisation',
+  'settings.profile': 'My profile',
+  'settings.profile.account': 'Account',
+  'settings.profile.name': 'Name',
+  'settings.profile.email': 'E-mail',
+  'settings.profile.preferences': 'Preferences',
+  'settings.profile.language': 'Language',
+  'settings.profile.appearance': 'Appearance',
+  'settings.profile.appearanceHint': 'Switch between light and dark.',
+  'settings.profile.security': 'Security',
+  'settings.profile.securityHint': 'Protect your account with an authenticator app.',
+  'settings.profile.noName': 'Not set',
+};

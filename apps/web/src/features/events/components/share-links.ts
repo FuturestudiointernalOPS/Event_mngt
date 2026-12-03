@@ -1,16 +1,15 @@
+import { paths } from '@/lib/paths';
 export interface ShareLink {
-  key: 'page' | 'register' | 'showcase' | 'wall';
+  key: 'page' | 'register';
   url: string;
 }
 
 /** The public addresses of an event, absolute so they can be pasted anywhere. */
 export function shareLinks(origin: string, slug: string): ShareLink[] {
-  const base = `${origin.replace(/\/$/, '')}/e/${slug}`;
+  const base = `${origin.replace(/\/$/, '')}${paths.publicEvent(slug)}`;
   return [
     { key: 'page', url: base },
-    { key: 'register', url: `${base}/register` },
-    { key: 'showcase', url: `${base}/showcase` },
-    { key: 'wall', url: `${base}/wall` },
+    { key: 'register', url: `${origin.replace(/\/$/, '')}${paths.publicRegistration(slug)}` },
   ];
 }
 

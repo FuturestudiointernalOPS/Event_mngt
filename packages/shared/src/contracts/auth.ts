@@ -47,6 +47,12 @@ export const forgotPasswordRequestSchema = z.object({
 
 export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
 
+export const resendVerificationRequestSchema = z.object({
+  email: emailSchema,
+});
+
+export type ResendVerificationRequest = z.infer<typeof resendVerificationRequestSchema>;
+
 export const resetPasswordRequestSchema = z.object({
   token: z.string().min(16).max(512),
   password: passwordSchema,

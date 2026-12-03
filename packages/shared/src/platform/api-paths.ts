@@ -19,6 +19,7 @@ export const API_PATHS = {
     logout: `${API_BASE_PATH}/auth/logout`,
     refresh: `${API_BASE_PATH}/auth/refresh`,
     verifyEmail: `${API_BASE_PATH}/auth/verify-email`,
+    resendVerification: `${API_BASE_PATH}/auth/resend-verification`,
     forgotPassword: `${API_BASE_PATH}/auth/forgot-password`,
     resetPassword: `${API_BASE_PATH}/auth/reset-password`,
     me: `${API_BASE_PATH}/auth/me`,
@@ -80,6 +81,7 @@ export const API_PATHS = {
   },
 
   publicEvents: {
+    catalog: `${API_BASE_PATH}/public/events`,
     context: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}/context`,
     detail: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}`,
     metrics: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}/metrics`,

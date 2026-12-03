@@ -1,3 +1,4 @@
+import { MoreList } from '@/components/ui/MoreList';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
@@ -76,7 +77,7 @@ export default function TeamPage(): JSX.Element {
 
       <section aria-labelledby="members-h" className="rounded-card border border-line bg-brand-surface">
         <h2 id="members-h" className="border-b border-line p-4 text-sm font-semibold">{t('team.members')}</h2>
-        <ul className="divide-y divide-line">
+        <MoreList className="divide-y divide-line">
           {members.data.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
@@ -117,7 +118,7 @@ export default function TeamPage(): JSX.Element {
               </div>
             </li>
           ))}
-        </ul>
+        </MoreList>
       </section>
 
       {canManage ? (
@@ -148,7 +149,7 @@ export default function TeamPage(): JSX.Element {
           </form>
 
           {invitations.data && invitations.data.length > 0 ? (
-            <ul className="mt-4 divide-y divide-line text-sm">
+            <MoreList className="mt-4 divide-y divide-line text-sm">
               {invitations.data.map((invitation) => (
                 <li key={invitation.id} className="flex items-center justify-between gap-3 py-2">
                   <span>{invitation.email} · {invitation.roleKey}</span>
@@ -157,7 +158,7 @@ export default function TeamPage(): JSX.Element {
                   </Button>
                 </li>
               ))}
-            </ul>
+            </MoreList>
           ) : null}
         </section>
       ) : null}

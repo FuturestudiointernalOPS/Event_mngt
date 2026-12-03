@@ -1,7 +1,12 @@
 import { enFeatures } from './en.features';
+import { enUx } from './en.ux';
+import { enUsers } from './en.users';
+import { enImages } from './en.images';
+import { enSettings } from './en.settings';
 import { enDashboard } from './en.dashboard';
 import { enForms } from './en.forms';
 import { enPlatform } from './en.platform';
+import { enSite } from './en.site';
 export const en = {
   'app.name': 'Event Platform',
   'common.loading': 'Loading…',
@@ -23,6 +28,8 @@ export const en = {
   'nav.signOut': 'Sign out',
   'nav.backToSite': 'Back to public site',
 
+  'auth.resend': 'Resend the verification email',
+  'auth.resendSent': 'If an account is waiting for confirmation at this address, a new email has been sent.',
   'auth.title': 'Sign in',
   'auth.registerTitle': 'Create an account',
   'auth.email': 'Email address',
@@ -112,8 +119,13 @@ export const en = {
   'notFound.body': 'The page you are looking for does not exist.',
   ...enFeatures,
   ...enDashboard,
+  ...enSettings,
+  ...enImages,
+  ...enUx,
+  ...enUsers,
   ...enForms,
   ...enPlatform,
+  ...enSite,
 } as const;
 
 export type TranslationKey = keyof typeof en;

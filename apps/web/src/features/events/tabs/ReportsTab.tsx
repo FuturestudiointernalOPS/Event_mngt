@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { Collapsible } from '@/components/ui/Collapsible';
+import { MoreList } from '@/components/ui/MoreList';
 import { Section, Stat } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
@@ -13,23 +15,26 @@ import type { EventOutletContext } from '../pages/EventLayout';
 function Bars({ rows }: { rows: { label: string; value: number }[] }): JSX.Element {
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <ul className="space-y-2">
-      {rows.map((row) => (
-        <li key={row.label} className="text-sm">
-          <div className="flex justify-between"><span>{row.label}</span><span>{row.value}</span></div>
-          <div className="mt-1 h-2 rounded-full bg-brand-background">
-            <div className="h-2 rounded-full bg-brand-primary" style={{ width: `${(row.value / max) * 100}%` }} role="presentation" />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="px-5 pt-4 pb-1">
+      <MoreList className="space-y-2">
+        {rows.map((row) => (
+          <li key={row.label} className="text-sm">
+            <div className="flex justify-between"><span>{row.label}</span><span className="tnum">{row.value}</span></div>
+            <div className="mt-1 h-2 rounded-full bg-brand-background">
+              <div className="h-2 rounded-full bg-brand-primary" style={{ width: `${(row.value / max) * 100}%` }} role="presentation" />
+            </div>
+          </li>
+        ))}
+      </MoreList>
+      <div className="h-3" />
+    </div>
   );
 }
 
 /** Event dashboard: registrations, participants, showcase and edition comparison. */
 export default function ReportsTab(): JSX.Element {
   const { slug, eventId, can } = useOutletContext<EventOutletContext>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const statusLabel = useStatusLabel();
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
@@ -73,11 +78,13 @@ export default function ReportsTab(): JSX.Element {
         <Stat label={t('checkin.checkedIn')} value={value.badges.issued} />
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <Section title={t('reports.byStatus')}><Bars rows={byStatus} /></Section>
-        <Section title={t('reports.byCategory')}><Bars rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} /></Section>
-        <Section title={t('reports.bySource')}><Bars rows={bySource} /></Section>
-        <Section title={t('reports.byDay')}><Bars rows={value.timeline.map((point) => ({ label: point.date, value: point.count }))} /></Section>
+      {/* Folded: the figures above answer most questions, the detail opens on demand. */}
+      <div className="grid items-start gap-3 md:grid-cols-2">
+        <Collapsible title={t('reports.byStatus')}><Bars rows={byStatus} /></Collapsible>
+        <Collapsible title={t('reports.byCategory')}><Bars rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} /></Collapsible>
+        <Collapsible title={t('reports.bySource')}><Bars rows={bySource} /></Collapsible>
+        {/* Newest day first, so the first rows shown are the ones that matter. */}
+        <Collapsible title={t('reports.byDay')}><Bars rows={[...value.timeline].reverse().map((point) => ({ label: new Date(point.date).toLocaleDateString(locale, { timeZone: 'UTC' }), value: point.count }))} /></Collapsible>
       </div>
 
       {editions.data && editions.data.editions.length > 1 ? (
@@ -105,7 +112,7 @@ export default function ReportsTab(): JSX.Element {
           {exports.data && exports.data.items.length === 0 ? (
             <div className="mt-3"><EmptyState title={t('common.empty')} /></div>
           ) : null}
-          <ul className="mt-3 divide-y divide-line text-sm">
+          <MoreList className="mt-3 divide-y divide-line text-sm">
             {exports.data?.items.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-2 py-2">
                 <span>
@@ -122,7 +129,7 @@ export default function ReportsTab(): JSX.Element {
                 </Button>
               </li>
             ))}
-          </ul>
+          </MoreList>
         </Section>
       ) : null}
     </div>

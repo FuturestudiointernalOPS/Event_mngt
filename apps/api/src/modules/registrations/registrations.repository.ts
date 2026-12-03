@@ -79,7 +79,8 @@ export class RegistrationsRepository {
     personId: string,
   ): Promise<{ id: string; reference: string } | null> {
     return tx.registration.findFirst({
-      where: { organizationId, eventId, personId },
+      // A cancelled registration does not count: that person may sign up again.
+      where: { organizationId, eventId, personId, status: { not: RegistrationStatus.CANCELLED } },
       select: { id: true, reference: true },
     });
   }

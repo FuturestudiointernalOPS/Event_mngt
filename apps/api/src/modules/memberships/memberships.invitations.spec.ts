@@ -104,6 +104,8 @@ describe('InvitationsService escalation checks', () => {
 
     expect(repository.createInvitation).toHaveBeenCalled();
     expect(email.send).toHaveBeenCalled();
+    // Regression: the link pointed at /accept-invitation, a page the web app does not have.
+    expect(email.send.mock.calls[0][0].text).toMatch(/\/invitation\?token=\S+/);
   });
 });
 

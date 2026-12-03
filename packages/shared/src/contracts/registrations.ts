@@ -97,6 +97,11 @@ export const registrationReceiptSchema = z.object({
   duplicate: z.boolean(),
   requiresApproval: z.boolean(),
   badgeIssued: z.boolean(),
+  /**
+   * The QR payload of the badge just issued, so it can be downloaded at once. It opens no
+   * personal data: the participant space also needs the registration id, never sent here.
+   */
+  badgeCode: z.string().optional(),
 });
 
 export type RegistrationReceipt = z.infer<typeof registrationReceiptSchema>;

@@ -1,16 +1,25 @@
-import { Link } from 'react-router-dom';
+import { paths } from '@/lib/paths';
+import { Navigate, useLocation } from 'react-router-dom';
+import { LinkButton } from '@/components/ui/button';
+import { modernAddress } from '@/lib/legacy-paths';
 import { useI18n } from '@/app/providers/I18nProvider';
 
 export default function NotFoundPage(): JSX.Element {
   const { t } = useI18n();
+  const { pathname, search, hash } = useLocation();
+  // An address from before the renaming is not lost: it leads to its new form.
+  const moved = modernAddress(pathname, search, hash);
+  if (moved) return <Navigate to={moved} replace />;
 
   return (
-    <div className="mx-auto max-w-lg p-10 text-center">
-      <h1 className="text-2xl font-semibold text-brand-text">{t('notFound.title')}</h1>
-      <p className="mt-2 text-sm text-muted">{t('notFound.body')}</p>
-      <Link to="/login" className="mt-6 inline-block text-sm font-medium text-brand-link underline">
-        {t('auth.signIn')}
-      </Link>
-    </div>
+    <main className="mx-auto max-w-lg space-y-4 p-10 text-center">
+      <p aria-hidden="true" className="font-display text-7xl font-bold text-brand-primary">404</p>
+      <h1 className="text-2xl font-bold text-brand-text">{t('notFound.title')}</h1>
+      <p className="text-muted">{t('notFound.body')}</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <LinkButton to={paths.catalog}>{t('site.event.allEvents')}</LinkButton>
+        <LinkButton to={paths.login} variant="outline">{t('auth.signIn')}</LinkButton>
+      </div>
+    </main>
   );
 }

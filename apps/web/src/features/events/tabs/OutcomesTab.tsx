@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { outcomeKindSchema, type CreateOutcomeRequest, type OutcomeKind } from '@event-platform/shared';
 import { useState } from 'react';
@@ -134,7 +135,7 @@ export default function OutcomesTab(): JSX.Element {
                     size="sm"
                     variant="ghost"
                     disabled={remove.isPending}
-                    onClick={() => { if (window.confirm(t('outcomes.deleteConfirm'))) remove.mutate(item.id); }}
+                    onClick={() => { void confirmAction({ title: t('ux.confirm.title'), message: t('outcomes.deleteConfirm'), confirmLabel: t('outcomes.delete'), danger: true }).then((ok) => { if (ok) remove.mutate(item.id); }); }}
                   >
                     {t('outcomes.delete')}
                   </Button>

@@ -1,3 +1,5 @@
+import { MoreList } from '@/components/ui/MoreList';
+import { Collapsible } from '@/components/ui/Collapsible';
 import { CAPABILITY_MODULES, type CapabilityAssignmentView } from '@event-platform/shared';
 
 interface CapabilityToggleListProps {
@@ -19,7 +21,7 @@ export function CapabilityToggleList({
   onToggle,
 }: CapabilityToggleListProps): JSX.Element {
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {CAPABILITY_MODULES.map((module) => {
         const items = capabilities.filter((entry) => entry.module === module.key);
 
@@ -28,16 +30,13 @@ export function CapabilityToggleList({
         }
 
         return (
-          <section
+          <Collapsible
             key={module.key}
-            className="rounded-card border border-line bg-brand-surface"
+            title={module.name}
+            description={module.description}
+            aside={`${items.filter((entry) => entry.effective).length} / ${items.length}`}
           >
-            <header className="border-b border-line px-5 py-3">
-              <h3 className="text-sm font-semibold text-brand-text">{module.name}</h3>
-              <p className="mt-0.5 text-xs text-muted">{module.description}</p>
-            </header>
-
-            <ul className="divide-y divide-line">
+            <MoreList className="divide-y divide-line" step={4}>
               {items.map((capability) => (
                 <li key={capability.key} className="flex items-start gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1">
@@ -113,8 +112,8 @@ export function CapabilityToggleList({
                   </label>
                 </li>
               ))}
-            </ul>
-          </section>
+            </MoreList>
+          </Collapsible>
         );
       })}
     </div>

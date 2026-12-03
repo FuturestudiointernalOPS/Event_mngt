@@ -4,10 +4,8 @@ import { isShareable, shareLinks } from './share-links';
 describe('shareLinks', () => {
   it('builds absolute addresses from the origin and the event slug', () => {
     expect(shareLinks('https://app.example.com/', 'summit').map((l) => l.url)).toEqual([
-      'https://app.example.com/e/summit',
-      'https://app.example.com/e/summit/register',
-      'https://app.example.com/e/summit/showcase',
-      'https://app.example.com/e/summit/wall',
+      'https://app.example.com/evenements/summit',
+      'https://app.example.com/evenements/summit/inscription',
     ]);
   });
 });

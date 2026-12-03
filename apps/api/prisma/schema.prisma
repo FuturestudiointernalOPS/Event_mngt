@@ -267,6 +267,8 @@ model VerificationToken {
 
 model Organization {
   id        String             @id @default(uuid()) @db.Uuid
+  /// Modules a platform administrator gave this organisation (string[]); null = none chosen.
+  moduleKeys Json?              @map("module_keys")
   slug      String             @unique
   name      String
   status    OrganizationStatus @default(ACTIVE)

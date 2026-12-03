@@ -6,6 +6,7 @@ export {
   forgotPasswordRequestSchema,
   loginRequestSchema,
   registerRequestSchema,
+  resendVerificationRequestSchema,
   resetPasswordRequestSchema,
   verifyEmailRequestSchema,
 } from '@event-platform/shared';
@@ -14,6 +15,7 @@ export type {
   ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
+  ResendVerificationRequest,
   ResetPasswordRequest,
   VerifyEmailRequest,
 } from '@event-platform/shared';

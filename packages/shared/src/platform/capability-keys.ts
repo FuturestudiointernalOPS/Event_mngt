@@ -61,5 +61,6 @@ export const CAPABILITY_KEYS = {
   reportsExport: 'reports.export',
 
   platformOrganizationsManage: 'platform.organizations.manage',
+  platformUsersManage: 'platform.users.manage',
   platformCapabilitiesView: 'platform.capabilities.view',
 } as const;

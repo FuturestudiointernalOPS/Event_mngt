@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Branding, UpdateBrandingRequest } from '@event-platform/shared';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { queryKeys } from '@/lib/query-keys';
+import { UnsavedChangesGuard } from '@/components/ui/UnsavedChangesGuard';
+import { RadiusSelect } from '../components/RadiusSelect';
 import { BrandAssetUploads } from '../components/BrandAssetUploads';
 import { ApiRequestError } from '@/services/api-client';
 import { workspacesApi } from '@/services/workspaces.api';
@@ -19,10 +21,10 @@ type ColorKey =
   | 'surfaceColor'
   | 'textColor';
 
-const COLOR_FIELDS: Array<{ key: ColorKey; label: string }> = [
-  { key: 'primaryColor', label: 'Primary' },
-  { key: 'secondaryColor', label: 'Secondary' },
-  { key: 'accentColor', label: 'Accent' },
+const COLOR_FIELDS: Array<{ key: ColorKey; label: 'ux.primary' | 'ux.secondary' | 'ux.accent' }> = [
+  { key: 'primaryColor', label: 'ux.primary' },
+  { key: 'secondaryColor', label: 'ux.secondary' },
+  { key: 'accentColor', label: 'ux.accent' },
 ];
 
 /**
@@ -59,6 +61,10 @@ export default function BrandingSettingsPage(): JSX.Element {
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceContext(slug) });
     },
   });
+
+  const stored = brandingQuery.data?.branding;
+  const changed = Boolean(form && stored && JSON.stringify(form) !== JSON.stringify(stored));
+  const unsaved = useCallback(() => changed, [changed]);
 
   if (brandingQuery.isLoading) {
     return <LoadingState label={t('common.loading')} />;
@@ -99,8 +105,9 @@ export default function BrandingSettingsPage(): JSX.Element {
         </p>
       </div>
 
+      <UnsavedChangesGuard when={unsaved} />
       <section className="rounded-card border border-line bg-brand-surface p-5">
-        <BrandAssetUploads slug={slug} />
+        <BrandAssetUploads slug={slug} branding={form} />
       </section>
 
       <form
@@ -127,12 +134,12 @@ export default function BrandingSettingsPage(): JSX.Element {
             <div key={key} className="flex items-center gap-3">
               <input
                 type="color"
-                aria-label={label}
+                aria-label={t(label)}
                 value={String(form[key] ?? '#000000')}
                 onChange={(event) => updateColor(key, event.target.value)}
                 className="h-10 w-14 cursor-pointer rounded border border-line-strong"
               />
-              <Field label={label} htmlFor={`color-${key}`}>
+              <Field label={t(label)} htmlFor={`color-${key}`}>
                 <Input
                   id={`color-${key}`}
                   value={String(form[key] ?? '')}
@@ -144,21 +151,15 @@ export default function BrandingSettingsPage(): JSX.Element {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Radius" htmlFor="borderRadius">
-            <Input
-              id="borderRadius"
-              value={form.borderRadius ?? ''}
-              onChange={(event) =>
-                setForm((current) =>
-                  current ? { ...current, borderRadius: event.target.value || null } : current,
-                )
-              }
-            />
-          </Field>
+          <RadiusSelect
+            value={form.borderRadius ?? null}
+            onChange={(borderRadius) => setForm((current) => (current ? { ...current, borderRadius } : current))}
+          />
 
-          <Field label="Logo URL" htmlFor="logoUrl">
+          <Field label={t('ux.logoUrl')} htmlFor="logoUrl" hint={t('ux.logoUrlHint')}>
             <Input
               id="logoUrl"
+              type="url"
               value={form.logoUrl ?? ''}
               onChange={(event) =>
                 setForm((current) =>

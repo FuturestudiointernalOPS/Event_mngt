@@ -13,9 +13,11 @@ import {
 import {
   CAPABILITY_KEYS,
   createPlatformOrganizationRequestSchema,
+  deletePlatformOrganizationRequestSchema,
   listPlatformOrganizationsQuerySchema,
   updateOrganizationStatusRequestSchema,
   type CreatePlatformOrganizationRequest,
+  type DeletePlatformOrganizationRequest,
   type ListPlatformOrganizationsQuery,
   type PlatformOrganizationDetail,
   type PlatformOrganizationOverview,
@@ -76,5 +78,17 @@ export class PlatformOrganizationsController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<PlatformOrganizationDetail> {
     return this.organizations.updateStatus(organizationId, body, user.id);
+  }
+
+  @RequireCapability(CAPABILITY_KEYS.platformOrganizationsManage)
+  @Post('organizations/:organizationId/delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(
+    @Param('organizationId', new ParseUUIDPipe()) organizationId: string,
+    @Body(new ZodValidationPipe(deletePlatformOrganizationRequestSchema))
+    body: DeletePlatformOrganizationRequest,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    return this.organizations.remove(organizationId, body, user.id);
   }
 }

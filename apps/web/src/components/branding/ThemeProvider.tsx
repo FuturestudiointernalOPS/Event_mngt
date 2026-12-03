@@ -1,4 +1,5 @@
 import { DEFAULT_BRANDING, type Branding } from '@event-platform/shared';
+import { setBrandTitle } from '@/lib/page-title';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 export interface BrandingContextValue {
@@ -25,7 +26,7 @@ export function ThemeProvider({
   useEffect(() => {
     applyBranding(value?.branding ?? null);
     if (value) {
-      document.title = value.organization.name;
+      setBrandTitle(value.organization.name);
     }
   }, [value]);
 

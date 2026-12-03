@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PurgeExpiredResult } from '@event-platform/shared';
 import { useState } from 'react';
@@ -96,9 +97,7 @@ export default function RetentionPage(): JSX.Element {
             variant="danger"
             disabled={purge.isPending || current === null}
             onClick={() => {
-              if (window.confirm(t('retention.confirm'))) {
-                purge.mutate(false);
-              }
+              void confirmAction({ title: t('ux.confirm.title'), message: t('retention.confirm'), confirmLabel: t('retention.run'), danger: true }).then((ok) => { if (ok) purge.mutate(false); });
             }}
           >
             {t('retention.run')}

@@ -1,4 +1,6 @@
+import { paths } from '@/lib/paths';
 import type { OrganizationReportEvent } from '@event-platform/shared';
+import { LinkButton } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { useStatusLabel } from '@/lib/status';
@@ -8,7 +10,6 @@ import { percent, seatsTaken, shortDateRange } from './dashboard-format';
 const LIVE = new Set(['PUBLISHED', 'REGISTRATION_OPEN', 'REGISTRATION_CLOSED']);
 const ENDED = new Set(['COMPLETED', 'CANCELLED', 'ARCHIVED']);
 
-const ACTION = 'flex h-9 items-center gap-1 rounded-lg px-3 text-[13px] font-medium transition-all';
 
 /** One event of the dashboard: banner on the left, gauge and actions on the right. */
 export function DashboardEventCard({
@@ -25,7 +26,7 @@ export function DashboardEventCard({
   const pct = cap === null ? null : percent(taken, cap);
   const full = pct !== null && pct >= 100;
   const published = LIVE.has(event.status);
-  const base = `/workspace/${slug}/events/${event.id}`;
+  const base = paths.event(slug, event.slug);
 
   const badge = full
     ? { label: t('dash.status.full'), box: 'bg-accent-soft text-accent-strong', dot: 'bg-accent-strong' }
@@ -36,7 +37,7 @@ export function DashboardEventCard({
         : { label: t('dash.status.draft'), box: 'bg-surface-container text-muted', dot: 'bg-line-strong' };
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl bg-brand-surface shadow-sm transition-all hover:shadow-md sm:flex-row">
+    <div className="flex flex-col overflow-hidden rounded-card bg-brand-surface shadow-sm transition-all hover:shadow-md sm:flex-row">
       <div className="relative h-48 shrink-0 overflow-hidden bg-primary-deep sm:h-auto sm:w-56">
         {event.bannerUrl ? (
           <img src={event.bannerUrl} alt="" className="h-full w-full object-cover opacity-85 transition-transform duration-500 hover:scale-105" />
@@ -99,17 +100,17 @@ export function DashboardEventCard({
           </span>
           <div className="flex items-center gap-2">
             {published ? (
-              <Link to={`/staff/${slug}/${event.id}/check-in`} className={`${ACTION} bg-surface-container text-brand-text hover:bg-surface-container-high`}>
+              <LinkButton size="sm" variant="secondary" to={paths.scanner(slug, event.slug)}>
                 {t('dash.events.scan')}
-              </Link>
+              </LinkButton>
             ) : (
-              <Link to={`${base}/modules`} className={`${ACTION} bg-surface-container-low text-muted hover:bg-surface-container hover:text-brand-text`}>
+              <LinkButton size="sm" variant="outline" to={base}>
                 {t('dash.events.configure')}
-              </Link>
+              </LinkButton>
             )}
-            <Link to={base} className={`${ACTION} bg-brand-primary px-4 text-on-primary shadow-sm hover:bg-primary-deep`}>
+            <LinkButton size="sm" to={base}>
               {published ? t('dash.events.manage') : t('dash.events.edit')} →
-            </Link>
+            </LinkButton>
           </div>
         </div>
       </div>

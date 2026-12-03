@@ -62,13 +62,13 @@ export class PlatformDashboardService {
     });
   }
 
-  access(actorUserId: string): Promise<PlatformAccess> {
-    return this.tenantTransaction.withPlatformSupport(actorUserId, async (tx) => {
-      const [admins, organizations] = await Promise.all([
-        this.repository.platformAdmins(),
-        this.repository.organizationAdmins(tx),
-      ]);
-      return toAccess(admins, organizations);
-    });
+  async access(actorUserId: string): Promise<PlatformAccess> {
+    // Read before opening the scope: a query outside the transaction while one is open
+    // takes a second connection, and deadlocks where there is only one.
+    const admins = await this.repository.platformAdmins();
+    const organizations = await this.tenantTransaction.withPlatformSupport(actorUserId, (tx) =>
+      this.repository.organizationAdmins(tx),
+    );
+    return toAccess(admins, organizations);
   }
 }

@@ -4,7 +4,8 @@ import {
   validateModuleSettings,
   type EventModule,
   type ModuleCatalogueEntry,
-  type UpdateEventModulesRequest,
+  type OrganizationModules,
+  type UpdateOrganizationModulesRequest,
 } from '@event-platform/shared';
 import { AppException } from '../../common/app-exception';
 import { AUDIT_ACTIONS } from '../../common/audit/audit.actions';
@@ -13,21 +14,13 @@ import { TenantTransactionService } from '../../database/tenant-transaction.serv
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
 import { toCatalogue, toEventModules } from './module-registry.mapper';
 import { ModuleRegistryRepository } from './module-registry.repository';
-import {
-  applyChanges,
-  assertCoreNotDisabled,
-  assertDependenciesMet,
-  assertKnownModules,
-  assertKnownSettings,
-  assertNoDuplicateChanges,
-  assertNoEnabledDependentDisabled,
-} from './module-registry.rules';
+import { assertOrganizationModules, TOGGLEABLE_MODULE_KEYS } from './module-registry.rules';
 
 /**
- * Enabling, configuring and disabling event modules.
+ * Event modules: read by staff, chosen per organisation by a platform administrator.
  *
- * Every write stays inside one tenant transaction: a half-applied change (module on,
- * its dependency off) would leave the event in a state no UI could explain.
+ * The events of an organisation are updated in one transaction: a half-applied change
+ * (module on, its dependency off) would leave events in a state no UI could explain.
  */
 @Injectable()
 export class ModuleRegistryService {
@@ -108,92 +101,51 @@ export class ModuleRegistryService {
     });
   }
 
-  async update(
-    eventId: string,
-    input: UpdateEventModulesRequest,
-  ): Promise<EventModule[]> {
-    const changes = input.modules;
-    assertNoDuplicateChanges(changes);
-    assertKnownModules(changes);
-    assertCoreNotDisabled(changes);
+  organizationModules(organizationId: string, actorUserId: string): Promise<OrganizationModules> {
+    return this.tenantTransaction.withPlatformAdmin(actorUserId, async (tx) => {
+      const keys = await this.repository.organizationModuleKeys(tx, organizationId);
+      if (keys === null) throw AppException.notFound('tenant_not_found', 'Workspace not found.');
+      return { modules: keys };
+    });
+  }
 
-    const updated = await this.tenantTransaction.withTenant(async (tx, tenant) => {
-      await this.assertEvent(tx, tenant.organizationId, eventId);
+  /**
+   * A platform administrator's choice for a whole organisation. It is stored on the
+   * organisation (new events pick it up) and applied to every existing event. Switching a
+   * module off only flips the flag: its records and settings are kept.
+   */
+  async setForOrganization(
+    organizationId: string,
+    input: UpdateOrganizationModulesRequest,
+    actorUserId: string,
+  ): Promise<OrganizationModules> {
+    const keys = assertOrganizationModules(input.modules);
+    await this.organizationModules(organizationId, actorUserId);
 
-      const rows = await this.repository.listRows(tx, tenant.organizationId, eventId);
-      const currentEnabled = rows.filter((row) => row.enabled).map((row) => row.moduleKey);
-      const nextEnabled = applyChanges(currentEnabled, changes);
+    await this.tenantTransaction.withPlatformAdmin(actorUserId, (tx) =>
+      this.repository.saveOrganizationModuleKeys(tx, organizationId, keys),
+    );
 
-      assertDependenciesMet(nextEnabled);
-      assertNoEnabledDependentDisabled(currentEnabled, nextEnabled);
-
-      for (const change of changes) {
-        const existing = rows.find((row) => row.moduleKey === change.key);
-
-        if (!change.enabled) {
-          // Disabling flips the flag and keeps the settings for a later re-enable.
-          await this.repository.upsert(tx, eventId, change.key, false, undefined);
-          continue;
+    // The organisation id comes from an administrator's route and was just proven to exist.
+    await this.tenantTransaction.withOrganizationScope(organizationId, async (tx) => {
+      const events = await this.repository.organizationEventIds(tx, organizationId);
+      for (const event of events) {
+        for (const key of TOGGLEABLE_MODULE_KEYS) {
+          await this.repository.upsert(tx, event.id, key, keys.includes(key), undefined);
         }
-
-        const settings = this.settingsFor(change.key, change.settings, existing?.settings);
-        await this.repository.upsert(tx, eventId, change.key, true, settings);
       }
-
-      return toEventModules(
-        await this.repository.listRows(tx, tenant.organizationId, eventId),
-      );
     });
 
     await this.audit.record({
       action: AUDIT_ACTIONS.eventModulesUpdated,
-      targetType: 'event',
-      targetId: eventId,
-      metadata: { changed: changes.map((change) => change.key) },
+      organizationId,
+      actorUserId,
+      targetType: 'organization',
+      targetId: organizationId,
+      metadata: { modules: keys },
     });
 
-    return updated;
-  }
-
-  /**
-   * Settings are validated by the same registry definition the client uses. A module
-   * enabled for the first time without settings receives its documented defaults; an
-   * existing row keeps what it had when the request does not mention settings.
-   */
-  private settingsFor(
-    key: string,
-    requested: Record<string, unknown> | undefined,
-    existing: unknown,
-  ): Record<string, unknown> | undefined {
-    if (requested === undefined) {
-      if (existing !== undefined && existing !== null) {
-        return undefined;
-      }
-
-      const definition = getModuleDefinition(key);
-      const defaults = definition?.defaults ?? {};
-      return this.validateSettings(key, defaults);
-    }
-
-    assertKnownSettings(key, requested);
-    return this.validateSettings(key, requested);
-  }
-
-  private validateSettings(
-    key: string,
-    settings: Record<string, unknown>,
-  ): Record<string, unknown> {
-    const parsed = validateModuleSettings(key, settings);
-
-    if (!parsed.success) {
-      throw AppException.unprocessable(
-        'invalid_module_settings',
-        `The settings for "${key}" are invalid.`,
-        parsed.issues,
-      );
-    }
-
-    return parsed.data;
+    return { modules: keys };
   }
 
   private async assertEvent(

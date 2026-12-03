@@ -1,24 +1,48 @@
-import QRCode from 'qrcode';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/app/providers/I18nProvider';
+import { Button } from '@/components/ui/button';
+import { downloadBadge, renderBadge, type BadgeContent } from './badge-image';
 
-/** The participant's QR badge, drawn locally from their own code: no third-party QR service. */
-export function BadgeCard({ payload, name, category, reference }: { payload: string; name: string; category: string | null; reference: string }): JSX.Element {
+/** The participant's badge: what is shown is exactly the file that gets downloaded. */
+export function BadgeCard({
+  payload,
+  name,
+  eventName,
+  category,
+  reference,
+  photo = null,
+  autoDownload = false,
+}: BadgeContent & { autoDownload?: boolean }): JSX.Element {
+  const { t } = useI18n();
   const [src, setSrc] = useState<string | null>(null);
+  const content = { payload, name, eventName, category, reference, photo };
+
+  // Right after signing up the file is saved without a click; the button stays as a fallback.
+  const saved = useRef(false);
+  useEffect(() => {
+    if (!autoDownload || saved.current) return;
+    saved.current = true;
+    void downloadBadge({ payload, name, eventName, category, reference, photo });
+  }, [autoDownload, payload, name, eventName, category, reference, photo]);
 
   useEffect(() => {
     let cancelled = false;
-    void QRCode.toDataURL(payload, { margin: 1, width: 320, errorCorrectionLevel: 'M' }).then((url) => {
+    void renderBadge({ payload, name, eventName, category, reference, photo }).then((url) => {
       if (!cancelled) setSrc(url);
     });
     return () => { cancelled = true; };
-  }, [payload]);
+  }, [payload, name, eventName, category, reference, photo]);
 
   return (
-    <div className="mx-auto w-full max-w-xs rounded-brand border border-line-strong bg-white p-5 text-center shadow-sm">
-      {src ? <img src={src} alt={`QR ${reference}`} className="mx-auto h-64 w-64" /> : <div className="mx-auto h-64 w-64 animate-pulse bg-brand-background" />}
-      <p className="mt-3 text-lg font-semibold">{name}</p>
-      {category ? <p className="text-sm text-muted">{category}</p> : null}
-      <p className="mt-1 font-mono text-xs text-muted">{reference}</p>
+    <div className="mx-auto w-full max-w-xs space-y-3">
+      {src ? (
+        <img src={src} alt={`${name} · ${eventName} · ${reference}`} className="w-full drop-shadow-xl" />
+      ) : (
+        <div className="aspect-[16/25] w-full animate-pulse rounded-hero bg-primary-soft" />
+      )}
+      <Button className="w-full" onClick={() => void downloadBadge(content)}>
+        {t('badge.download')}
+      </Button>
     </div>
   );
 }

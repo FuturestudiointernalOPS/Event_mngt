@@ -63,11 +63,11 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
     requiredCapabilities: [CAPABILITY_KEYS.registrationsManageForm],
     configurable: true,
     settingsSchema: z.object({
-      approvalMode: z.enum(['manual', 'automatic']).default('manual'),
+      approvalMode: z.enum(['manual', 'automatic']).default('automatic'),
       requiresConsent: z.boolean().default(true),
-      duplicatePolicy: z.enum(['warn', 'block']).default('warn'),
+      duplicatePolicy: z.enum(['warn', 'block']).default('block'),
     }),
-    defaults: { approvalMode: 'manual', requiresConsent: true, duplicatePolicy: 'warn' },
+    defaults: { approvalMode: 'automatic', requiresConsent: true, duplicatePolicy: 'block' },
   },
   {
     key: 'showcase',

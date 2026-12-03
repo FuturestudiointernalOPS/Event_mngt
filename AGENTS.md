@@ -78,9 +78,10 @@ protected action, and a test exists for the logic you added.
 ## Running it locally
 
 ```sh
-npm run local:setup   # Docker Postgres + Redis, migrations, RLS, runtime role, apps/api/.env
-npm run dev           # API :4000, web :5173 (e-mails are printed in the API log)
+npm start    # Supabase database of apps/api/.env, API :4000, web :5173 (e-mails are printed in the API log)
 ```
+
+Supabase is the only database. Isolation and journey specs need a separate disposable PostgreSQL.
 
 Deployment and operations: `docs/18-deployment-and-operations.md`.
 

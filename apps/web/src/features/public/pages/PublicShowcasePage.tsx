@@ -1,5 +1,7 @@
+import { paths } from '@/lib/paths';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { TextLink } from '@/components/ui/button';
+import { useParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { BrandLogo } from '@/components/branding/BrandLogo';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
@@ -25,7 +27,7 @@ export default function PublicShowcasePage(): JSX.Element {
   return (
     <ThemeProvider value={{ organization, branding }}>
       <div className="min-h-screen bg-brand-background">
-        <header className="border-b border-line bg-brand-background"><div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3"><BrandLogo /><Link className="text-sm underline" to={`/e/${eventSlug}`}>{event.name}</Link></div></header>
+        <header className="border-b border-line bg-brand-background"><div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3"><BrandLogo /><TextLink className="text-sm" to={paths.publicEvent(eventSlug)}>{event.name}</TextLink></div></header>
         <main className="mx-auto max-w-4xl space-y-8 px-4 py-8">
           <h1 className="text-3xl font-semibold tracking-tight text-brand-text">{t('showcase.public')}</h1>
           <section aria-labelledby="inn-h">

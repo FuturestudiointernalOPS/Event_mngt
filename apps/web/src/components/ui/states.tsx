@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import { Button } from './button';
 
+/** Grey placeholders shaped like content; the label is still announced to screen readers. */
 export function LoadingState({ label }: { label?: string }): JSX.Element {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 p-8 text-sm text-muted">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-brand-primary" />
-      {label ?? 'Loading…'}
+    <div role="status" className="space-y-3 p-6">
+      <span className="sr-only">{label ?? 'Loading…'}</span>
+      {['w-1/3', 'w-full', 'w-5/6', 'w-2/3'].map((width) => (
+        <div key={width} aria-hidden="true" className={`h-4 animate-pulse rounded-brand bg-primary-soft ${width}`} />
+      ))}
     </div>
   );
 }

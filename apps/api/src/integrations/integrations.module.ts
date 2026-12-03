@@ -5,6 +5,7 @@ import type { Env } from '../config/env.validation';
 import { ConsoleEmailAdapter } from './email/console-email.adapter';
 import { EMAIL_TRANSPORT } from './email/email.tokens';
 import { ResendEmailAdapter } from './email/resend-email.adapter';
+import { SmtpEmailAdapter, smtpTransport } from './email/smtp-email.adapter';
 import { ConsoleStorageAdapter } from './storage/console-storage.adapter';
 import { LocalStorageAdapter } from './storage/local-storage.adapter';
 import { S3StorageAdapter } from './storage/s3-storage.adapter';
@@ -23,13 +24,28 @@ import type { StoragePort } from './storage/storage.port';
     {
       provide: EMAIL_TRANSPORT,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) =>
-        config.get('EMAIL_PROVIDER', { infer: true }) === 'resend'
-          ? new ResendEmailAdapter(
-              config.get('RESEND_API_KEY', { infer: true }) ?? '',
-              config.get('EMAIL_FROM', { infer: true }),
-            )
-          : new ConsoleEmailAdapter(),
+      useFactory: (config: ConfigService<Env, true>) => {
+        const provider = config.get('EMAIL_PROVIDER', { infer: true });
+        const from = config.get('EMAIL_FROM', { infer: true });
+
+        if (provider === 'smtp') {
+          return new SmtpEmailAdapter(
+            from,
+            smtpTransport({
+              host: config.get('SMTP_HOST', { infer: true }) ?? '',
+              port: config.get('SMTP_PORT', { infer: true }),
+              secure: config.get('SMTP_SECURE', { infer: true }),
+              user: config.get('SMTP_USER', { infer: true }),
+              password: config.get('SMTP_PASSWORD', { infer: true }),
+              from,
+            }),
+          );
+        }
+
+        return provider === 'resend'
+          ? new ResendEmailAdapter(config.get('RESEND_API_KEY', { infer: true }) ?? '', from)
+          : new ConsoleEmailAdapter();
+      },
     },
     ConsoleStorageAdapter,
     LocalStorageAdapter,

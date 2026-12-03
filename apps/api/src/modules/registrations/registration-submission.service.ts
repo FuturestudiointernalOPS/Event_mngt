@@ -3,6 +3,7 @@ import type {
   RegistrationReceipt,
   SubmitRegistrationRequest,
 } from '@event-platform/shared';
+import { badgeQrPayload } from '@event-platform/shared';
 import { AppException } from '../../common/app-exception';
 import {
   TenantTransactionService,
@@ -100,11 +101,7 @@ export class RegistrationSubmissionService {
 
         const email = input.email.trim().toLowerCase();
         const person =
-          (await this.repository.findPersonByEmail(
-            tx,
-            target.organizationId,
-            email,
-          )) ??
+          (await this.repository.findPersonByEmail(tx, target.organizationId, email)) ??
           (await this.repository.createPerson(tx, {
             organizationId: target.organizationId,
             email,
@@ -188,6 +185,7 @@ export class RegistrationSubmissionService {
             duplicate: existing !== null,
             requiresApproval: status === RegistrationStatus.PENDING,
             badgeIssued: notice !== null,
+            ...(notice?.token ? { badgeCode: badgeQrPayload(notice.token) } : {}),
           },
         };
       },

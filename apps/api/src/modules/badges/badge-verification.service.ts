@@ -3,7 +3,8 @@ import {
   TenantTransactionService,
   type TenantPrismaClient,
 } from '../../database/tenant-transaction.service';
-import { hashBadgeToken } from './badge.tokens';
+import type { BadgeLookup } from '@event-platform/shared';
+import { hashBadgeToken, tokenFromQrPayload } from './badge.tokens';
 import { BadgesRepository, type BadgeVerification } from './badges.repository';
 
 export type { BadgeVerification } from './badges.repository';
@@ -55,7 +56,8 @@ export class BadgeVerificationService {
       tx,
       organizationId,
       eventId,
-      hashBadgeToken(token),
+      // A scanner reads the whole QR payload; the stored hash is of the token alone.
+      hashBadgeToken(tokenFromQrPayload(token) ?? token),
     );
   }
 
@@ -77,5 +79,28 @@ export class BadgeVerificationService {
       eventId,
       registrationId,
     );
+  }
+
+  /** Whose badge is this, and for which event: for staff at the wrong door. */
+  describe(badgeCode: string): Promise<BadgeLookup> {
+    const token = tokenFromQrPayload(badgeCode) ?? badgeCode;
+
+    return this.tenantTransaction.withTenant(async (tx, tenant) => {
+      const row = await this.repository.findByTokenHash(tx, tenant.organizationId, hashBadgeToken(token));
+      if (!row) return { found: false, badge: null };
+
+      const { person, category, reference, status } = row.registration;
+      return {
+        found: true,
+        badge: {
+          reference,
+          badgeStatus: row.status,
+          registrationStatus: status,
+          displayName: `${person.firstName} ${person.lastName}`.trim(),
+          category: category?.name ?? null,
+          event: { ...row.event, startsAt: row.event.startsAt.toISOString() },
+        },
+      };
+    });
   }
 }

@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { ErrorState, LoadingState } from '@/components/ui/states';
-import { cn } from '@/lib/cn';
+import { Tabs } from '@/components/ui/Tabs';
 import { formatDateRange } from '@/lib/date';
 import { participantApi, participantCredential } from '@/services/participant.api';
 import { BadgeCard } from '../components/BadgeCard';
@@ -61,29 +61,19 @@ export default function ParticipantPage(): JSX.Element {
   return (
     <ThemeProvider value={null}>
       <div className="min-h-screen bg-brand-background">
-        <header className="border-b border-line bg-brand-background">
+        <header className="bg-brand-primary text-on-primary">
           <div className="mx-auto max-w-3xl px-4 py-4">
-            <h1 className="text-xl font-semibold">{data.event.name}</h1>
-            <p className="text-xs text-muted">{formatDateRange(data.event.startsAt, data.event.endsAt, data.event.timeZone, locale)}</p>
-            {data.event.venueName ? <p className="text-xs text-muted">{data.event.venueName}</p> : null}
+            <h1 className="text-2xl font-bold">{data.event.name}</h1>
+            <p className="text-sm">{formatDateRange(data.event.startsAt, data.event.endsAt, data.event.timeZone, locale)}</p>
+            {data.event.venueName ? <p className="text-sm">{data.event.venueName}</p> : null}
           </div>
         </header>
         <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-          <nav aria-label={t('participant.title')}>
-            <ul className="flex gap-1 overflow-x-auto border-b border-line">
-              {tabs.filter((x) => x.show).map((x) => (
-                <li key={x.key}>
-                  <button type="button" onClick={() => setTab(x.key)} aria-current={tab === x.key ? 'page' : undefined} className={cn('whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium', tab === x.key ? 'border-brand-primary text-brand-primary' : 'border-transparent text-muted')}>
-                    {x.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Tabs ariaLabel={t('participant.title')} value={tab} onChange={(key) => setTab(key as typeof tab)} items={tabs.filter((x) => x.show).map((x) => ({ key: x.key, label: x.label }))} />
 
           {tab === 'badge' ? (
             <>
-              <BadgeCard payload={data.badge.qrPayload} name={`${data.person.firstName} ${data.person.lastName}`} category={data.category?.name ?? null} reference={data.badge.reference} />
+              <BadgeCard eventName={data.event.name} payload={data.badge.qrPayload} name={`${data.person.firstName} ${data.person.lastName}`} category={data.category?.name ?? null} reference={data.badge.reference} />
               <p className="text-center text-xs text-muted" role="status">{data.checkedIn ? t('participant.checkedIn') : t('participant.showBadge')}</p>
             </>
           ) : null}

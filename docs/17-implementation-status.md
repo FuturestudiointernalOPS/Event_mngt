@@ -44,6 +44,10 @@ members); opens any organisation's workspace as support (see below); and switche
 screen. The first platform administrator is created with `npm run db:seed` (`SEED_ADMIN_EMAIL`,
 `SEED_ADMIN_PASSWORD`).
 
+**Platform user administration.** A fifth console tab, *Users*, lists every account (search, status and kind filters). For each account a platform administrator can verify the e-mail, send a password-reset link, sign it out everywhere, reset two-factor, suspend or reactivate it, grant or remove platform administration, remove it from an organisation, and delete it (the identity is erased and the address freed; the row stays so history keeps a valid reference). Guard rails: no action on one's own account that could lock the administrator out, the platform always keeps one active administrator, deleting the sole administrator of an organisation needs an explicit second confirmation, and irreversible actions need the e-mail (or workspace address) retyped. An organisation can be deleted once suspended. Capability `platform.users.manage`; every action is audited. The JWT guard now checks the session and the account on every request, so revoking, suspending or demoting takes effect at once instead of when the 15-minute access token expires. The administrator does not enter organiser workspaces from the console any more (the support-access API remains, but the workspace redirects an administrator without a seat to the console).
+
+**Modules per organisation.** Only a platform administrator chooses modules, in the console (Organisations, then the organisation's features): the choice is stored on the organisation, applied to all its events and inherited by new ones. `core`, `publishing` and `reporting` are always on. Organisers have no Modules tab and the workspace `PATCH …/events/:eventId/modules` route no longer exists (`GET` remains). The HTTP journey specs in `apps/api/test` still call that route and need updating before their next run.
+
 **Platform support access.** A platform administrator can open the workspace of any organisation, whatever
 its status (suspended ones included), with the organisation administrator's rights limited by what the
 organisation is entitled to. It is the only way a non-member enters a tenant: the tenant guard falls back to
@@ -51,6 +55,22 @@ it only when there is no membership and only for a verified platform administrat
 role. Every opening (`platform.support.entered`) and every change (`platform.support.action`, with method and
 path) is written to the customer's own audit log under the administrator's name; plain reads are not logged
 one by one. The workspace shows a support-mode banner.
+
+## Interface redesign (26/11/2026)
+
+New theme (default colours, Outfit and Figtree, rounded controls, aubergine dark mode) and one
+tab pattern everywhere: a top bar replaces the workspace sidebar, and events, settings and the
+platform console use the same underlined tabs. Added: public home page (`/`), catalogue of
+upcoming public events (`/events`, `GET /public/events`), registration in three steps, calendar
+and share actions on the event page, a "to handle" list on the dashboard, bulk approval, a help
+page and a platform health tab.
+
+Not built, although drawn in the mock-ups: programme and speakers, messages and surveys, badge
+designer, notifications, global search, quotas, announcements, support requests.
+
+Known gap: the catalogue does not read the `publishing` module setting `showOnDiscovery`
+(event modules are not readable without a tenant under row-level security, and no screen sets
+it today).
 
 ## Where the build deliberately differs
 

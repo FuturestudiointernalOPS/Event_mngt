@@ -1,4 +1,5 @@
 import type {
+  BadgeLookup,
   AuditEntry,
   CheckIn,
   CheckInCandidate,
@@ -46,6 +47,8 @@ async function page<T>(
 
 /** Staff operations on one event: moderation, meetings, introductions, check-in, reports. */
 export const staffOpsApi = {
+  lookupBadge: (slug: string, badgeCode: string) =>
+    apiRequest<BadgeLookup>(`/api/v1/workspaces/${slug}/badges/lookup`, { method: 'POST', body: { badgeCode } }),
   outcomes: (slug: string, id: string) => apiRequest<OutcomeList>(`${ev(slug, id)}/outcomes`),
   createOutcome: (slug: string, id: string, body: CreateOutcomeRequest) =>
     apiRequest<Outcome>(`${ev(slug, id)}/outcomes`, { method: 'POST', body }),

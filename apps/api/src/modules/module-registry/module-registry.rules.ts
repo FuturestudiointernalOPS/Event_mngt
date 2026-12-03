@@ -1,4 +1,6 @@
 import {
+  ALWAYS_ON_MODULE_KEYS,
+  MODULE_KEYS,
   getModuleDefinition,
   missingDependencies,
   resolveDependencies,
@@ -137,3 +139,14 @@ export function assertKnownSettings(
     );
   }
 }
+
+export const TOGGLEABLE_MODULE_KEYS = MODULE_KEYS.filter((key) => !ALWAYS_ON_MODULE_KEYS.includes(key));
+
+/** A valid organisation choice: known, switchable modules whose dependencies are all on. */
+export function assertOrganizationModules(requested: readonly string[]): string[] {
+  const keys = [...new Set(requested)].filter((key) => !ALWAYS_ON_MODULE_KEYS.includes(key));
+  assertKnownModules(keys.map((key) => ({ key, enabled: true })));
+  assertDependenciesMet([...ALWAYS_ON_MODULE_KEYS, ...keys]);
+  return keys;
+}
+

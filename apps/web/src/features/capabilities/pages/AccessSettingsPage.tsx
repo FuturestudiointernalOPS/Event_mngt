@@ -1,3 +1,4 @@
+import { Select } from '@/components/ui/field';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CAPABILITY_KEYS, type CapabilityAssignmentView } from '@event-platform/shared';
 import { useEffect, useMemo, useState } from 'react';
@@ -120,18 +121,18 @@ export default function AccessSettingsPage(): JSX.Element {
         <label htmlFor="member" className="text-sm font-medium text-brand-text">
           {t('access.member')}
         </label>
-        <select
+        <Select
           id="member"
           value={memberId}
           onChange={(event) => setMemberId(event.target.value)}
-          className="rounded-brand border border-line-strong bg-brand-surface px-3 py-2 text-sm"
+          className="max-w-md"
         >
           {(membersQuery.data ?? []).map((member) => (
             <option key={member.id} value={member.id}>
               {member.displayName ?? member.email} — {member.roleName}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {memberQuery.isLoading ? <LoadingState label={t('common.loading')} /> : null}

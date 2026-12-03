@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CreatePlatformOrganizationRequest,
+  DeletePlatformOrganizationRequest,
   ListPlatformOrganizationsQuery,
   PlatformOrganizationDetail,
   PlatformOrganizationOverview,
@@ -157,6 +158,47 @@ export class PlatformOrganizationsService {
     });
 
     return this.readDetail(organizationId, actorUserId);
+  }
+
+  /** Irreversible: removes the organisation and everything it owns. Suspend it first. */
+  async remove(
+    organizationId: string,
+    input: DeletePlatformOrganizationRequest,
+    actorUserId: string,
+  ): Promise<void> {
+    const detail = await this.readDetail(organizationId, actorUserId);
+
+    if (detail.status !== 'SUSPENDED') {
+      throw AppException.conflict(
+        'organization_not_suspended',
+        'Suspend the organisation before deleting it.',
+      );
+    }
+
+    if (input.confirmSlug.toLowerCase() !== detail.slug.toLowerCase()) {
+      throw AppException.unprocessable(
+        'confirmation_mismatch',
+        'The workspace address you typed does not match this organisation.',
+      );
+    }
+
+    // Recorded first and without an organisation: the organisation's own trail goes with it.
+    await this.audit.record({
+      action: AUDIT_ACTIONS.platformOrganizationDeleted,
+      organizationId: null,
+      actorUserId,
+      targetType: 'organization',
+      targetId: organizationId,
+      metadata: { slug: detail.slug, name: detail.name },
+    });
+
+    await this.tenantTransaction.withPlatformAdmin(actorUserId, async (tx) => {
+      const removed = await this.repository.deleteOrganization(tx, organizationId);
+
+      if (removed === 0) {
+        throw AppException.notFound('tenant_not_found', 'Workspace not found.');
+      }
+    });
   }
 
   private async readDetail(

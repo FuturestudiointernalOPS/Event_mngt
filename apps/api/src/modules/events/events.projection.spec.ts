@@ -74,7 +74,7 @@ describe('mergeEventBranding', () => {
     expect(branding.primaryColor).toBe('#ABCDEF');
     expect(branding.secondaryColor).toBe('#222222');
     expect(branding.accentColor).toBe('#333333');
-    expect(branding.backgroundColor).toBe('#F6F8FA');
+    expect(branding.backgroundColor).toBe(DEFAULT_BRANDING.backgroundColor);
   });
 });
 
@@ -96,7 +96,7 @@ describe('toPublicContext', () => {
       }),
     );
 
-    expect(context.branding.primaryColor).toBe('#1B3F5F');
+    expect(context.branding.primaryColor).toBe(DEFAULT_BRANDING.primaryColor);
     expect(context.event.bannerUrl).toBeNull();
   });
 });

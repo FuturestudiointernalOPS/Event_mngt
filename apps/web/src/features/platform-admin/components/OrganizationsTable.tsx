@@ -1,6 +1,5 @@
 import type { PlatformOrganizationOverview } from '@event-platform/shared';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
@@ -14,6 +13,7 @@ export interface OrganizationsTableProps {
   busyId: string | null;
   onSelect: (id: string) => void;
   onSetStatus: (id: string, status: 'ACTIVE' | 'SUSPENDED', reason: string) => void;
+  onDelete: (id: string, slug: string) => void;
 }
 
 /** Organisations with their figures; suspending asks for a confirmation and an optional reason. */
@@ -81,15 +81,15 @@ export function OrganizationsTable(props: OrganizationsTableProps): JSX.Element 
                     </div>
                   ) : (
                     <div className="flex justify-end gap-2">
-                      <Link to={`/workspace/${org.slug}`}>
-                        <Button size="sm" variant="outline">{t('plat.open')}</Button>
-                      </Link>
                       <Button size="sm" variant={props.selectedId === org.id ? 'primary' : 'secondary'} onClick={() => props.onSelect(org.id)}>
                         {t('plat.functions')}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => { setConfirming(org.id); setReason(''); }}>
                         {suspended ? t('plat.reactivate') : t('plat.suspend')}
                       </Button>
+                      {suspended ? (
+                        <Button size="sm" variant="danger" onClick={() => props.onDelete(org.id, org.slug)}>{t('plat.delete')}</Button>
+                      ) : null}
                     </div>
                   )}
                 </td>

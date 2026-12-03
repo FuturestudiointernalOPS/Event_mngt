@@ -25,8 +25,8 @@ export class DuplicateEventService {
     private readonly audit: AuditService,
   ) {}
 
-  duplicate(eventId: string, userId: string): Promise<EventDetail> {
-    return this.tenantTransaction.withTenant(async (tx, tenant) => {
+  async duplicate(eventId: string, userId: string): Promise<EventDetail> {
+    const duplicated = await this.tenantTransaction.withTenant(async (tx, tenant) => {
       const source = await this.events.findById(tx, tenant.organizationId, eventId);
 
       if (!source) {
@@ -62,14 +62,17 @@ export class DuplicateEventService {
         tx,
       );
 
-      await this.audit.record({
-        action: AUDIT_ACTIONS.eventDuplicated,
-        targetType: 'event',
-        targetId: created.id,
-        metadata: { sourceEventId: eventId },
-      });
-
       return toDetail(created);
     });
+
+    // Written after the commit: the audit trail uses its own transaction.
+    await this.audit.record({
+      action: AUDIT_ACTIONS.eventDuplicated,
+      targetType: 'event',
+      targetId: duplicated.id,
+      metadata: { sourceEventId: eventId },
+    });
+
+    return duplicated;
   }
 }

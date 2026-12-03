@@ -61,8 +61,8 @@ export function Stat({
 }): JSX.Element {
   return (
     <div className="group rounded-card border border-line bg-brand-surface p-5 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-pop)]">
-      <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 break-words text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>
+      <div className="flex flex-col-reverse items-start gap-3">
+        <p className="text-sm font-semibold text-muted">{label}</p>
         {icon ? (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-brand-link transition group-hover:scale-105">
             {icon}
@@ -98,7 +98,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center rounded-md px-2 text-xs font-semibold',
+        'inline-flex min-h-6 items-center rounded-full px-3 py-0.5 text-xs font-semibold',
         TONES[tone],
       )}
     >

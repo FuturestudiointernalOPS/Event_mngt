@@ -1,3 +1,4 @@
+import { paths } from '@/lib/paths';
 import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
@@ -22,7 +23,7 @@ export default function JoinPage(): JSX.Element {
 
   if (ready && status !== 'authenticated') {
     // Come back here after signing in.
-    return <Navigate to={`/login?next=${encodeURIComponent(`/join?workspace=${workspace}&token=${token}`)}`} replace />;
+    return <Navigate to={`${paths.login}?next=${encodeURIComponent(`${paths.invitation}?workspace=${workspace}&token=${token}`)}`} replace />;
   }
 
   async function accept(): Promise<void> {
@@ -32,7 +33,7 @@ export default function JoinPage(): JSX.Element {
       const joined = await teamApi.acceptInvitation(token);
       const current = await authApi.me();
       useSessionStore.getState().setUser(current.user, current.memberships);
-      navigate(`/workspace/${joined.organizationSlug}`, { replace: true });
+      navigate(paths.workspace(joined.organizationSlug), { replace: true });
     } catch (failure) {
       setError(failure instanceof ApiRequestError ? failure.message : t('common.error'));
     } finally {
@@ -42,7 +43,7 @@ export default function JoinPage(): JSX.Element {
 
   return (
     <AuthCard title={t('team.joinTitle')}>
-      <p className="text-sm">{t('team.joinBody', { workspace })}</p>
+      <p className="text-sm">{workspace ? t('team.joinBody', { workspace }) : t('team.joinBodyGeneric')}</p>
       {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
       <Button className="w-full" onClick={() => void accept()} disabled={busy || !token}>
         {t('team.accept')}

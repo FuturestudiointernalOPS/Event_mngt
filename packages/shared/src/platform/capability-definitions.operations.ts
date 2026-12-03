@@ -152,6 +152,20 @@ export const OPERATIONS_REPORTING_CAPABILITIES: CapabilityDefinition[] = [
     status: 'active',
   }),
   defineCapability({
+    key: 'platform.users.manage',
+    module: 'platform',
+    name: 'Manage platform users',
+    description:
+      'Search every account, suspend or reactivate it, verify its e-mail, reset its access, grant or remove platform administration, and delete it.',
+    scope: 'platform',
+    requiresOrganizationEntitlement: false,
+    sensitive: true,
+    destructive: true,
+    dependsOn: [],
+    permissions: ['platform:users'],
+    status: 'active',
+  }),
+  defineCapability({
     key: 'platform.capabilities.view',
     module: 'platform',
     name: 'View capability catalogue',

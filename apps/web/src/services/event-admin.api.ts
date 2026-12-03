@@ -14,7 +14,6 @@ import type {
   RegistrationSummary,
   SaveRegistrationFormRequest,
   UpdateCategoryRequest,
-  UpdateEventModulesRequest,
   UpdateEventRequest,
 } from '@event-platform/shared';
 import { env } from '@/lib/env';
@@ -51,8 +50,6 @@ export const eventAdminApi = {
   /** The shared registry: names, summaries and dependencies for every module. */
   moduleCatalogue: () => apiRequest<ModuleCatalogueEntry[]>('/api/v1/modules'),
   modules: (slug: string, id: string) => apiRequest<EventModule[]>(`${ev(slug, id)}/modules`),
-  setModules: (slug: string, id: string, payload: UpdateEventModulesRequest) =>
-    apiRequest<EventModule[]>(`${ev(slug, id)}/modules`, { method: 'PATCH', body: payload }),
 
   categories: (slug: string, id: string) => apiRequest<Category[]>(`${ev(slug, id)}/categories`),
   addCategory: (slug: string, id: string, payload: CreateCategoryRequest) =>

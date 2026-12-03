@@ -1,26 +1,19 @@
 import { forwardRef } from 'react';
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { CONTROL_CLASSES } from './control-classes';
 
-const CONTROL_CLASSES =
-  'h-10 w-full rounded-card border border-line bg-brand-surface px-3 text-sm text-brand-text ' +
-  'placeholder:text-muted/70 hover:border-line-strong focus:border-brand-primary ' +
-  'focus:outline-none focus:ring-1 focus:ring-brand-accent ' +
-  'disabled:cursor-not-allowed disabled:bg-brand-background disabled:text-muted';
+import { DateInput } from './DateInput';
+
+export { Select } from './Select';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
+    // Dates use the site's calendar instead of the operating system's.
+    if (props.type === 'date' || props.type === 'datetime-local') {
+      return <DateInput ref={ref} className={className} {...props} />;
+    }
     return <input ref={ref} className={cn(CONTROL_CLASSES, className)} {...props} />;
-  },
-);
-
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
-  function Select({ className, children, ...props }, ref) {
-    return (
-      <select ref={ref} className={cn(CONTROL_CLASSES, className)} {...props}>
-        {children}
-      </select>
-    );
   },
 );
 
@@ -38,8 +31,8 @@ export interface FieldProps {
  */
 export function Field({ label, htmlFor, error, hint, children }: FieldProps): JSX.Element {
   return (
-    <div className="space-y-1">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-brand-text">
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-brand-text">
         {label}
       </label>
       {children}

@@ -1,3 +1,5 @@
+import { MoreList } from '@/components/ui/MoreList';
+import { Collapsible } from '@/components/ui/Collapsible';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CAPABILITY_MODULES, type CapabilityAssignmentView } from '@event-platform/shared';
 import { useState } from 'react';
@@ -65,12 +67,13 @@ export function OrganizationEntitlements({ organizationId }: { organizationId: s
         if (items.length === 0) return null;
 
         return (
-          <section key={module.key} className="rounded-card border border-line bg-brand-surface">
-            <header className="border-b border-line px-5 py-3">
-              <h3 className="text-sm font-semibold text-brand-text">{module.name}</h3>
-              <p className="mt-0.5 text-xs text-muted">{module.description}</p>
-            </header>
-            <ul className="divide-y divide-line">
+          <Collapsible
+            key={module.key}
+            title={module.name}
+            description={module.description}
+            aside={`${items.filter((entry) => entry.organizationEntitled).length} / ${items.length}`}
+          >
+            <MoreList className="divide-y divide-line" step={4}>
               {items.map((capability) => (
                 <li key={capability.key} className="flex items-start justify-between gap-4 px-5 py-4">
                   <div className="min-w-0">
@@ -107,8 +110,8 @@ export function OrganizationEntitlements({ organizationId }: { organizationId: s
                   </label>
                 </li>
               ))}
-            </ul>
-          </section>
+            </MoreList>
+          </Collapsible>
         );
       })}
     </div>

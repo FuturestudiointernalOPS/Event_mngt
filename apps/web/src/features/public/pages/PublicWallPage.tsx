@@ -9,7 +9,7 @@ const REFRESH_MS = 10_000;
 
 function Tile({ label, value, hint }: { label: string; value: number; hint?: string }): JSX.Element {
   return (
-    <div className="rounded-xl border border-line bg-brand-surface p-8 shadow-[var(--shadow-card)]">
+    <div className="rounded-card border border-line bg-brand-surface p-8 shadow-[var(--shadow-card)]">
       <p className="text-xs font-semibold uppercase tracking-widest text-muted">{label}</p>
       <p className="tnum mt-4 text-6xl font-bold tracking-tight text-brand-text sm:text-7xl">
         {value.toLocaleString()}

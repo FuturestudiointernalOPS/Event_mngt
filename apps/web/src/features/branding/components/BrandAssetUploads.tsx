@@ -1,42 +1,40 @@
+import { notify } from '@/stores/feedback.store';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import type { Branding } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { Field } from '@/components/ui/field';
+import { ImagePicker } from '@/components/ui/ImagePicker';
 import { queryKeys } from '@/lib/query-keys';
 import { staffOpsApi } from '@/services/staff-ops.api';
 
 const KINDS = [
-  { kind: 'logo', label: 'branding.logo' },
-  { kind: 'logo-dark', label: 'branding.logoDark' },
-  { kind: 'favicon', label: 'branding.favicon' },
+  { kind: 'logo', label: 'branding.logo', current: 'logoUrl', accept: undefined },
+  { kind: 'logo-dark', label: 'branding.logoDark', current: 'logoDarkUrl', accept: undefined },
+  { kind: 'favicon', label: 'branding.favicon', current: 'faviconUrl', accept: 'image/png,image/jpeg,image/webp,image/x-icon' },
 ] as const;
 
-/** Image uploads. The server inspects the real file type and size; the UI only picks files. */
-export function BrandAssetUploads({ slug }: { slug: string }): JSX.Element {
+/** Logo, dark logo and favicon: pick or replace; the server inspects the real file type and size. */
+export function BrandAssetUploads({ slug, branding }: { slug: string; branding: Branding }): JSX.Element {
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [message, setMessage] = useState<string | null>(null);
 
-  async function upload(kind: (typeof KINDS)[number]['kind'], file: File | undefined): Promise<void> {
-    if (!file) return;
-    try {
-      await staffOpsApi.uploadBrandAsset(slug, kind, file);
-      setMessage(t('workspace.branding.saved'));
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceBranding(slug) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceContext(slug) });
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : t('common.error'));
-    }
+  async function upload(kind: (typeof KINDS)[number]['kind'], file: File): Promise<void> {
+    await staffOpsApi.uploadBrandAsset(slug, kind, file);
+    notify(t('ux.imageSaved'));
+    void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceBranding(slug) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceContext(slug) });
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {KINDS.map(({ kind, label }) => (
-        <Field key={kind} label={t(label)} htmlFor={`asset-${kind}`} hint={t('branding.uploadHint')}>
-          <input id={`asset-${kind}`} type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" className="block w-full text-sm" onChange={(e) => void upload(kind, e.target.files?.[0])} />
-        </Field>
+    <div className="grid gap-5 sm:grid-cols-3">
+      {KINDS.map(({ kind, label, current, accept }) => (
+        <ImagePicker
+          key={kind}
+          label={t(label)}
+          currentUrl={branding[current]}
+          accept={accept}
+          onSelect={(file) => upload(kind, file)}
+        />
       ))}
-      {message ? <p role="status" className="text-sm sm:col-span-3">{message}</p> : null}
     </div>
   );
 }

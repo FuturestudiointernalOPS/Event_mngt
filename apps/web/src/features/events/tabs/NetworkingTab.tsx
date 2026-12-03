@@ -109,13 +109,9 @@ export default function NetworkingTab(): JSX.Element {
           <p className="text-xs text-muted">{row.reason}</p>
           <p className="text-xs text-muted">{t('intro.offers')}: {row.offeredHelp}</p>
           {row.outcome ? <p className="text-xs text-muted">{t('intro.outcome')}: {statusLabel(row.outcome)}</p> : null}
-          <button
-            type="button"
-            className="mt-1 text-xs underline"
-            onClick={() => setHistoryId(historyId === row.id ? null : row.id)}
-          >
+          <Button size="sm" variant="ghost" className="mt-1" onClick={() => setHistoryId(historyId === row.id ? null : row.id)}>
             {t('intro.history')}
-          </button>
+          </Button>
           {historyId === row.id && detail.data ? (
             <p className="mt-1 text-xs text-muted">
               {detail.data.history.map((entry) => statusLabel(entry.toStatus)).join(' → ')}

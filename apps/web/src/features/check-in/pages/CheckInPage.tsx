@@ -1,12 +1,15 @@
+import { paths } from '@/lib/paths';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import type { CheckInCandidate, SyncScanResult } from '@event-platform/shared';
+import { Button, TextLink } from '@/components/ui/button';
+import { useParams } from 'react-router-dom';
+import type { BadgeLookup, CheckInCandidate, SyncScanResult } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
 import { cn } from '@/lib/cn';
 import { ApiRequestError } from '@/services/api-client';
 import { staffOpsApi } from '@/services/staff-ops.api';
+import { useEventId } from '@/features/events/use-event-id';
+import { BadgeHolder } from '../components/BadgeHolder';
 import { QrScanner } from '../components/QrScanner';
 import {
   createScan,
@@ -31,7 +34,8 @@ interface Shown {
  * therefore survives a reload, a lost connection or a closed browser.
  */
 export default function CheckInPage(): JSX.Element {
-  const { slug = '', eventId = '' } = useParams<{ slug: string; eventId: string }>();
+  const { slug = '', eventRef = '' } = useParams<{ slug: string; eventRef: string }>();
+  const { eventId } = useEventId(slug, eventRef);
   const { t } = useI18n();
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState<QueuedScan[]>([]);
@@ -40,6 +44,8 @@ export default function CheckInPage(): JSX.Element {
   const [syncing, setSyncing] = useState(false);
   const [query, setQuery] = useState('');
   const [matches, setMatches] = useState<CheckInCandidate[]>([]);
+  const [holder, setHolder] = useState<BadgeLookup | null>(null);
+  const [code, setCode] = useState('');
 
   const refreshPending = useCallback(
     async () => setPending(await listPendingScans(eventId)),
@@ -78,6 +84,11 @@ export default function CheckInPage(): JSX.Element {
       const last = response.results[response.results.length - 1];
       if (last) {
         showResult(last);
+        // Who and which event: also tells where to send someone holding another event's badge.
+        const scanned = queue.find((scan) => scan.id === last.scanId);
+        if (scanned) {
+          setHolder(await staffOpsApi.lookupBadge(slug, scanned.badgeToken).catch(() => null));
+        }
       }
       await markSynced(queue);
     } catch {
@@ -104,6 +115,7 @@ export default function CheckInPage(): JSX.Element {
   }, [syncNow]);
 
   async function handleCode(code: string): Promise<void> {
+    setHolder(null);
     await enqueueScan(createScan(eventId, code)); // durable first
     await refreshPending();
     setShown({ tone: 'ok', title: t('checkin.queued'), detail: '' });
@@ -147,18 +159,19 @@ export default function CheckInPage(): JSX.Element {
   }
 
   return (
+    <div className="min-h-screen bg-night">
     <div className="mx-auto max-w-md space-y-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{t('checkin.title')}</h1>
-        <Link to={`/workspace/${slug}/events/${eventId}/check-in`} className="text-sm underline">{t('common.back')}</Link>
+      <div className="flex items-center justify-between text-white">
+        <h1 className="text-2xl font-bold">{t('checkin.title')}</h1>
+        <TextLink to={paths.eventDoor(slug, eventRef)} className="text-sm text-white">{t('common.back')}</TextLink>
       </div>
 
-      <p role="status" className={cn('rounded-brand p-2 text-center text-sm font-medium', online ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning')}>
+      <p role="status" className={cn('rounded-brand p-2 text-center text-sm font-medium', online ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning-text')}>
         {online ? t('checkin.online') : t('checkin.offline')} · {pending.length}
       </p>
 
       <QrScanner active={scanning} onCode={(code) => void handleCode(code)} />
-      <Button variant="secondary" className="w-full" onClick={() => setScanning(!scanning)}>
+      <Button variant="accent" className="w-full" onClick={() => setScanning(!scanning)}>
         {scanning ? t('checkin.pause') : t('checkin.resume')}
       </Button>
 
@@ -166,12 +179,19 @@ export default function CheckInPage(): JSX.Element {
         <div
           role="status"
           aria-live="assertive"
-          className={cn('rounded-card p-5 text-center text-lg font-semibold shadow-[var(--shadow-pop)]', shown.tone === 'ok' && 'bg-success text-white', shown.tone === 'dup' && 'bg-warning text-white', shown.tone === 'bad' && 'bg-danger text-white')}
+          className={cn('rounded-card p-5 text-center text-lg font-semibold shadow-[var(--shadow-pop)]', shown.tone === 'ok' && 'bg-[#11663f] text-white', shown.tone === 'dup' && 'bg-[#ffb547] text-[#2a1b2e]', shown.tone === 'bad' && 'bg-[#b3261e] text-white')}
         >
           <p>{shown.title}</p>
           {shown.detail ? <p className="text-sm font-normal opacity-90">{shown.detail}</p> : null}
         </div>
       ) : null}
+
+      {holder ? <BadgeHolder lookup={holder} eventId={eventId} /> : null}
+
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const value = code.trim(); setCode(''); if (value) void handleCode(value); }}>
+        <Input aria-label={t('checkin.code')} placeholder={t('checkin.code')} value={code} onChange={(e) => setCode(e.target.value)} />
+        <Button type="submit" variant="secondary" disabled={!code.trim()}>{t('checkin.verify')}</Button>
+      </form>
 
       <section className="rounded-card border border-line bg-brand-surface p-4">
         <div className="flex items-center justify-between">
@@ -209,6 +229,7 @@ export default function CheckInPage(): JSX.Element {
           ))}
         </ul>
       </section>
+    </div>
     </div>
   );
 }

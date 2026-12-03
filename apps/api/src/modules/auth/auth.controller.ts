@@ -32,11 +32,13 @@ import {
   ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
+  ResendVerificationRequest,
   ResetPasswordRequest,
   VerifyEmailRequest,
   forgotPasswordRequestSchema,
   loginRequestSchema,
   registerRequestSchema,
+  resendVerificationRequestSchema,
   resetPasswordRequestSchema,
   verifyEmailRequestSchema,
 } from './dto/auth.contracts';
@@ -68,6 +70,17 @@ export class AuthController {
     @Body(new ZodValidationPipe(verifyEmailRequestSchema)) body: VerifyEmailRequest,
   ): Promise<{ verified: true }> {
     return this.registration.verifyEmail(body.token);
+  }
+
+  @Public()
+  @RateLimit(...RATE_LIMIT_BUDGETS.auth.resendVerification)
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async resendVerification(
+    @Body(new ZodValidationPipe(resendVerificationRequestSchema)) body: ResendVerificationRequest,
+  ): Promise<{ accepted: true }> {
+    await this.registration.resendVerification(body.email);
+    return { accepted: true };
   }
 
   @Public()

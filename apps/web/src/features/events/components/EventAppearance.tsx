@@ -1,8 +1,10 @@
+import { notify } from '@/stores/feedback.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { BrandOverrides, EventDetail } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { ImagePicker } from '@/components/ui/ImagePicker';
 import { Section } from '@/components/ui/section';
 import { errorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
@@ -22,7 +24,6 @@ export function EventAppearance({ slug, event }: { slug: string; event: EventDet
   const queryClient = useQueryClient();
   const [colours, setColours] = useState<BrandOverrides>({ ...(event.brandOverrides ?? {}) });
   const [error, setError] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
 
   const done = (updated: EventDetail): void => {
     queryClient.setQueryData(queryKeys.event(slug, event.id), updated);
@@ -37,16 +38,9 @@ export function EventAppearance({ slug, event }: { slug: string; event: EventDet
     onError: (e) => setError(errorMessage(e, t('common.error'))),
   });
 
-  async function upload(file: File | undefined): Promise<void> {
-    if (!file) return;
-    setUploading(true);
-    try {
-      done(await eventAdminApi.uploadBanner(slug, event.id, file));
-    } catch (e) {
-      setError(errorMessage(e, t('common.error')));
-    } finally {
-      setUploading(false);
-    }
+  async function upload(file: File): Promise<void> {
+    done(await eventAdminApi.uploadBanner(slug, event.id, file));
+    notify(t('ux.imageSaved'));
   }
 
   const pick = (key: ColourKey, value: string): void => setColours({ ...colours, [key]: value });
@@ -83,19 +77,8 @@ export function EventAppearance({ slug, event }: { slug: string; event: EventDet
           {t('event.inherit')}
         </Button>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        {event.bannerUrl ? (
-          <img src={event.bannerUrl} alt="" className="h-16 rounded-brand" />
-        ) : null}
-        <label className="text-sm">
-          <span className="block">{t('event.banner')}</span>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            disabled={uploading}
-            onChange={(e) => void upload(e.target.files?.[0])}
-          />
-        </label>
+      <div className="mt-5 max-w-xl">
+        <ImagePicker shape="wide" label={t('event.banner')} currentUrl={event.bannerUrl} onSelect={upload} />
       </div>
     </Section>
   );

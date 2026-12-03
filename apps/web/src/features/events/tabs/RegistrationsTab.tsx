@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
@@ -10,13 +11,14 @@ import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
 import { eventAdminApi } from '@/services/event-admin.api';
 import { BadgePanel } from '../components/BadgePanel';
+import { BulkApproveBar } from '../components/BulkApproveBar';
 import type { EventOutletContext } from '../pages/EventLayout';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'WAITLISTED', 'CANCELLED'];
 
 /** Staff review: filter, read the answers and consent, approve or reject. */
 export default function RegistrationsTab(): JSX.Element {
-  const { slug, eventId, can } = useOutletContext<EventOutletContext>();
+  const { slug, eventId, event, can } = useOutletContext<EventOutletContext>();
   const { t } = useI18n();
   const statusLabel = useStatusLabel();
   const queryClient = useQueryClient();
@@ -24,6 +26,7 @@ export default function RegistrationsTab(): JSX.Element {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const canApprove = can('registrations.approve');
   const canReject = can('registrations.reject');
@@ -67,8 +70,8 @@ export default function RegistrationsTab(): JSX.Element {
       title={t('event.tab.registrations')}
       actions={
         <div className="flex flex-wrap gap-2">
-          <Input aria-label={t('common.search')} placeholder={t('common.search')} className="w-48" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <Select aria-label={t('events.status')} className="w-40" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <Input aria-label={t('common.search')} placeholder={t('common.search')} className="w-48" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); setSelected([]); }} />
+          <Select aria-label={t('events.status')} className="w-40" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); setSelected([]); }}>
             <option value="">{t('common.all')}</option>
             {STATUSES.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
           </Select>
@@ -83,6 +86,16 @@ export default function RegistrationsTab(): JSX.Element {
         {list.data?.items.map((row) => (
           <li key={row.id} className="py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+              {canApprove && row.status === 'PENDING' ? (
+                <input
+                  type="checkbox"
+                  className="h-5 w-5"
+                  aria-label={t('reg.bulk.select', { name: `${row.person.firstName} ${row.person.lastName}` })}
+                  checked={selected.includes(row.id)}
+                  onChange={(e) => setSelected(e.target.checked ? [...selected, row.id] : selected.filter((id) => id !== row.id))}
+                />
+              ) : null}
               <button type="button" className="flex items-center gap-3 text-left" onClick={() => setOpenId(openId === row.id ? null : row.id)}>
                 <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-xs font-semibold text-brand-link">
                   {`${row.person.firstName[0] ?? ''}${row.person.lastName[0] ?? ''}`.toUpperCase()}
@@ -94,6 +107,7 @@ export default function RegistrationsTab(): JSX.Element {
                 </p>
                 </div>
               </button>
+              </div>
               <div className="flex items-center gap-2">
                 <Pill tone={toneForStatus(row.status)}>{statusLabel(row.status)}</Pill>
                 {canApprove && row.status === 'PENDING' ? (
@@ -107,7 +121,7 @@ export default function RegistrationsTab(): JSX.Element {
                     size="sm"
                     variant="ghost"
                     disabled={erase.isPending}
-                    onClick={() => { if (window.confirm(t('reg.eraseConfirm'))) erase.mutate(row.id); }}
+                    onClick={() => { void confirmAction({ title: t('ux.confirm.title'), message: t('reg.eraseConfirm'), confirmLabel: t('reg.erase'), danger: true }).then((ok) => { if (ok) erase.mutate(row.id); }); }}
                   >
                     {t('reg.erase')}
                   </Button>
@@ -126,17 +140,18 @@ export default function RegistrationsTab(): JSX.Element {
               </dl>
             ) : null}
             {openId === row.id && row.status === 'APPROVED' && canViewBadge ? (
-              <BadgePanel slug={slug} eventId={eventId} registrationId={row.id} canManage={canManageBadge} />
+              <BadgePanel slug={slug} eventId={eventId} registrationId={row.id} canManage={canManageBadge} holder={{ name: `${row.person.firstName} ${row.person.lastName}`, eventName: event.name, category: null }} />
             ) : null}
           </li>
         ))}
       </ul>
+      <BulkApproveBar slug={slug} eventId={eventId} ids={selected} onDone={(failed) => { setSelected(failed); reload(); }} />
 
       {totalPages > 1 ? (
         <div className="mt-4 flex items-center justify-between text-sm">
-          <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹</Button>
+          <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => { setPage(page - 1); setSelected([]); }}>‹</Button>
           <span>{page} / {totalPages}</span>
-          <Button size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>›</Button>
+          <Button size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => { setPage(page + 1); setSelected([]); }}>›</Button>
         </div>
       ) : null}
     </Section>

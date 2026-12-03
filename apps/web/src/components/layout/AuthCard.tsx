@@ -1,24 +1,32 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { useI18n } from '@/app/providers/I18nProvider';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
-/** Centered card used by the account screens, themed with the neutral platform brand. */
+/** Split screen of the account pages, themed with the neutral platform brand. */
 export function AuthCard({ title, children }: { title: string; children: ReactNode }): JSX.Element {
+  const { t } = useI18n();
   return (
     <ThemeProvider value={null}>
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-brand-background px-4">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-accent/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-brand-primary/10 blur-3xl" />
-        <ThemeToggle className="absolute right-4 top-4" />
-        <div className="relative w-full max-w-md">
-          <p className="mb-6 text-center text-lg font-semibold tracking-tight text-brand-link">
-            Event Platform
-          </p>
-          <div className="rounded-card border border-line bg-brand-surface p-8 shadow-[var(--shadow-card)]">
-            <h1 className="text-2xl font-semibold tracking-tight text-brand-text">{title}</h1>
+      <div className="flex min-h-screen flex-wrap bg-brand-surface">
+        <aside className="hidden flex-[1_1_24rem] flex-col justify-between gap-8 bg-night p-12 text-white md:flex">
+          <Link to="/" className="font-display text-xl font-bold">{t('app.name')}</Link>
+          <p className="font-display text-4xl font-bold leading-tight">{t('site.home.title')}</p>
+          <p className="text-sm text-night-text">{t('site.home.noAccount')}</p>
+        </aside>
+        <main className="flex flex-[1_1_28rem] flex-col px-6 py-4">
+          <div className="flex items-center justify-end gap-3">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
+          <div className="m-auto w-full max-w-sm py-10">
+            <Link to="/" className="mb-6 block font-display font-bold text-brand-link md:hidden">{t('app.name')}</Link>
+            <h1 className="text-3xl font-bold tracking-tight text-brand-text">{title}</h1>
             <div className="mt-6 space-y-4">{children}</div>
           </div>
-        </div>
+        </main>
       </div>
     </ThemeProvider>
   );

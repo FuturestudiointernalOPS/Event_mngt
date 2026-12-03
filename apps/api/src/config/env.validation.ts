@@ -53,7 +53,16 @@ export const envSchema = z.object({
     .default('true')
     .transform((value) => value === 'true'),
 
-  EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+  EMAIL_PROVIDER: z.enum(['console', 'resend', 'smtp']).default('console'),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  /** True for implicit TLS (usually port 465). */
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default('no-reply@example.com'),
 
@@ -79,6 +88,10 @@ export const envSchema = z.object({
     const need = (value: unknown, path: string, message: string): void => {
       if (!value) ctx.addIssue({ code: 'custom', path: [path], message });
     };
+    if (env.EMAIL_PROVIDER === 'smtp') {
+      need(env.SMTP_HOST, 'SMTP_HOST', 'Required when EMAIL_PROVIDER=smtp');
+      if (env.SMTP_USER) need(env.SMTP_PASSWORD, 'SMTP_PASSWORD', 'Required when SMTP_USER is set');
+    }
     if (env.EMAIL_PROVIDER === 'resend') {
       need(env.RESEND_API_KEY, 'RESEND_API_KEY', 'Required when EMAIL_PROVIDER=resend');
     }

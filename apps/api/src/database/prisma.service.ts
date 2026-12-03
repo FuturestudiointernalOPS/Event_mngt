@@ -42,7 +42,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       // boot loop where the only diagnostic is a stack trace.
       this.logger.error(
         'Could not reach PostgreSQL at startup. Check DATABASE_URL in apps/api/.env. ' +
-          'With Supabase, use the Session pooler connection string and sslmode=require; ' +
+          'With Supabase, use the Session pooler connection string and sslmode=no-verify; ' +
           'the direct db.<ref>.supabase.co host is IPv6-only by default.',
       );
       this.logger.error(error instanceof Error ? error.message : String(error));

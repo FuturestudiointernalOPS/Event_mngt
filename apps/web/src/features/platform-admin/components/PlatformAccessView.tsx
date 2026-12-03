@@ -1,5 +1,5 @@
+import { MoreList } from '@/components/ui/MoreList';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Pill, Section } from '@/components/ui/section';
 import { ErrorState, LoadingState } from '@/components/ui/states';
@@ -21,7 +21,7 @@ export function PlatformAccessView(): JSX.Element {
   return (
     <div className="space-y-6">
       <Section title={t('plat.access.admins')}>
-        <ul className="divide-y divide-line">
+        <MoreList className="divide-y divide-line">
           {query.data.platformAdmins.map((admin) => (
             <li key={admin.id} className="flex items-center justify-between gap-3 py-3">
               <div>
@@ -31,11 +31,11 @@ export function PlatformAccessView(): JSX.Element {
               <Pill tone="success">{statusLabel(admin.status)}</Pill>
             </li>
           ))}
-        </ul>
+        </MoreList>
       </Section>
 
       <Section title={t('plat.access.orgs')}>
-        <ul className="divide-y divide-line">
+        <MoreList className="divide-y divide-line">
           {query.data.organizations.map((org) => (
             <li key={org.id} className="py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -45,7 +45,6 @@ export function PlatformAccessView(): JSX.Element {
                 </div>
                 <div className="flex items-center gap-3">
                   <Pill tone={org.status === 'ACTIVE' ? 'success' : 'danger'}>{statusLabel(org.status)}</Pill>
-                  <Link to={`/workspace/${org.slug}/settings/access`} className="text-xs font-semibold text-brand-link hover:underline">{t('plat.access.open')}</Link>
                 </div>
               </div>
               <ul className="mt-2 space-y-1">
@@ -55,7 +54,7 @@ export function PlatformAccessView(): JSX.Element {
               </ul>
             </li>
           ))}
-        </ul>
+        </MoreList>
       </Section>
     </div>
   );

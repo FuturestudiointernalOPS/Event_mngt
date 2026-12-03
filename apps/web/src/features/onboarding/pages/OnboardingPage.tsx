@@ -1,9 +1,13 @@
+import { paths } from '@/lib/paths';
+import { notify } from '@/stores/feedback.store';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
+import { ImagePicker } from '@/components/ui/ImagePicker';
+import { staffOpsApi } from '@/services/staff-ops.api';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
 import { teamApi } from '@/services/team.api';
@@ -21,6 +25,7 @@ export default function OnboardingPage(): JSX.Element {
   const [defaultLocale, setDefaultLocale] = useState<'fr' | 'en'>(locale);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [logo, setLogo] = useState<File | null>(null);
   const user = useSessionStore((state) => state.user);
 
   async function submit(event: React.FormEvent): Promise<void> {
@@ -34,10 +39,18 @@ export default function OnboardingPage(): JSX.Element {
         timeZone: 'Africa/Porto-Novo',
         defaultLocale,
       });
+      if (logo) {
+        try {
+          await staffOpsApi.uploadBrandAsset(created.organization.slug, 'logo', logo);
+        } catch {
+          // The workspace exists; do not lose it over an image. Settings lets them retry.
+          notify(t('image.logoFailed'), 'error');
+        }
+      }
       // Refresh memberships so the new workspace is known to the session.
       const current = await authApi.me();
       useSessionStore.getState().setUser(current.user, current.memberships);
-      navigate(`/workspace/${created.organization.slug}/settings/branding`, { replace: true });
+      navigate(`${paths.settings(created.organization.slug)}/apparence`, { replace: true });
     } catch (failure) {
       setError(failure instanceof ApiRequestError ? failure.message : t('common.error'));
     } finally {
@@ -68,6 +81,7 @@ export default function OnboardingPage(): JSX.Element {
             <option value="en">English</option>
           </Select>
         </Field>
+        <ImagePicker label={t('image.logo')} hint={t('image.logoHint')} onSelect={setLogo} />
         <Button type="submit" className="w-full" disabled={busy}>
           {t('onboarding.create')}
         </Button>

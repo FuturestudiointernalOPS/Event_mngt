@@ -248,3 +248,32 @@ describe('platform organisation status', () => {
     ).rejects.toMatchObject({ code: 'tenant_not_found' });
   });
 });
+
+describe('PlatformOrganizationsService.remove', () => {
+  function removalSetup(status: 'ACTIVE' | 'SUSPENDED') {
+    const s = setup();
+    s.repository.findOverview.mockResolvedValue(row({ status }));
+    (s.repository as Record<string, unknown>).deleteOrganization = vi.fn().mockResolvedValue(1);
+    return s;
+  }
+
+  it('refuses to delete an organisation that is still active', async () => {
+    const { service, repository } = removalSetup('ACTIVE');
+    await expect(service.remove('org-1', { confirmSlug: 'village' }, 'admin-1')).rejects.toMatchObject({ code: 'organization_not_suspended' });
+    expect((repository as Record<string, { mock: { calls: unknown[] } }>).deleteOrganization.mock.calls).toHaveLength(0);
+  });
+
+  it('requires the workspace address to be retyped', async () => {
+    const { service } = removalSetup('SUSPENDED');
+    await expect(service.remove('org-1', { confirmSlug: 'nope' }, 'admin-1')).rejects.toMatchObject({ code: 'confirmation_mismatch' });
+  });
+
+  it('deletes a suspended organisation after auditing it without an organisation id', async () => {
+    const { service, audit, repository } = removalSetup('SUSPENDED');
+    await service.remove('org-1', { confirmSlug: 'Village' }, 'admin-1');
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: AUDIT_ACTIONS.platformOrganizationDeleted, organizationId: null }),
+    );
+    expect((repository as Record<string, { mock: { calls: unknown[] } }>).deleteOrganization.mock.calls).toHaveLength(1);
+  });
+});

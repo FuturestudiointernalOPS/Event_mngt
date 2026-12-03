@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Input, Select } from '@/components/ui/field';
 import { Stat } from '@/components/ui/section';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
 import { platformApi } from '@/services/platform.api';
 import { CreateOrganizationForm } from './CreateOrganizationForm';
+import { OrganizationModulesCard } from './OrganizationModulesCard';
 import { OrganizationEntitlements } from './OrganizationEntitlements';
 import { OrganizationsTable } from './OrganizationsTable';
 
@@ -21,12 +23,16 @@ export function OrganizationsView(): JSX.Element {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{ id: string; slug: string } | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const overview = useQuery({
     queryKey: ['platform', 'overview', search, status],
     queryFn: () => platformApi.overview({ search: search || undefined, status: status || undefined }),
     retry: false,
   });
+  // The features panel opens under the whole table: bring it into view, or nothing seems to happen.
+  const reveal = useCallback((panel: HTMLElement | null) => panel?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), []);
   const refresh = (): void => void queryClient.invalidateQueries({ queryKey: ['platform'] });
 
   const create = useMutation({
@@ -47,6 +53,17 @@ export function OrganizationsView(): JSX.Element {
       setNotice(null);
       refresh();
     },
+  });
+
+  const remove = useMutation({
+    mutationFn: (target: { id: string; slug: string }) => platformApi.deleteOrganization(target.id, target.slug),
+    onSuccess: () => {
+      setDeleting(null);
+      setDeleteError(null);
+      setSelectedId(null);
+      refresh();
+    },
+    onError: (error) => setDeleteError(errorMessage(error, t('common.error'))),
   });
 
   const items = overview.data?.items ?? [];
@@ -104,17 +121,33 @@ export function OrganizationsView(): JSX.Element {
             busyId={setOrgStatus.isPending ? (setOrgStatus.variables?.id ?? null) : null}
             onSelect={(id) => setSelectedId(selectedId === id ? null : id)}
             onSetStatus={(id, next, reason) => setOrgStatus.mutate({ id, status: next, reason })}
+            onDelete={(id, slug) => setDeleting({ id, slug })}
           />
         ) : null}
 
         {selectedId ? (
-          <section className="space-y-3">
+          <section key={selectedId} ref={reveal} className="space-y-3">
             <h2 className="text-lg font-semibold text-brand-text">
               {t('plat.selected', { name: items.find((o) => o.id === selectedId)?.name ?? '' })}
             </h2>
+            <OrganizationModulesCard key={selectedId} organizationId={selectedId} />
             <OrganizationEntitlements organizationId={selectedId} />
           </section>
         ) : null}
+      {deleting ? (
+        <ConfirmDialog
+          title={t('plat.delete.title')}
+          message={t('plat.delete.body')}
+          confirmLabel={t('plat.delete')}
+          danger
+          busy={remove.isPending}
+          error={deleteError}
+          requireText={deleting.slug}
+          requireHint={t('plat.delete.type')}
+          onConfirm={() => remove.mutate(deleting)}
+          onCancel={() => { setDeleting(null); setDeleteError(null); }}
+        />
+      ) : null}
     </div>
   );
 }

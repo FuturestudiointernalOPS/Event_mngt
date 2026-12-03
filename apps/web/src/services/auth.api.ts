@@ -43,6 +43,13 @@ export const authApi = {
     });
   },
 
+  resendVerification(email: string): Promise<{ accepted: true }> {
+    return apiRequest<{ accepted: true }>(API_PATHS.auth.resendVerification, {
+      method: 'POST',
+      body: { email },
+    });
+  },
+
   forgotPassword(email: string): Promise<{ accepted: true }> {
     return apiRequest<{ accepted: true }>(API_PATHS.auth.forgotPassword, {
       method: 'POST',

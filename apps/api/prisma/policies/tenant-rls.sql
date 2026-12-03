@@ -399,6 +399,30 @@ CREATE POLICY organizations_platform_admin_update ON organizations
   USING (current_setting('app.platform_admin', true) = 'true')
   WITH CHECK (current_setting('app.platform_admin', true) = 'true');
 
+-- Deleting an organisation (only offered once suspended). Dependent rows go with it through
+-- the foreign keys, which are enforced regardless of row-level security.
+DROP POLICY IF EXISTS organizations_platform_admin_delete ON organizations;
+CREATE POLICY organizations_platform_admin_delete ON organizations
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+-- Account administration: a platform administrator can see and remove an account's
+-- memberships when deleting or offboarding it. Reading and deleting only; no role changes.
+DROP POLICY IF EXISTS organization_members_platform_admin_read ON organization_members;
+CREATE POLICY organization_members_platform_admin_read ON organization_members
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS organization_members_platform_admin_delete ON organization_members;
+CREATE POLICY organization_members_platform_admin_delete ON organization_members
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS organization_roles_platform_admin_read ON organization_roles;
+CREATE POLICY organization_roles_platform_admin_read ON organization_roles
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
 DROP POLICY IF EXISTS organization_capabilities_platform_admin ON organization_capabilities;
 CREATE POLICY organization_capabilities_platform_admin ON organization_capabilities
   FOR ALL

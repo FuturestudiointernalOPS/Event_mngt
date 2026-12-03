@@ -70,10 +70,9 @@ export class EventsController {
 
   @Get(':eventId')
   @RequireCapability(CAPABILITY_KEYS.eventsView)
-  detail(
-    @Param('eventId', new ParseUUIDPipe()) eventId: string,
-  ): Promise<EventDetail> {
-    return this.eventsService.getById(eventId);
+  detail(@Param('eventId') eventRef: string): Promise<EventDetail> {
+    // The web app's addresses name an event by its slug; every other route takes the id.
+    return this.eventsService.getByRef(eventRef);
   }
 
   @Post(':eventId/publish')

@@ -25,6 +25,10 @@ export const RATE_LIMIT_BUDGETS = {
     refresh: [
       { bucket: 'auth-refresh', key: 'ip', limit: 300, windowSeconds: 60 },
     ],
+    resendVerification: [
+      { bucket: 'auth-resend-ip', key: 'ip', limit: 10, windowSeconds: 900 },
+      { bucket: 'auth-resend-email', key: 'email', limit: 3, windowSeconds: 900 },
+    ],
     forgotPassword: [
       { bucket: 'auth-forgot-ip', key: 'ip', limit: 10, windowSeconds: 900 },
       { bucket: 'auth-forgot-email', key: 'email', limit: 3, windowSeconds: 900 },

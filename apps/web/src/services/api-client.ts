@@ -38,38 +38,62 @@ let refreshInFlight: Promise<boolean> | null = null;
  */
 export function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
-    refreshInFlight = performRefresh().finally(() => {
+    refreshInFlight = oneTabAtATime(performRefresh).finally(() => {
       refreshInFlight = null;
     });
   }
   return refreshInFlight;
 }
 
+/**
+ * Tabs share the refresh cookie. Two of them refreshing together would present the same
+ * token twice, which the API treats as theft and answers by ending every session.
+ */
+function oneTabAtATime(task: () => Promise<boolean>): Promise<boolean> {
+  return navigator.locks ? navigator.locks.request('session-refresh', task) : task();
+}
+
+/** Waits between attempts while the API cannot be reached (restart, network blip). */
+const RETRY_DELAYS_MS = [500, 1000, 2000, 3000, 5000, 8000];
+
 async function performRefresh(): Promise<boolean> {
-  const csrfToken = readCookie(CSRF_COOKIE);
+  for (let attempt = 0; ; attempt += 1) {
+    // Read on every attempt: another tab may have rotated the cookies meanwhile.
+    const csrfToken = readCookie(CSRF_COOKIE);
 
-  if (!csrfToken) {
-    return false;
-  }
-
-  try {
-    const response = await fetch(`${env.apiUrl}${API_PATHS.auth.refresh}`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { [CSRF_TOKEN_HEADER]: csrfToken },
-    });
-
-    if (!response.ok) {
-      useSessionStore.getState().clear();
+    if (!csrfToken) {
       return false;
     }
 
-    const payload = (await response.json()) as ApiEnvelope<RefreshResponse>;
-    useSessionStore.getState().setAccessToken(payload.data.accessToken);
-    return true;
-  } catch {
-    useSessionStore.getState().clear();
-    return false;
+    try {
+      const response = await fetch(`${env.apiUrl}${API_PATHS.auth.refresh}`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { [CSRF_TOKEN_HEADER]: csrfToken },
+      });
+
+      if (response.ok) {
+        const payload = (await response.json()) as ApiEnvelope<RefreshResponse>;
+        useSessionStore.getState().setAccessToken(payload.data.accessToken);
+        return true;
+      }
+
+      // Only a refusal ends the session. A server error says nothing about it.
+      if (response.status < 500) {
+        useSessionStore.getState().clear();
+        return false;
+      }
+    } catch {
+      // Unreachable: try again below.
+    }
+
+    const delay = RETRY_DELAYS_MS[attempt];
+
+    if (delay === undefined) {
+      return false;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }
 

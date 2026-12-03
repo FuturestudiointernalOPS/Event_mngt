@@ -1,8 +1,10 @@
+import { getModuleDefinition } from '@event-platform/shared';
 import { describe, expect, it } from 'vitest';
 import { AppException } from '../../common/app-exception';
 import type { ModuleChange } from './module-registry.rules';
 import {
   applyChanges,
+  assertOrganizationModules,
   assertCoreNotDisabled,
   assertDependenciesMet,
   assertKnownModules,
@@ -137,3 +139,21 @@ describe('assertKnownSettings', () => {
     );
   });
 });
+
+describe('assertOrganizationModules', () => {
+  it('accepts a coherent choice, removing duplicates and the always-on modules', () => {
+    expect(assertOrganizationModules(['core', 'registration', 'checkin', 'registration'])).toEqual(['registration', 'checkin']);
+  });
+
+  it('refuses a module whose dependency is missing, and unknown modules', () => {
+    expect(() => assertOrganizationModules(['checkin'])).toThrow();
+    expect(() => assertOrganizationModules(['teleport'])).toThrow();
+  });
+});
+
+describe('registration defaults', () => {
+  it('refuses a second registration of the same person unless an event says otherwise', () => {
+    expect(getModuleDefinition('registration')?.defaults).toMatchObject({ duplicatePolicy: 'block' });
+  });
+});
+

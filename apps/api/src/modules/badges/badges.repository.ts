@@ -80,6 +80,25 @@ export class BadgesRepository {
       : null;
   }
 
+  /** Any badge of the organisation, with the event it belongs to. */
+  findByTokenHash(tx: TenantPrismaClient, organizationId: string, tokenHash: string) {
+    return tx.badge.findFirst({
+      where: { organizationId, tokenHash },
+      select: {
+        status: true,
+        registration: {
+          select: {
+            reference: true,
+            status: true,
+            person: { select: { firstName: true, lastName: true } },
+            category: { select: { name: true } },
+          },
+        },
+        event: { select: { id: true, name: true, startsAt: true, venueName: true } },
+      },
+    });
+  }
+
   /** Staff check-in without a token: the badge is resolved from the registration. */
   async verifyForRegistration(
     tx: TenantPrismaClient,

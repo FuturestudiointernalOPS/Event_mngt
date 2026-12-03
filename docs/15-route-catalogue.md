@@ -22,6 +22,7 @@ see `docs/16-capability-authorization.md`.
 | audit | GET | `/workspaces/:slug/audit` | `organization.view_audit_log` | `AuditController.list` |
 | auth | POST | `/auth/register` | — | `AuthController.register` |
 | auth | POST | `/auth/verify-email` | — | `AuthController.verifyEmail` |
+| auth | POST | `/auth/resend-verification` | — | `AuthController.resendVerification` |
 | auth | POST | `/auth/login` | — | `AuthController.login` |
 | auth | POST | `/auth/refresh` | — | `AuthController.refresh` |
 | auth | POST | `/auth/logout` | — | `AuthController.logout` |
@@ -38,6 +39,7 @@ see `docs/16-capability-authorization.md`.
 | badges | GET | `/workspaces/:slug/events/:eventId/registrations/:registrationId/badge` | `registrations.view_badges` | `BadgesController.detail` |
 | badges | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/badge/reissue` | `registrations.manage_badges` | `BadgesController.reissue` |
 | badges | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/badge/revoke` | `registrations.manage_badges` | `BadgesController.revoke` |
+| badges | POST | `/workspaces/:slug/badges/lookup` | `check_in.operate` | `BadgeLookupController.lookup` |
 | capabilities | GET | `/workspaces/:slug/me/capabilities` | — | `CapabilitiesController.self` |
 | capabilities | GET | `/workspaces/:slug/capabilities` | `organization.view_members` | `CapabilitiesController.organization` |
 | capabilities | GET | `/workspaces/:slug/members/:memberId/capabilities` | `organization.view_members` | `CapabilitiesController.member` |
@@ -66,6 +68,7 @@ see `docs/16-capability-authorization.md`.
 | events | GET | `/workspaces/:slug/events/:eventId/editions` | `editions.view` | `EditionsController.list` |
 | events | POST | `/workspaces/:slug/events/:eventId/editions` | `editions.create` | `EditionsController.create` |
 | events | GET | `/workspaces/:slug/events/:eventId/editions/:editionId` | `editions.view` | `EditionsController.detail` |
+| events | GET | `/public/events` | — | `PublicCatalogController.list` |
 | events | GET | `/public/events/:eventSlug/context` | — | `PublicEventsController.context` |
 | events | GET | `/public/events/:eventSlug` | — | `PublicEventsController.detail` |
 | health | GET | `/health` | — | `HealthController.check` |
@@ -92,7 +95,6 @@ see `docs/16-capability-authorization.md`.
 | memberships | POST | `/auth/invitations/:token/accept` | — | `InvitationsController.accept` |
 | module-registry | GET | `/modules` | — | `ModuleRegistryController.catalogue` |
 | module-registry | GET | `/workspaces/:slug/events/:eventId/modules` | `events.view_modules` | `ModuleRegistryController.list` |
-| module-registry | PATCH | `/workspaces/:slug/events/:eventId/modules` | `events.manage_modules` | `ModuleRegistryController.update` |
 | organizations | POST | `/onboarding/organizations` | `organization.create` | `OrganizationsController.create` |
 | participant-portal | GET | `/participant/me` | — | `ParticipantPortalController.me` |
 | participant-portal | GET | `/participant/export` | — | `ParticipantPortalController.exportData` |
@@ -115,6 +117,19 @@ see `docs/16-capability-authorization.md`.
 | platform | GET | `/platform/dashboard` | `platform.organizations.manage` | `PlatformDashboardController.dashboard` |
 | platform | GET | `/platform/audit` | `platform.organizations.manage` | `PlatformDashboardController.audit` |
 | platform | GET | `/platform/access` | `platform.organizations.manage` | `PlatformDashboardController.access` |
+| platform | GET | `/platform/users` | `platform.users.manage` | `PlatformUsersController.list` |
+| platform | GET | `/platform/users/:userId` | `platform.users.manage` | `PlatformUsersController.detail` |
+| platform | PATCH | `/platform/users/:userId/status` | `platform.users.manage` | `PlatformUsersController.setStatus` |
+| platform | PATCH | `/platform/users/:userId/admin` | `platform.users.manage` | `PlatformUsersController.setAdmin` |
+| platform | POST | `/platform/users/:userId/verify-email` | `platform.users.manage` | `PlatformUsersController.verifyEmail` |
+| platform | POST | `/platform/users/:userId/password-reset` | `platform.users.manage` | `PlatformUsersController.sendPasswordReset` |
+| platform | POST | `/platform/users/:userId/revoke-sessions` | `platform.users.manage` | `PlatformUsersController.revokeSessions` |
+| platform | POST | `/platform/users/:userId/reset-mfa` | `platform.users.manage` | `PlatformUsersController.resetMfa` |
+| platform | DELETE | `/platform/users/:userId/memberships/:organizationId` | `platform.users.manage` | `PlatformUsersController.removeMembership` |
+| platform | POST | `/platform/users/:userId/delete` | `platform.users.manage` | `PlatformUsersController.remove` |
+| platform | POST | `/platform/organizations/:organizationId/delete` | `platform.organizations.manage` | `PlatformOrganizationsController.remove` |
+| platform | GET | `/platform/organizations/:organizationId/modules` | `platform.organizations.manage` | `PlatformModulesController.get` |
+| platform | PUT | `/platform/organizations/:organizationId/modules` | `platform.organizations.manage` | `PlatformModulesController.set` |
 | profiles | GET | `/workspaces/:slug/events/:eventId/profiles` | `profiles.view` | `ParticipantProfilesController.list` |
 | profiles | GET | `/workspaces/:slug/events/:eventId/profiles/:profileId` | `profiles.view` | `ParticipantProfilesController.detail` |
 | profiles | PUT | `/workspaces/:slug/events/:eventId/registrations/:registrationId/profile` | `profiles.edit` | `ParticipantProfilesController.upsert` |

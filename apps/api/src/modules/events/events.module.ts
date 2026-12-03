@@ -7,10 +7,13 @@ import { DuplicateEventService } from './events.duplicate.service';
 import { EventBannerService } from './events.banner.service';
 import { EventsRepository } from './events.repository';
 import { EventsService } from './events.service';
+import { PublicCatalogController } from './public-catalog.controller';
+import { PublicCatalogRepository } from './public-catalog.repository';
+import { PublicCatalogService } from './public-catalog.service';
 import { PublicEventsController } from './public-events.controller';
 
 @Module({
-  controllers: [EventsController, PublicEventsController, EditionsController],
+  controllers: [EventsController, PublicCatalogController, PublicEventsController, EditionsController],
   providers: [
     EventsService,
     EventsRepository,
@@ -18,6 +21,8 @@ import { PublicEventsController } from './public-events.controller';
     EventBannerService,
     EditionsService,
     EditionsRepository,
+    PublicCatalogService,
+    PublicCatalogRepository,
   ],
   exports: [EventsService],
 })

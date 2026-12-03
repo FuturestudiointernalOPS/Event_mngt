@@ -179,3 +179,21 @@ function person() {
     updatedAt: new Date(),
   };
 }
+
+describe('registration receipt badge', () => {
+  const automatic = { approvalMode: 'automatic', duplicatePolicy: 'warn' };
+
+  it('hands the badge code to someone registering for the first time', async () => {
+    const { service } = createSubmissionHarness({ existingPerson: null, settings: automatic });
+    const receipt = await service.submit('village-2026', input(), null);
+    expect(receipt.badgeCode).toMatch(/^ep-badge:/);
+  });
+
+  it('hands it over for a known address too, without any identifier of the registration', async () => {
+    const { service } = createSubmissionHarness({ existingPerson: person(), settings: automatic });
+    const receipt = await service.submit('village-2026', input(), null);
+    expect(receipt.badgeCode).toMatch(/^ep-badge:/);
+    // The participant space needs this id as well: it must never be in the public receipt.
+    expect(JSON.stringify(receipt)).not.toContain('registration-1');
+  });
+});

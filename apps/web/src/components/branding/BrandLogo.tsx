@@ -5,7 +5,7 @@ import { useBranding } from './ThemeProvider';
  * Renders the workspace logo, or the organisation name as a text mark when no logo
  * has been uploaded. Never falls back to another tenant's asset.
  */
-export function BrandLogo({ className }: { className?: string }): JSX.Element {
+export function BrandLogo({ className, avatar }: { className?: string; avatar?: boolean }): JSX.Element {
   const context = useBranding();
   const logoUrl = context?.branding.logoUrl;
 
@@ -14,7 +14,8 @@ export function BrandLogo({ className }: { className?: string }): JSX.Element {
       <img
         src={logoUrl}
         alt={context?.organization.name ?? 'Organisation logo'}
-        className={cn('h-9 w-auto', className)}
+        // `avatar`: a round profile picture, cropped from the centre whatever the image shape.
+        className={cn(avatar ? 'h-10 w-10 shrink-0 rounded-full border border-line object-cover' : 'h-9 w-auto', className)}
       />
     );
   }

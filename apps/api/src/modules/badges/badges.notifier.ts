@@ -70,6 +70,6 @@ export class BadgeNotifier {
       notice.badge.registrationId,
       notice.token ?? '',
     );
-    return `${base}/participant?credential=${encodeURIComponent(credential)}`;
+    return `${base}/mon-espace?credential=${encodeURIComponent(credential)}`;
   }
 }

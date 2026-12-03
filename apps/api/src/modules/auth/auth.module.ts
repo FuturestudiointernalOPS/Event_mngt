@@ -16,6 +16,6 @@ import { AuthCookieService } from './session-cookies';
     AuthCookieService,
     MfaService,
   ],
-  exports: [AuthService],
+  exports: [AuthService, AuthRegistrationService],
 })
 export class AuthModule {}

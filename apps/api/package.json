@@ -21,6 +21,7 @@
     "db:reset": "prisma migrate reset --force && prisma generate",
     "db:seed": "prisma db seed",
     "db:policies": "prisma db execute --file prisma/policies/tenant-rls.sql",
+    "db:lockdown": "prisma db execute --file prisma/policies/supabase-lockdown.sql",
     "db:roles": "prisma db execute --file prisma/policies/create-app-role.sql",
     "test:isolation": "vitest run --config vitest.isolation.config.ts"
   },
@@ -40,6 +41,7 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "helmet": "^8.0.0",
+    "nodemailer": "10.6.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -52,6 +54,7 @@
     "@types/cookie-parser": "^1.4.8",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.5",
+    "@types/nodemailer": "8.0.2",
     "@types/supertest": "^6.0.2",
     "prisma": "7.10.1",
     "supertest": "^7.0.0",

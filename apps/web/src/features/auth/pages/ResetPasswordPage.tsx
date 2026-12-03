@@ -1,8 +1,9 @@
+import { paths } from '@/lib/paths';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Button, TextLink } from '@/components/ui/button';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
-import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { PasswordInput } from '@/components/ui/password-input';
 import { ApiRequestError } from '@/services/api-client';
@@ -22,7 +23,7 @@ export default function ResetPasswordPage(): JSX.Element {
     setError(null);
     try {
       await authApi.resetPassword(params.get('token') ?? '', password);
-      navigate('/login', { replace: true });
+      navigate(paths.login, { replace: true });
     } catch (failure) {
       setError(failure instanceof ApiRequestError ? failure.message : t('common.error'));
     } finally {
@@ -47,9 +48,9 @@ export default function ResetPasswordPage(): JSX.Element {
           {t('common.save')}
         </Button>
       </form>
-      <Link to="/login" className="block text-center text-sm text-brand-link underline">
+      <TextLink to={paths.login} className="block text-center text-sm">
         {t('auth.signIn')}
-      </Link>
+      </TextLink>
     </AuthCard>
   );
 }

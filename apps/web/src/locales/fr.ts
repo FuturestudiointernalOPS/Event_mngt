@@ -1,8 +1,13 @@
 import type { TranslationKey } from './en';
+import { frUx } from './fr.ux';
+import { frUsers } from './fr.users';
 import { frFeatures } from './fr.features';
+import { frImages } from './fr.images';
+import { frSettings } from './fr.settings';
 import { frDashboard } from './fr.dashboard';
 import { frForms } from './fr.forms';
 import { frPlatform } from './fr.platform';
+import { frSite } from './fr.site';
 
 export const fr: Record<TranslationKey, string> = {
   'app.name': 'Plateforme Événementielle',
@@ -26,6 +31,8 @@ export const fr: Record<TranslationKey, string> = {
   'nav.backToSite': 'Retour au site public',
 
   'auth.title': 'Connexion',
+  'auth.resend': 'Renvoyer l’e-mail de vérification',
+  'auth.resendSent': 'Si un compte attend sa confirmation pour cette adresse, un nouvel e-mail vient d’être envoyé.',
   'auth.registerTitle': 'Créer un compte',
   'auth.email': 'Adresse e-mail',
   'auth.password': 'Mot de passe',
@@ -119,6 +126,11 @@ export const fr: Record<TranslationKey, string> = {
   'notFound.body': 'La page que vous cherchez n’existe pas.',
   ...frFeatures,
   ...frDashboard,
+  ...frSettings,
+  ...frImages,
+  ...frUx,
+  ...frUsers,
   ...frForms,
   ...frPlatform,
+  ...frSite,
 };

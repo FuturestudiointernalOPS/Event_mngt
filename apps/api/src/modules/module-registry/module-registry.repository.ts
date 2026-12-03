@@ -12,6 +12,23 @@ import { Prisma, type EventModule as EventModuleRow } from '../../database/prism
  */
 @Injectable()
 export class ModuleRegistryRepository {
+  async organizationModuleKeys(tx: TenantPrismaClient, organizationId: string): Promise<string[] | null> {
+    const row = await tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { moduleKeys: true },
+    });
+    if (!row) return null;
+    return Array.isArray(row.moduleKeys) ? (row.moduleKeys as string[]) : [];
+  }
+
+  async saveOrganizationModuleKeys(tx: TenantPrismaClient, organizationId: string, keys: string[]): Promise<void> {
+    await tx.organization.update({ where: { id: organizationId }, data: { moduleKeys: keys } });
+  }
+
+  organizationEventIds(tx: TenantPrismaClient, organizationId: string): Promise<Array<{ id: string }>> {
+    return tx.event.findMany({ where: { organizationId }, select: { id: true } });
+  }
+
   eventExists(
     tx: TenantPrismaClient,
     organizationId: string,

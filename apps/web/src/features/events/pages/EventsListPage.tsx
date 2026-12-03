@@ -1,9 +1,12 @@
+import { paths } from '@/lib/paths';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { CAPABILITY_KEYS } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/button';
 import { PageHeader, Pill, toneForStatus } from '@/components/ui/section';
+import { cn } from '@/lib/cn';
 import { formatDateRange } from '@/lib/date';
 import { useStatusLabel } from '@/lib/status';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
@@ -19,9 +22,10 @@ export default function EventsListPage(): JSX.Element {
   const { can } = useOutletContext<WorkspaceOutletContext>();
   const canCreate = can(CAPABILITY_KEYS.eventsCreate);
 
+  const [status, setStatus] = useState('');
   const eventsQuery = useQuery({
-    queryKey: queryKeys.events(slug),
-    queryFn: () => eventsApi.list(slug),
+    queryKey: [...queryKeys.events(slug), status],
+    queryFn: () => eventsApi.list(slug, { status: status || undefined }),
     enabled: Boolean(slug),
   });
 
@@ -31,12 +35,24 @@ export default function EventsListPage(): JSX.Element {
         title={t('events.title')}
         actions={
           canCreate ? (
-            <Link to={`/workspace/${slug}/events/new`}>
-              <Button>{t('events.new')}</Button>
-            </Link>
+            <LinkButton to={paths.newEvent(slug)} >{t('events.new')}</LinkButton>
           ) : null
         }
       />
+
+      <div role="group" aria-label={t('events.status')} className="flex flex-wrap gap-2">
+        {['', 'PUBLISHED', 'REGISTRATION_OPEN', 'DRAFT', 'COMPLETED'].map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={status === value}
+            onClick={() => setStatus(value)}
+            className={cn('h-11 rounded-full border px-4 text-sm font-semibold', status === value ? 'border-brand-text bg-brand-text text-brand-surface' : 'border-control bg-brand-surface text-brand-text')}
+          >
+            {value ? statusLabel(value) : t('common.all')}
+          </button>
+        ))}
+      </div>
 
       {eventsQuery.isLoading ? <LoadingState label={t('common.loading')} /> : null}
 
@@ -53,14 +69,14 @@ export default function EventsListPage(): JSX.Element {
         />
       ) : null}
 
-      {eventsQuery.data && eventsQuery.data.items.length === 0 ? (
+      {eventsQuery.data && eventsQuery.data.items.length === 0 && status ? <EmptyState title={t('common.empty')} /> : null}
+
+      {eventsQuery.data && eventsQuery.data.items.length === 0 && !status ? (
         <EmptyState
           title={t('events.empty')}
           action={
             canCreate ? (
-              <Link to={`/workspace/${slug}/events/new`}>
-                <Button size="sm">{t('events.new')}</Button>
-              </Link>
+              <LinkButton to={paths.newEvent(slug)} size="sm">{t('events.new')}</LinkButton>
             ) : undefined
           }
         />
@@ -71,7 +87,7 @@ export default function EventsListPage(): JSX.Element {
           {eventsQuery.data.items.map((event) => (
             <li key={event.id}>
               <Link
-                to={`/workspace/${slug}/events/${event.id}`}
+                to={paths.event(slug, event.slug)}
                 className="group flex h-full flex-col rounded-card border border-line bg-brand-surface p-5 shadow-[var(--shadow-card)] transition hover:border-line-strong hover:shadow-[var(--shadow-pop)]"
               >
                 <div className="flex items-start justify-between gap-3">

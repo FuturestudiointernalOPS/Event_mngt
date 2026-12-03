@@ -1,12 +1,15 @@
 import { Prisma } from '../../database/prisma-client';
 import { AppException } from '../app-exception';
 
+/** Names the web app already uses in an address (`…/evenements/nouveau`). */
+const RESERVED = new Set(['nouveau']);
+
 /**
  * URL-safe slug for event and workspace identifiers.
  * Accents are folded so French titles produce usable slugs.
  */
 export function slugify(value: string, maxLength = 60): string {
-  return value
+  const slug = value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -14,6 +17,8 @@ export function slugify(value: string, maxLength = 60): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, maxLength)
     .replace(/-+$/g, '');
+
+  return RESERVED.has(slug) ? `${slug}-2` : slug;
 }
 
 /**

@@ -25,10 +25,10 @@ describe('BadgeNotifier', () => {
     const sent: EmailMessage[] = [];
     await new BadgeNotifier({ send: async (m) => void sent.push(m) }, config).notify(notice(TOKEN));
 
-    const link = /(https:\/\/events\.example\.com\/participant\?credential=\S+)/.exec(sent[0]?.text ?? '')?.[1] ?? '';
+    const link = /(https:\/\/events\.example\.com\/mon-espace\?credential=\S+)/.exec(sent[0]?.text ?? '')?.[1] ?? '';
     const credential = decodeURIComponent(new URL(link).searchParams.get('credential') ?? '');
 
-    expect(link.startsWith('https://events.example.com/participant?')).toBe(true);
+    expect(link.startsWith('https://events.example.com/mon-espace?')).toBe(true);
     expect(parseParticipantCredential(credential)).toEqual({ organizationId: ORG, registrationId: REG, token: TOKEN });
   });
 

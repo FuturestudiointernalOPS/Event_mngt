@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,8 @@ export function MyDataSection({ canWithdraw, onGone }: { canWithdraw: boolean; o
   }
 
   async function leave(kind: 'withdrawn' | 'erased'): Promise<void> {
-    if (!window.confirm(t(kind === 'withdrawn' ? 'participant.withdrawConfirm' : 'participant.eraseConfirm'))) return;
+    const ok = await confirmAction({ title: t('ux.confirm.title'), message: t(kind === 'withdrawn' ? 'participant.withdrawConfirm' : 'participant.eraseConfirm'), confirmLabel: t('ux.confirm.yes'), danger: true });
+    if (!ok) return;
     try {
       await (kind === 'withdrawn' ? participantApi.withdraw() : participantApi.erase());
       onGone(kind);

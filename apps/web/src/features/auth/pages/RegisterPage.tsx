@@ -1,20 +1,21 @@
+import { paths } from '@/lib/paths';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, TextLink } from '@/components/ui/button';
 import { registerRequestSchema, type RegisterRequest } from '@event-platform/shared';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { ThemeProvider } from '@/components/branding/ThemeProvider';
-import { Button } from '@/components/ui/button';
+import { AuthCard } from '@/components/layout/AuthCard';
 import { Field, Input } from '@/components/ui/field';
 import { PasswordInput } from '@/components/ui/password-input';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
+import { ResendVerification } from '../components/ResendVerification';
 
 export default function RegisterPage(): JSX.Element {
   const { t } = useI18n();
   const [failure, setFailure] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [registered, setRegistered] = useState<string | null>(null);
 
   const {
     register,
@@ -33,24 +34,23 @@ export default function RegisterPage(): JSX.Element {
         password: values.password,
         displayName: values.displayName ? values.displayName : undefined,
       });
-      setDone(true);
+      setRegistered(values.email);
     } catch (error) {
       setFailure(error instanceof ApiRequestError ? error.message : t('common.error'));
     }
   });
 
   return (
-    <ThemeProvider value={null}>
-      <div className="flex min-h-screen items-center justify-center bg-brand-background px-4">
-        <div className="w-full max-w-sm rounded-card border border-line bg-brand-surface p-8 shadow-sm">
-          <h1 className="text-xl font-semibold text-brand-text">{t('auth.registerTitle')}</h1>
-
-          {done ? (
-            <p role="status" className="mt-6 text-sm text-brand-text">
-              {t('auth.checkEmail')}
-            </p>
+    <AuthCard title={t('auth.registerTitle')}>
+          {registered ? (
+            <div className="space-y-4">
+              <p role="status" className="text-brand-text">
+                {t('auth.checkEmail')}
+              </p>
+              <ResendVerification email={registered} />
+            </div>
           ) : (
-            <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
+            <form className="space-y-4" onSubmit={onSubmit} noValidate>
               <Field
                 label={t('auth.displayName')}
                 htmlFor="displayName"
@@ -88,20 +88,18 @@ export default function RegisterPage(): JSX.Element {
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {t('auth.createAccount')}
               </Button>
             </form>
           )}
 
-          <p className="mt-6 text-sm text-muted">
+          <p className="text-sm text-muted">
             {t('auth.haveAccount')}{' '}
-            <Link to="/login" className="font-medium text-brand-link underline">
+            <TextLink to={paths.login}>
               {t('auth.signIn')}
-            </Link>
+            </TextLink>
           </p>
-        </div>
-      </div>
-    </ThemeProvider>
+    </AuthCard>
   );
 }

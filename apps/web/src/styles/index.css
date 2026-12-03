@@ -6,16 +6,16 @@
  * :root so portals, dialogs and toasts inherit the tenant theme too.
  */
 :root {
-  --brand-primary: #1b3f5f;
-  --brand-secondary: #406183;
-  --brand-accent: #e8a33d;
-  --brand-background: #f6f8fa;
+  --brand-primary: #c4314b;
+  --brand-secondary: #8e1f36;
+  --brand-accent: #ffb547;
+  --brand-background: #fff8f5;
   --brand-surface: #ffffff;
-  --brand-text: #14283b;
-  --brand-radius: 0.625rem;
-  --brand-link: var(--brand-primary);
+  --brand-text: #2a1b2e;
+  --brand-radius: 0.875rem;
+  --brand-link: color-mix(in srgb, var(--brand-primary) 80%, black);
   --brand-on-primary: #ffffff;
-  --brand-on-accent: #14283b;
+  --brand-on-accent: #2a1b2e;
 }
 
 @theme {
@@ -27,43 +27,50 @@
   --color-brand-text: var(--brand-text);
 
   --radius-brand: var(--brand-radius);
-  --radius-card: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-hero: 1.75rem;
 
   /*
-   * Tonal scale derived from the tenant colours (the way the design system derives its
-   * surface containers). Change --brand-primary / --brand-accent and all of these follow.
+   * Tonal scale derived from the tenant colours. Change --brand-primary / --brand-accent
+   * and all of these follow.
    */
   --color-primary-deep: color-mix(in srgb, var(--brand-primary) 78%, black);
-  --color-primary-soft: color-mix(in srgb, var(--brand-primary) 8%, white);
-  --color-primary-softer: color-mix(in srgb, var(--brand-primary) 14%, white);
+  --color-primary-soft: color-mix(in srgb, var(--brand-primary) 10%, white);
+  --color-primary-softer: color-mix(in srgb, var(--brand-primary) 17%, white);
   --color-on-primary-soft: color-mix(in srgb, var(--brand-primary) 70%, white);
-  --color-accent-soft: color-mix(in srgb, var(--brand-accent) 16%, white);
-  --color-surface-container-low: color-mix(in srgb, var(--brand-primary) 6%, white);
-  --color-surface-container: color-mix(in srgb, var(--brand-primary) 10%, white);
-  --color-surface-container-high: color-mix(in srgb, var(--brand-primary) 16%, white);
+  --color-accent-soft: color-mix(in srgb, var(--brand-accent) 18%, white);
+  --color-surface-container-low: color-mix(in srgb, var(--brand-primary) 5%, white);
+  --color-surface-container: color-mix(in srgb, var(--brand-primary) 9%, white);
+  --color-surface-container-high: color-mix(in srgb, var(--brand-primary) 15%, white);
   --color-brand-link: var(--brand-link);
   --color-on-primary: var(--brand-on-primary);
   --color-on-accent: var(--brand-on-accent);
-  --color-warning-text: #92400e;
-  --color-accent-strong: color-mix(in srgb, var(--brand-accent) 62%, black);
+  --color-warning-text: #7a4b00;
+  --color-accent-strong: color-mix(in srgb, var(--brand-accent) 45%, black);
 
   /* Neutral platform tokens: constant across tenants (docs: design system). */
-  --color-line: #e1e6eb;
-  --color-line-strong: #cbd3da;
-  --color-muted: #5b7288;
-  --color-success: #1f9d6b;
-  --color-success-soft: #e8f7f0;
-  --color-danger: #d64545;
-  --color-danger-soft: #fcebeb;
-  --color-warning: #d97706;
-  --color-warning-soft: #fef3c7;
-  --color-info: #2563eb;
+  --color-line: #f0e1dc;
+  --color-line-strong: #e3cfc9;
+  --color-control: #9c8893;
+  --color-muted: #66556b;
+  --color-peach: #ffebdd;
+  --color-night: #3a1d3f;
+  --color-night-soft: #4e2c54;
+  --color-night-text: #e8d5ea;
+  --color-success: #11663f;
+  --color-success-soft: #e6f4ec;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fcebea;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fdf0d5;
+  --color-info: #1d4ed8;
   --color-info-soft: #eff6ff;
 
-  --shadow-card: 0 1px 3px rgba(20, 40, 59, 0.04);
-  --shadow-pop: 0 4px 12px rgba(20, 40, 59, 0.08);
+  --shadow-card: 0 1px 2px rgba(110, 45, 60, 0.05);
+  --shadow-pop: 0 18px 36px rgba(110, 45, 60, 0.12);
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', 'Figtree', ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
@@ -78,6 +85,11 @@ body {
   font-family: var(--font-sans);
   font-variant-numeric: normal;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 /* Tabular figures in data tables and counters. */
@@ -98,35 +110,37 @@ table,
  * in dark mode, so these rules win).
  */
 :root[data-theme='dark'] {
-  --brand-background: #0e1620;
-  --brand-surface: #15212d;
-  --brand-text: #e8eef4;
-  --brand-link: color-mix(in srgb, var(--brand-primary) 38%, white);
+  --brand-background: #1f0f22;
+  --brand-surface: #2c1930;
+  --brand-text: #fff8f5;
+  --brand-link: color-mix(in srgb, var(--brand-primary) 35%, white);
 
-  --color-line: #26364a;
-  --color-line-strong: #36495e;
-  --color-muted: #93a7ba;
+  --color-line: #4a3150;
+  --color-line-strong: #6a4c71;
+  --color-control: #9b7ba0;
+  --color-muted: #cdb9d0;
+  --color-peach: #3a2230;
 
-  --color-success: #3ecf8e;
+  --color-success: #5fd39b;
   --color-success-soft: #123828;
-  --color-danger: #ff7b7b;
-  --color-danger-soft: #3d1a1d;
+  --color-danger: #ff8f87;
+  --color-danger-soft: #45191c;
   --color-warning: #f5a524;
   --color-warning-soft: #3b2c0f;
   --color-warning-text: #fbbf24;
-  --color-info: #7db0ff;
-  --color-info-soft: #14284a;
+  --color-info: #93b8ff;
+  --color-info-soft: #1b2650;
 
-  --color-primary-soft: color-mix(in srgb, var(--brand-primary) 32%, var(--brand-surface));
-  --color-primary-softer: color-mix(in srgb, var(--brand-primary) 44%, var(--brand-surface));
-  --color-surface-container-low: color-mix(in srgb, var(--brand-primary) 14%, var(--brand-surface));
-  --color-surface-container: color-mix(in srgb, var(--brand-primary) 24%, var(--brand-surface));
-  --color-surface-container-high: color-mix(in srgb, var(--brand-primary) 34%, var(--brand-surface));
+  --color-primary-soft: color-mix(in srgb, var(--brand-primary) 28%, var(--brand-surface));
+  --color-primary-softer: color-mix(in srgb, var(--brand-primary) 40%, var(--brand-surface));
+  --color-surface-container-low: color-mix(in srgb, var(--brand-primary) 10%, var(--brand-surface));
+  --color-surface-container: color-mix(in srgb, var(--brand-primary) 18%, var(--brand-surface));
+  --color-surface-container-high: color-mix(in srgb, var(--brand-primary) 28%, var(--brand-surface));
   --color-accent-soft: color-mix(in srgb, var(--brand-accent) 18%, var(--brand-surface));
   --color-accent-strong: color-mix(in srgb, var(--brand-accent) 75%, white);
 
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 18px 36px rgba(0, 0, 0, 0.45);
 }
 
 /*
@@ -166,4 +180,14 @@ table,
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Screen changes: the new page fades in while rising a few pixels. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
 }

@@ -21,6 +21,12 @@ export const routes: RouteDefinition[] = [
   },
   {
     method: 'POST',
+    path: '/auth/resend-verification',
+    capability: null,
+    handler: { controller: AuthController, method: 'resendVerification' },
+  },
+  {
+    method: 'POST',
     path: '/auth/login',
     capability: null,
     handler: { controller: AuthController, method: 'login' },
