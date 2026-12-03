@@ -6,7 +6,7 @@ import type { WorkspaceOutletContext } from '@/components/layout/WorkspaceShell'
 import { TextLink } from '@/components/ui/button';
 import { PageHeader, Section } from '@/components/ui/section';
 
-const QUESTIONS = ['offline', 'account', 'recall'] as const;
+const QUESTIONS = ['offline', 'account'] as const;
 
 /** First steps and the questions organisers ask; only links the member is allowed to follow. */
 export default function HelpPage(): JSX.Element {

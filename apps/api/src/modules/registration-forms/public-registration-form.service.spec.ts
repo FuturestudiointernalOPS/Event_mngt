@@ -68,7 +68,7 @@ function harness(options: { target?: typeof TARGET | null; settings?: Record<str
 
   const modules = {
     requireEnabledSettings: async () =>
-      options.settings ?? { duplicatePolicy: 'block', approvalMode: 'automatic' },
+      options.settings ?? { duplicatePolicy: 'block' },
   } as unknown as ModuleRegistryService;
 
   const consent = {
@@ -112,7 +112,6 @@ describe('public registration form', () => {
     expect(form.form?.fields[0].key).toBe('motivation');
     expect(form.window.isOpen).toBe(true);
     expect(form.duplicatePolicy).toBe('block');
-    expect(form.approvalMode).toBe('automatic');
   });
 
   it('drops the internal document id from the public consent list', async () => {
@@ -133,7 +132,6 @@ describe('public registration form', () => {
     const form = await harness({ settings: {} }).get('village-2026');
 
     expect(form.duplicatePolicy).toBe('warn');
-    expect(form.approvalMode).toBe('manual');
   });
 
   it('reports an unknown event as not found', async () => {

@@ -12,6 +12,7 @@ export const USER_SELECT = {
   email: true,
   displayName: true,
   isPlatformAdmin: true,
+  profileCompletedAt: true,
   status: true,
 } as const;
 
@@ -20,6 +21,7 @@ export type UserRecord = {
   email: string;
   displayName: string | null;
   isPlatformAdmin: boolean;
+  profileCompletedAt: Date | null;
   status: UserStatus;
 };
 
@@ -43,6 +45,7 @@ export function toAuthUser(user: UserRecord): AuthUser {
     email: user.email,
     displayName: user.displayName,
     isPlatformAdmin: user.isPlatformAdmin,
+    profileCompleted: user.profileCompletedAt !== null,
   };
 }
 

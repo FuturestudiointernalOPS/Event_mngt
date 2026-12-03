@@ -8,7 +8,7 @@ import { errorMessage } from '@/lib/errors';
 import { useStatusLabel } from '@/lib/status';
 import { platformApi } from '@/services/platform.api';
 
-/** "Approved 8 · Pending 2": every status that has at least one item. */
+/** "Published 8 · Draft 2": every status that has at least one item. */
 function breakdown(counts: Record<string, number>, label: (status: string) => string): string {
   const parts = Object.entries(counts).filter(([, n]) => n > 0).map(([status, n]) => `${label(status)} ${n}`);
   return parts.length > 0 ? parts.join(' · ') : '—';
@@ -40,7 +40,6 @@ export function PlatformDashboardView(): JSX.Element {
     );
   }
   const d = query.data;
-  const regs = d.totals.registrations.byStatus;
 
   return (
     <div className="space-y-6">
@@ -48,7 +47,7 @@ export function PlatformDashboardView(): JSX.Element {
         <Stat label={t('plat.stat.orgs')} value={d.totals.organizations.total} hint={`${d.totals.organizations.active} ${t('plat.stat.active').toLowerCase()} · ${d.totals.organizations.suspended} ${t('plat.stat.suspended').toLowerCase()}`} icon={<NavIcon name="access" />} />
         <Stat label={t('plat.d.members')} value={d.totals.members} icon={<NavIcon name="team" />} />
         <Stat label={t('plat.stat.events')} value={d.totals.events.total} hint={breakdown(d.totals.events.byStatus, statusLabel)} icon={<NavIcon name="events" />} />
-        <Stat label={t('plat.stat.regs')} value={d.totals.registrations.total.toLocaleString()} hint={breakdown(regs, statusLabel)} icon={<NavIcon name="dashboard" />} />
+        <Stat label={t('plat.stat.regs')} value={d.totals.registrations.total.toLocaleString()} icon={<NavIcon name="dashboard" />} />
         <Stat label={t('plat.d.participants')} value={d.totals.participants.toLocaleString()} icon={<NavIcon name="team" />} />
         <Stat label={t('plat.d.checkedin')} value={d.totals.checkedIn.toLocaleString()} icon={<NavIcon name="access" />} />
       </div>
@@ -83,7 +82,6 @@ export function PlatformDashboardView(): JSX.Element {
                     <p className="truncate text-xs text-muted">{row.eventName} · {row.organizationName}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <Pill tone={toneForStatus(row.status)}>{statusLabel(row.status)}</Pill>
                     <span className="tnum text-[11px] text-muted">{when(row.createdAt, locale)}</span>
                   </div>
                 </li>

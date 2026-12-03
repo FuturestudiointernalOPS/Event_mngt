@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DEFAULT_ORGANIZATION_MODULE_KEYS } from '@event-platform/shared';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
 import { Prisma, type EventModule as EventModuleRow } from '../../database/prisma-client';
 
@@ -18,7 +19,7 @@ export class ModuleRegistryRepository {
       select: { moduleKeys: true },
     });
     if (!row) return null;
-    return Array.isArray(row.moduleKeys) ? (row.moduleKeys as string[]) : [];
+    return Array.isArray(row.moduleKeys) ? (row.moduleKeys as string[]) : [...DEFAULT_ORGANIZATION_MODULE_KEYS];
   }
 
   async saveOrganizationModuleKeys(tx: TenantPrismaClient, organizationId: string, keys: string[]): Promise<void> {

@@ -29,6 +29,8 @@ see `docs/16-capability-authorization.md`.
 | auth | POST | `/auth/forgot-password` | — | `AuthController.forgotPassword` |
 | auth | POST | `/auth/reset-password` | — | `AuthController.resetPassword` |
 | auth | GET | `/auth/me` | — | `AuthController.me` |
+| auth | GET | `/auth/profile` | — | `AccountProfileController.read` |
+| auth | PUT | `/auth/profile` | — | `AccountProfileController.save` |
 | auth | GET | `/auth/sessions` | — | `AuthController.sessions` |
 | auth | DELETE | `/auth/sessions/:sessionId` | — | `AuthController.revokeSession` |
 | auth | GET | `/auth/mfa` | — | `MfaController.status` |
@@ -92,6 +94,9 @@ see `docs/16-capability-authorization.md`.
 | memberships | DELETE | `/workspaces/:slug/invitations/:invitationId` | `organization.invite_members` | `MembershipsController.revokeInvitation` |
 | memberships | PATCH | `/workspaces/:slug/members/:memberId` | `organization.manage_permissions` | `MembershipsController.updateMember` |
 | memberships | DELETE | `/workspaces/:slug/members/:memberId` | `organization.remove_members` | `MembershipsController.remove` |
+| memberships | GET | `/workspaces/:slug/events/:eventId/staff` | `organization.view_members` | `EventStaffController.list` |
+| memberships | POST | `/workspaces/:slug/events/:eventId/staff` | `organization.invite_members` | `EventStaffController.add` |
+| memberships | DELETE | `/workspaces/:slug/events/:eventId/staff/:staffId` | `organization.remove_members` | `EventStaffController.remove` |
 | memberships | POST | `/auth/invitations/:token/accept` | — | `InvitationsController.accept` |
 | module-registry | GET | `/modules` | — | `ModuleRegistryController.catalogue` |
 | module-registry | GET | `/workspaces/:slug/events/:eventId/modules` | `events.view_modules` | `ModuleRegistryController.list` |
@@ -150,6 +155,7 @@ see `docs/16-capability-authorization.md`.
 | registration-forms | GET | `/public/events/:eventSlug/registration-form` | — | `PublicRegistrationFormController.show` |
 | registrations | GET | `/workspaces/:slug/events/:eventId/registrations` | `registrations.view` | `RegistrationsController.list` |
 | registrations | GET | `/workspaces/:slug/events/:eventId/registrations/:registrationId` | `registrations.view` | `RegistrationsController.detail` |
+| registrations | POST | `/workspaces/:slug/events/:eventId/registrations/import` | `registrations.import` | `RegistrationsController.import` |
 | registrations | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/approve` | `registrations.approve` | `RegistrationsController.approve` |
 | registrations | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/reject` | `registrations.reject` | `RegistrationsController.reject` |
 | registrations | POST | `/workspaces/:slug/events/:eventId/registrations/:registrationId/erase` | `registrations.erase` | `RegistrationsController.erase` |

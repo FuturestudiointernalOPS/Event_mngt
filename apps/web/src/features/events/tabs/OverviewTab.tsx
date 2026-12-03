@@ -12,6 +12,7 @@ import { Section } from '@/components/ui/section';
 import { errorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
 import { eventAdminApi, type EventAction } from '@/services/event-admin.api';
+import { CheckInButton } from '../components/CheckInButton';
 import { EventAppearance } from '../components/EventAppearance';
 import { EventStatusPanel } from '../components/EventStatusPanel';
 import { registrationReadiness } from '../registration-readiness';
@@ -101,6 +102,7 @@ export default function OverviewTab(): JSX.Element {
         canPublish={canPublish}
         canEdit={canEdit}
         busy={act.isPending || visibility.isPending}
+        headerAction={<CheckInButton slug={slug} eventId={eventId} event={event} can={can} />}
         onAction={(action) => void run(action)}
         onVisibility={(value) => visibility.mutate(value)}
       />

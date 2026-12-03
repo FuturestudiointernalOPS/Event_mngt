@@ -4,7 +4,9 @@ import type { TenantAccess } from '../../common/types/authenticated-user';
 import { MemberStatus, OrganizationStatus } from '../../database/prisma-client';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
+import { SYSTEM_ROLES } from '@event-platform/shared';
 import { toSupportAccess } from '../../common/access/support-access';
+import { EventScopeRepository } from './event-scope.repository';
 import { toTenantAccess } from './permissions.mapper';
 
 /**
@@ -21,7 +23,10 @@ import { toTenantAccess } from './permissions.mapper';
  */
 @Injectable()
 export class PermissionsService {
-  constructor(private readonly tenantTransaction: TenantTransactionService) {}
+  constructor(
+    private readonly tenantTransaction: TenantTransactionService,
+    private readonly eventScopes: EventScopeRepository,
+  ) {}
 
   /**
    * `platformAdmin` lets a platform administrator who is not a member of the workspace in
@@ -34,7 +39,7 @@ export class PermissionsService {
     platformAdmin = false,
   ): Promise<TenantAccess> {
     try {
-      return await this.resolveMemberAccessBySlug(userId, slug);
+      return await this.withEventScope(await this.resolveMemberAccessBySlug(userId, slug));
     } catch (error) {
       if (platformAdmin && isMembershipRequired(error)) {
         return this.resolveSupportAccess(userId, slug);
@@ -80,9 +85,17 @@ export class PermissionsService {
   }
 
   async resolveTenantAccessById(userId: string, organizationId: string): Promise<TenantAccess> {
-    return this.tenantTransaction.withUserScope(userId, (tx) =>
+    const access = await this.tenantTransaction.withUserScope(userId, (tx) =>
       this.loadAccess(tx, userId, organizationId),
     );
+    return this.withEventScope(access);
+  }
+
+  /** A check-in agent only reaches the events they were added to. */
+  private async withEventScope(access: TenantAccess): Promise<TenantAccess> {
+    if (access.roleKey !== SYSTEM_ROLES.checkInStaff) return access;
+    const eventScope = await this.eventScopes.eventsOfMember(access.organizationId, access.membershipId);
+    return { ...access, eventScope };
   }
 
   private async loadAccess(

@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/states';
 import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
@@ -94,7 +95,7 @@ export function BadgePanel({
         {badge.data ? <Pill tone={toneForStatus(badge.data.status)}>{statusLabel(badge.data.status)}</Pill> : null}
       </div>
       {error ? <p role="alert" className="mt-2 text-sm text-danger">{error}</p> : null}
-      {badge.isLoading ? <p className="mt-2 text-xs">{t('common.loading')}</p> : null}
+      {badge.isLoading ? <LoadingState label={t('common.loading')} /> : null}
       {noBadge ? <p className="mt-2 text-xs text-muted">{t('badge.none')}</p> : null}
       {badge.data ? (
         <p className="mt-2 text-xs text-muted">

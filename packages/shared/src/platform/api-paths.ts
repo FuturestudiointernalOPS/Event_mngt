@@ -23,6 +23,7 @@ export const API_PATHS = {
     forgotPassword: `${API_BASE_PATH}/auth/forgot-password`,
     resetPassword: `${API_BASE_PATH}/auth/reset-password`,
     me: `${API_BASE_PATH}/auth/me`,
+    profile: `${API_BASE_PATH}/auth/profile`,
     sessions: `${API_BASE_PATH}/auth/sessions`,
     session: (sessionId: string) => `${API_BASE_PATH}/auth/sessions/${sessionId}`,
     mfa: `${API_BASE_PATH}/auth/mfa`,

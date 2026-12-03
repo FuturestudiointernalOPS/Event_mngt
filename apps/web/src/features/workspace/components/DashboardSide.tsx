@@ -4,8 +4,6 @@ import type { OrganizationReport } from '@event-platform/shared';
 import { TextLink } from '@/components/ui/button';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { initials, timeAgo } from './dashboard-format';
-import { Pill, toneForStatus } from '@/components/ui/section';
-import { useStatusLabel } from '@/lib/status';
 
 const CARD = 'rounded-card bg-brand-surface p-5 shadow-sm';
 
@@ -13,7 +11,6 @@ const AVATARS = ['bg-primary-deep text-white', 'bg-accent-strong text-white', 'b
 
 export function LatestRegistrations({ report, slug }: { report: OrganizationReport; slug: string }): JSX.Element {
   const { t, locale } = useI18n();
-  const statusLabel = useStatusLabel();
   return (
     <div className={CARD}>
       <div className="flex items-center justify-between">
@@ -39,7 +36,6 @@ export function LatestRegistrations({ report, slug }: { report: OrganizationRepo
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <Pill tone={toneForStatus(row.status)}>{statusLabel(row.status)}</Pill>
                 <span className="text-[11px] text-muted">{timeAgo(row.createdAt, locale, t('dash.time.now'))}</span>
               </div>
             </li>

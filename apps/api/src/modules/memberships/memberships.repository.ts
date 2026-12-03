@@ -94,10 +94,10 @@ export class MembershipsRepository {
     tx: TenantPrismaClient,
     organizationId: string,
     userId: string,
-  ): Promise<{ id: string } | null> {
+  ): Promise<{ id: string; role: { key: string } } | null> {
     return tx.organizationMember.findFirst({
       where: { organizationId, userId },
-      select: { id: true },
+      select: { id: true, role: { select: { key: true } } },
     });
   }
 
@@ -190,6 +190,7 @@ export class MembershipsRepository {
       organizationId: string;
       email: string;
       roleId: string;
+      eventId?: string;
       tokenHash: string;
       invitedByUserId: string;
       expiresAt: Date;
@@ -209,6 +210,7 @@ export class MembershipsRepository {
     id: string;
     organizationId: string;
     roleId: string;
+    eventId: string | null;
     email: string;
     consumedAt: Date | null;
     expiresAt: Date;
@@ -219,6 +221,7 @@ export class MembershipsRepository {
         id: true,
         organizationId: true,
         roleId: true,
+        eventId: true,
         email: true,
         consumedAt: true,
         expiresAt: true,
@@ -239,9 +242,18 @@ export class MembershipsRepository {
   async createMembership(
     tx: TenantPrismaClient,
     data: { organizationId: string; userId: string; roleId: string },
-  ): Promise<void> {
-    await tx.organizationMember.create({
+  ): Promise<{ id: string }> {
+    return tx.organizationMember.create({
       data: { ...data, status: 'ACTIVE', joinedAt: new Date() },
+      select: { id: true },
     });
+  }
+
+  /** Accepting twice for the same event changes nothing. */
+  async assignToEvent(
+    tx: TenantPrismaClient,
+    data: { organizationId: string; eventId: string; memberId: string },
+  ): Promise<void> {
+    await tx.eventStaff.createMany({ data: [data], skipDuplicates: true });
   }
 }

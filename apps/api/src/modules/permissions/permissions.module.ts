@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { EventScopeRepository } from './event-scope.repository';
 import { PermissionsService } from './permissions.service';
 
 /**
@@ -7,7 +8,7 @@ import { PermissionsService } from './permissions.service';
  */
 @Global()
 @Module({
-  providers: [PermissionsService],
+  providers: [PermissionsService, EventScopeRepository],
   exports: [PermissionsService],
 })
 export class PermissionsModule {}

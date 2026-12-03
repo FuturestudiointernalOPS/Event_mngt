@@ -23,18 +23,6 @@ export default function HomePage(): JSX.Element {
               </div>
               <p className="text-sm text-muted">{t('site.home.noAccount')}</p>
             </div>
-            <div aria-label={t('site.home.badgeExample')} role="img" className="mx-auto w-full max-w-xs rotate-3 overflow-hidden rounded-hero bg-brand-surface shadow-[var(--shadow-pop)]">
-              <div className="bg-brand-primary p-6 text-on-primary">
-                <p className="text-sm">{t('site.home.badgeExample')}</p>
-                <p className="mt-1 font-display text-3xl font-bold">{t('site.home.badgeEvent')}</p>
-              </div>
-              <div className="border-b-2 border-dashed border-line-strong p-6">
-                <p className="text-xl font-semibold text-brand-text">{t('site.home.badgeName')}</p>
-                <p className="text-muted">{t('site.home.badgeRole')}</p>
-                <p className="mt-4 inline-block rounded-full bg-success-soft px-3 py-1 text-sm font-semibold text-success">{t('site.home.badgeConfirmed')}</p>
-              </div>
-              <p className="px-6 py-4 text-sm text-muted">{t('site.home.badgeHint')}</p>
-            </div>
           </div>
         </section>
 

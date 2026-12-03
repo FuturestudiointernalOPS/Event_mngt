@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AUDIT_ACTIONS } from '../audit/audit.actions';
 import { AuditService } from '../audit/audit.service';
+import { assertEventInScope } from '../access/event-scope';
 import { PermissionsService } from '../../modules/permissions/permissions.service';
 import { AppException } from '../app-exception';
 import {
@@ -58,6 +59,8 @@ export class TenantAccessGuard implements CanActivate {
             request.user.isPlatformAdmin === true,
           )
         : await this.permissionsService.resolveTenantAccessById(request.user.id, identifier);
+
+    assertEventInScope(request.tenant, request.params?.eventId);
 
     if (request.tenant.support) {
       await this.auditSupport(request);

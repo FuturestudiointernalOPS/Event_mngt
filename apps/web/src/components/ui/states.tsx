@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from './button';
+import { Spinner } from './Spinner';
 
-/** Grey placeholders shaped like content; the label is still announced to screen readers. */
+/**
+ * A turning wheel in the middle of the screen while content arrives; the label is announced
+ * to screen readers. Drawn on the body, so no animated or scrolled parent can move it.
+ */
 export function LoadingState({ label }: { label?: string }): JSX.Element {
-  return (
-    <div role="status" className="space-y-3 p-6">
+  return createPortal(
+    <div role="status" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
       <span className="sr-only">{label ?? 'Loading…'}</span>
-      {['w-1/3', 'w-full', 'w-5/6', 'w-2/3'].map((width) => (
-        <div key={width} aria-hidden="true" className={`h-4 animate-pulse rounded-brand bg-primary-soft ${width}`} />
-      ))}
-    </div>
+      <Spinner />
+    </div>,
+    document.body,
   );
 }
 

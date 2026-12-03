@@ -81,13 +81,6 @@ export function assertRegistrationOpen(
   }
 }
 
-/** The module setting decides whether a submission waits for a human. */
-export function initialStatus(approvalMode: unknown): RegistrationStatus {
-  return approvalMode === 'automatic'
-    ? RegistrationStatus.APPROVED
-    : RegistrationStatus.PENDING;
-}
-
 export function duplicatePolicy(value: unknown): 'warn' | 'block' {
   return value === 'block' ? 'block' : 'warn';
 }

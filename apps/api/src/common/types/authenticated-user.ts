@@ -44,6 +44,8 @@ export interface TenantAccess {
    * administrator rights inside the organisation's entitlements, every entry audited.
    */
   support?: boolean;
+  /** Set for check-in agents: the only events they may reach. Undefined means all. */
+  eventScope?: Array<{ id: string; slug: string }>;
 }
 
 /**

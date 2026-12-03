@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
-import { Collapsible } from '@/components/ui/Collapsible';
 import { MoreList } from '@/components/ui/MoreList';
 import { Section, Stat } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
@@ -12,10 +11,13 @@ import { useStatusLabel } from '@/lib/status';
 import { staffOpsApi } from '@/services/staff-ops.api';
 import type { EventOutletContext } from '../pages/EventLayout';
 
-function Bars({ rows }: { rows: { label: string; value: number }[] }): JSX.Element {
+function Bars({ title, rows }: { title: string; rows: { label: string; value: number }[] }): JSX.Element {
+  const { t } = useI18n();
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <div className="px-5 pt-4 pb-1">
+    <div>
+      <h3 className="mb-3 text-sm font-semibold text-brand-text">{title}</h3>
+      {rows.length === 0 ? <p className="text-sm text-muted">{t('common.empty')}</p> : null}
       <MoreList className="space-y-2">
         {rows.map((row) => (
           <li key={row.label} className="text-sm">
@@ -26,7 +28,6 @@ function Bars({ rows }: { rows: { label: string; value: number }[] }): JSX.Eleme
           </li>
         ))}
       </MoreList>
-      <div className="h-3" />
     </div>
   );
 }
@@ -63,29 +64,24 @@ export default function ReportsTab(): JSX.Element {
 
   if (report.isLoading || !report.data) return <LoadingState label={t('common.loading')} />;
   const value = report.data;
-  const byStatus = Object.entries(value.registrations.byStatus).map(([label, count]) => ({ label: statusLabel(label), value: count }));
   const bySource = Object.entries(value.registrations.bySource).map(([label, count]) => ({ label: statusLabel(label), value: count }));
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={t('reports.registrations')} value={value.registrations.total} />
-        <Stat
-          label={t('reports.approvalRate')}
-          value={value.registrations.approvalRate === null ? '—' : `${Math.round(value.registrations.approvalRate * 100)}%`}
-        />
         <Stat label={t('reports.participants')} value={value.participants.total} />
         <Stat label={t('checkin.checkedIn')} value={value.badges.issued} />
       </div>
 
-      {/* Folded: the figures above answer most questions, the detail opens on demand. */}
-      <div className="grid items-start gap-3 md:grid-cols-2">
-        <Collapsible title={t('reports.byStatus')}><Bars rows={byStatus} /></Collapsible>
-        <Collapsible title={t('reports.byCategory')}><Bars rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} /></Collapsible>
-        <Collapsible title={t('reports.bySource')}><Bars rows={bySource} /></Collapsible>
-        {/* Newest day first, so the first rows shown are the ones that matter. */}
-        <Collapsible title={t('reports.byDay')}><Bars rows={[...value.timeline].reverse().map((point) => ({ label: new Date(point.date).toLocaleDateString(locale, { timeZone: 'UTC' }), value: point.count }))} /></Collapsible>
-      </div>
+      <Section title={t('reports.dashboard')}>
+        <div className="grid items-start gap-x-8 gap-y-6 md:grid-cols-2">
+          <Bars title={t('reports.byCategory')} rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} />
+          <Bars title={t('reports.bySource')} rows={bySource} />
+          {/* Newest day first, so the first rows shown are the ones that matter. */}
+          <Bars title={t('reports.byDay')} rows={[...value.timeline].reverse().map((point) => ({ label: new Date(point.date).toLocaleDateString(locale, { timeZone: 'UTC' }), value: point.count }))} />
+        </div>
+      </Section>
 
       {editions.data && editions.data.editions.length > 1 ? (
         <Section title={t('reports.editions')}>

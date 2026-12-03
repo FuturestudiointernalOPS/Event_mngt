@@ -30,8 +30,13 @@ export function buildOrderBy(sort: string | undefined): Prisma.EventOrderByWithR
 export function buildListWhere(
   query: ListEventsQuery,
   organizationId: string,
+  onlyIds?: string[],
 ): Prisma.EventWhereInput {
   const where: Prisma.EventWhereInput = { organizationId };
+
+  if (onlyIds) {
+    where.id = { in: onlyIds };
+  }
 
   if (query.status) {
     where.status = query.status;

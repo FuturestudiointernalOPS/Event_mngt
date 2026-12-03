@@ -1,5 +1,4 @@
 import { paths } from '@/lib/paths';
-import { APP_NAME } from '@/lib/app-name';
 import { useQuery } from '@tanstack/react-query';
 import { LinkButton } from '@/components/ui/button';
 import { useOutletContext } from 'react-router-dom';
@@ -32,8 +31,8 @@ export default function WorkspaceDashboardPage(): JSX.Element {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title={t('dash.hello', { name: APP_NAME })}
-        subtitle={t('dash.subtitle', { org: context.organization.name, count: events.length })}
+        title={t('dash.hello', { name: context.organization.name })}
+        subtitle={t('dash.subtitle', { count: events.length })}
         actions={
           can(CAPABILITY_KEYS.eventsCreate) ? (
             <LinkButton to={paths.newEvent(slug)}>{t('dash.create')}</LinkButton>

@@ -15,15 +15,16 @@ import { queryKeys } from '@/lib/query-keys';
 import { ApiRequestError } from '@/services/api-client';
 import { eventsApi } from '@/services/events.api';
 import { publicApi } from '@/services/public.api';
+import { EventActions } from '../components/EventActions';
 import { FieldControl } from '../components/FieldControl';
-import { PersonStep } from '../components/PersonStep';
 import { StepIndicator } from '../components/StepIndicator';
+import { formAnswers, identityForm, identityProblems, readIdentity } from '../registration-identity';
 
 type Answer = RegistrationAnswerValue;
 
 /**
- * Public registration in three steps: the person, the organiser's form with its consents,
- * then the receipt.
+ * Public registration in two steps: the participant (the organiser's questions with their
+ * consents), then the confirmation.
  *
  * The form is a versioned document and consent is versioned with it, so a registrant always
  * sees exactly what they accepted. Server-side validation is authoritative; the field errors
@@ -35,11 +36,7 @@ export default function EventRegistrationPage(): JSX.Element {
   const context = useQuery({ queryKey: queryKeys.publicEvent(eventSlug), queryFn: () => eventsApi.publicContext(eventSlug), retry: false });
   const form = useQuery({ queryKey: ['registration-form', eventSlug], queryFn: () => publicApi.form(eventSlug), retry: false });
 
-  const [step, setStep] = useState<1 | 2>(1);
   const [categoryKey, setCategoryKey] = useState('');
-  const [person, setPerson] = useState({ firstName: '', lastName: '', email: '', phone: '' });
-  // Kept in the browser only: it is drawn on the badge and never sent to the server.
-  const [photo, setPhoto] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [consents, setConsents] = useState<Record<string, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -65,13 +62,21 @@ export default function EventRegistrationPage(): JSX.Element {
 
   const { organization, branding } = context.data;
   const data = form.data;
-  const fields = data.form?.fields ?? [];
+  const asked = identityForm(data.form?.fields ?? [], {
+    fullName: t('site.reg.fullName'),
+    email: t('auth.email'),
+    emailHelp: t('site.reg.emailHelp'),
+  });
+  const person = readIdentity(asked, answers);
 
   async function submit(event: React.FormEvent): Promise<void> {
     event.preventDefault();
-    setBusy(true);
     setFailure(null);
-    setErrors({});
+    const problems = identityProblems(asked, answers);
+    const messages = { required: t('common.required'), email: t('site.reg.emailInvalid'), fullName: t('site.reg.fullNameInvalid') };
+    setErrors(Object.fromEntries(Object.entries(problems).map(([key, problem]) => [key, messages[problem]])));
+    if (Object.keys(problems).length > 0) return;
+    setBusy(true);
     try {
       setReceipt(
         await publicApi.register(
@@ -82,7 +87,7 @@ export default function EventRegistrationPage(): JSX.Element {
             email: person.email,
             phone: person.phone || undefined,
             categoryKey: categoryKey || undefined,
-            answers: Object.entries(answers)
+            answers: Object.entries(formAnswers(asked, answers))
               .filter(([, value]) => value !== '' && value !== undefined)
               .map(([fieldKey, value]) => ({ fieldKey, value })),
             consents: data.consentDocuments
@@ -119,19 +124,18 @@ export default function EventRegistrationPage(): JSX.Element {
             <p role="alert" className="rounded-brand bg-warning-soft p-4 text-warning-text">{t('reg.closed')}</p>
           ) : (
             <>
-              <StepIndicator current={receipt ? 3 : step} />
+              <StepIndicator current={receipt ? 2 : 1} />
               <div className="rounded-card border border-line bg-brand-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
                 {receipt ? (
                   <div role="status" className="space-y-4">
                     <p className="text-2xl font-bold text-brand-text">
-                      {receipt.requiresApproval ? t('reg.donePending') : t('reg.doneConfirmed')}
+                      {t('reg.doneConfirmed')}
                     </p>
                     <p className="rounded-brand border-2 border-dashed border-line-strong p-4 text-lg font-semibold">{receipt.reference}</p>
                     {receipt.badgeCode ? (
                       <>
                         <BadgeCard
                           autoDownload
-                          photo={photo}
                           payload={receipt.badgeCode}
                           reference={receipt.reference}
                           eventName={data.event.name}
@@ -141,15 +145,14 @@ export default function EventRegistrationPage(): JSX.Element {
                         <p className="text-center text-sm text-muted">{t('badge.keep')}</p>
                       </>
                     ) : (
-                      <p className="text-sm text-muted">{t('badge.afterApproval')}</p>
+                      <p className="text-sm text-muted">{t('badge.byEmail')}</p>
                     )}
+                    <EventActions event={context.data.event} />
                     <LinkButton to={paths.publicEvent(eventSlug)} variant="outline">{t('site.event.back')}</LinkButton>
                   </div>
-                ) : step === 1 ? (
-                  <PersonStep person={person} onChange={setPerson} photo={photo} onPhoto={setPhoto} onContinue={() => setStep(2)} />
                 ) : (
                   <form className="space-y-5" onSubmit={(e) => void submit(e)} noValidate>
-                    <h2 className="text-2xl font-bold text-brand-text">{t('site.reg.participation')}</h2>
+                    <p className="text-sm text-muted">{t('site.reg.required')}</p>
                     {data.categories.length > 0 ? (
                       <Field label={t('reg.category')} htmlFor="category">
                         <Select id="category" value={categoryKey} onChange={(e) => setCategoryKey(e.target.value)}>
@@ -161,7 +164,7 @@ export default function EventRegistrationPage(): JSX.Element {
                       </Field>
                     ) : null}
 
-                    {fields.map((field) => (
+                    {asked.fields.map((field) => (
                       <FieldControl
                         key={field.key}
                         field={field}
@@ -189,16 +192,12 @@ export default function EventRegistrationPage(): JSX.Element {
                     ))}
 
                     {failure ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{failure}</p> : null}
-                    <div className="flex flex-wrap gap-3">
-                      <Button variant="outline" size="lg" onClick={() => setStep(1)}>{t('common.back')}</Button>
-                      <Button type="submit" size="lg" className="flex-1" disabled={busy}>
-                        {busy ? t('common.saving') : t('public.register')}
-                      </Button>
-                    </div>
+                    <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                      {busy ? t('common.saving') : t('public.register')}
+                    </Button>
                   </form>
                 )}
               </div>
-              {receipt ? null : <p className="text-sm text-muted">{t('site.reg.kept')}</p>}
             </>
           )}
         </main>

@@ -56,8 +56,6 @@ export class PublicRegistrationFormService {
           consentDocuments: requirements.map(({ id: _id, ...requirement }) => requirement),
           window: windowState(target),
           duplicatePolicy: settings.duplicatePolicy === 'block' ? 'block' : 'warn',
-          approvalMode:
-            settings.approvalMode === 'automatic' ? 'automatic' : 'manual',
         };
       },
     );

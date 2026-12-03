@@ -15,7 +15,7 @@ function build(opts: { memberAccess?: 'deny' | 'ok'; organization?: unknown }) {
   const withPlatformAdmin = vi.fn(async (_user: string, fn: (tx: unknown) => unknown) =>
     fn({ organization: { findFirst: vi.fn().mockResolvedValue(opts.organization ?? null) } }),
   );
-  const service = new PermissionsService({ withUserScope, withPlatformAdmin } as unknown as TenantTransactionService);
+  const service = new PermissionsService({ withUserScope, withPlatformAdmin } as unknown as TenantTransactionService, { eventsOfMember: vi.fn().mockResolvedValue([]) } as never);
   return { service, withPlatformAdmin };
 }
 

@@ -17,11 +17,14 @@ export default function SettingsLayout(): JSX.Element {
 
   const entries = [
     { path: 'profil', label: t('settings.profile'), visible: true },
-    { path: 'equipe', label: t('nav.team'), visible: true },
-    { path: 'acces', label: t('nav.access'), visible: can(CAPABILITY_KEYS.organizationViewMembers) },
     { path: 'apparence', label: t('nav.branding'), visible: can(CAPABILITY_KEYS.organizationManageBranding) },
-    { path: 'conservation', label: t('nav.retention'), visible: can(CAPABILITY_KEYS.registrationsErase) },
-    { path: 'journal', label: t('nav.audit'), visible: can(CAPABILITY_KEYS.organizationViewAuditLog) },
+    // Team page disabled: check-in agents are added on each event.
+    // { path: 'equipe', label: t('nav.team'), visible: true },
+    { path: 'acces', label: t('nav.access'), visible: can(CAPABILITY_KEYS.organizationViewMembers) },
+    // Data retention page disabled for now:
+    // { path: 'conservation', label: t('nav.retention'), visible: can(CAPABILITY_KEYS.registrationsErase) },
+    // Audit log page disabled for now:
+    // { path: 'journal', label: t('nav.audit'), visible: can(CAPABILITY_KEYS.organizationViewAuditLog) },
   ];
 
   return (

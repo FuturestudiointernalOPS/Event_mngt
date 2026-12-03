@@ -1,4 +1,5 @@
 import { paths } from '@/lib/paths';
+import type { ReactNode } from 'react';
 import type { EventDetail } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button, TextLink } from '@/components/ui/button';
@@ -12,12 +13,14 @@ interface Props {
   canPublish: boolean;
   canEdit: boolean;
   busy: boolean;
+  /** Sits on the line that says whether registrations are open. */
+  headerAction?: ReactNode;
   onAction: (action: EventAction) => void;
   onVisibility: (visibility: 'PUBLIC' | 'UNLISTED') => void;
 }
 
 /** What is really happening with registrations, what blocks them, and the way to fix it. */
-export function EventStatusPanel({ event, canPublish, canEdit, busy, onAction, onVisibility }: Props): JSX.Element {
+export function EventStatusPanel({ event, canPublish, canEdit, busy, headerAction, onAction, onVisibility }: Props): JSX.Element {
   const { t } = useI18n();
   const isPlatformAdmin = useSessionStore((state) => state.user?.isPlatformAdmin === true);
   const { open, checks } = registrationReadiness(event);
@@ -48,9 +51,12 @@ export function EventStatusPanel({ event, canPublish, canEdit, busy, onAction, o
 
   return (
     <section aria-label={t('state.title')} className="rounded-card border border-line bg-brand-surface shadow-[var(--shadow-card)]">
-      <div role="status" className={cn('rounded-t-card px-5 py-4', open ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning-text')}>
-        <h2 className="text-xl font-bold">{open ? t('state.open') : t('state.closed')}</h2>
-        <p className="text-sm">{open ? t('state.openHint') : t('state.closedHint')}</p>
+      <div className={cn('flex flex-wrap items-center justify-between gap-3 rounded-t-card px-5 py-4', open ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning-text')}>
+        <div role="status">
+          <h2 className="text-xl font-bold">{open ? t('state.open') : t('state.closed')}</h2>
+          <p className="text-sm">{open ? t('state.openHint') : t('state.closedHint')}</p>
+        </div>
+        {headerAction}
       </div>
 
       <ul className="divide-y divide-line px-5">

@@ -65,6 +65,8 @@ export const authUserSchema = z.object({
   email: z.string(),
   displayName: z.string().nullable(),
   isPlatformAdmin: z.boolean(),
+  /** False until a new account has told us who it is. */
+  profileCompleted: z.boolean(),
 });
 
 export type AuthUser = z.infer<typeof authUserSchema>;

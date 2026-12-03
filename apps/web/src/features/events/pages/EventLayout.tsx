@@ -92,17 +92,14 @@ export default function EventLayout(): JSX.Element {
       label: t("event.tab.networking"),
       show: has("meetings") || has("introductions"),
     },
-    {
-      to: `${base}/accueil`,
-      label: t("event.tab.checkin"),
-      show: has("checkin"),
-    },
-    {
-      to: `${base}/resultats`,
-      label: t("event.tab.outcomes"),
-      show: can("outcomes.view"),
-    },
-    { to: `${base}/rapports`, label: t("event.tab.reports"), show: true },
+    // Outcomes page disabled for now:
+    // {
+    //   to: `${base}/resultats`,
+    //   label: t("event.tab.outcomes"),
+    //   show: can("outcomes.view"),
+    // },
+    // Reports page disabled for now:
+    // { to: `${base}/rapports`, label: t("event.tab.reports"), show: true },
   ].filter((tab) => tab.show);
 
   return (

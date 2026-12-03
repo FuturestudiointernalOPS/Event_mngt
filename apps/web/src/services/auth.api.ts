@@ -9,7 +9,7 @@ import {
   type SessionSummary,
 } from '@event-platform/shared';
 import { useSessionStore } from '../stores/session.store';
-import { apiRequest, refreshSession } from './api-client';
+import { apiRequest, refreshSession, whileUnreachable } from './api-client';
 
 export const authApi = {
   async login(payload: LoginRequest): Promise<AuthenticatedSession> {
@@ -96,7 +96,8 @@ export async function bootstrapSession(): Promise<void> {
     }
 
     try {
-      const current = await authApi.me();
+      // The API may be restarting, or its database connection dropped: that is not a sign-out.
+      const current = await whileUnreachable(() => authApi.me());
       useSessionStore.getState().setUser(current.user, current.memberships);
     } catch {
       useSessionStore.getState().clear();

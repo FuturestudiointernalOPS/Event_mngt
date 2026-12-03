@@ -7,6 +7,9 @@ import { frSettings } from './fr.settings';
 import { frDashboard } from './fr.dashboard';
 import { frForms } from './fr.forms';
 import { frPlatform } from './fr.platform';
+import { frAccount } from './fr.account';
+import { frStaff } from './fr.staff';
+import { frRegistrations } from './fr.registrations';
 import { frSite } from './fr.site';
 
 export const fr: Record<TranslationKey, string> = {
@@ -36,7 +39,7 @@ export const fr: Record<TranslationKey, string> = {
   'auth.registerTitle': 'Créer un compte',
   'auth.email': 'Adresse e-mail',
   'auth.password': 'Mot de passe',
-  'auth.displayName': 'Nom complet',
+  'auth.displayName': 'Prénom et nom',
   'auth.signIn': 'Se connecter',
   'auth.signingIn': 'Connexion…',
   'auth.createAccount': 'Créer un compte',
@@ -133,4 +136,7 @@ export const fr: Record<TranslationKey, string> = {
   ...frForms,
   ...frPlatform,
   ...frSite,
+  ...frAccount,
+  ...frStaff,
+  ...frRegistrations,
 };

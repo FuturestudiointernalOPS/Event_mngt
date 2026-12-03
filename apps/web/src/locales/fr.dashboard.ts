@@ -1,14 +1,12 @@
 /** Textes du tableau de bord organisateur. */
 export const frDashboard = {
   'dash.hello': 'Bonjour {name}',
-  'dash.subtitle': 'Voici l’état consolidé de vos opérations pour {org}. Vous avez {count} éditions au calendrier.',
+  'dash.subtitle': 'Voici l’état de vos opérations. Événements au calendrier : {count}.',
   'dash.export': 'Exporter le rapport',
   'dash.create': 'Créer un événement',
   'dash.kpi.registrations': 'Total inscriptions',
   'dash.kpi.badges': 'Badges émis',
   'dash.kpi.meetings': 'Rendez-vous B2B',
-  'dash.kpi.confirmed': '{n} confirmées',
-  'dash.kpi.pending': '{n} en attente',
   'dash.kpi.issuedPct': '{n}% générés',
   'dash.kpi.waiting': '{n} en attente',
   'dash.kpi.accepted': 'acceptés ou tenus',

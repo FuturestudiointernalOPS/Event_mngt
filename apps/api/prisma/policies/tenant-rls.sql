@@ -116,6 +116,13 @@ CREATE POLICY invitations_tenant_isolation ON invitations
   USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
 
+ALTER TABLE event_staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_staff FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_staff_tenant_isolation ON event_staff;
+CREATE POLICY event_staff_tenant_isolation ON event_staff
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
 -- Idempotency records are infrastructure, but a stored response can contain tenant
 -- data. A row with an organisation is visible only inside that tenant; an anonymous
 -- row (no organisation) is the only kind reachable without tenant context.

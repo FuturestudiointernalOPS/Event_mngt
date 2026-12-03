@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/states';
 import { paths } from '@/lib/paths';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -37,7 +38,7 @@ export default function VerifyEmailPage(): JSX.Element {
 
   return (
     <AuthCard title={t('auth.verifyTitle')}>
-      {state === 'working' ? <p role="status">{t('common.loading')}</p> : null}
+      {state === 'working' ? <LoadingState label={t('common.loading')} /> : null}
       {state === 'done' ? <p role="status">{t('auth.verifyDone')}</p> : null}
       {state === 'failed' ? <p role="alert">{t('auth.verifyFailed')}</p> : null}
       {state === 'failed' ? <ResendVerification /> : null}

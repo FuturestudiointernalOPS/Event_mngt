@@ -32,6 +32,7 @@ export interface CreateRegistrationData {
   reference: string;
   status: RegistrationStatus;
   answers: StoredAnswer[];
+  source?: RegistrationSource;
 }
 
 const DETAIL_INCLUDE = {
@@ -108,7 +109,7 @@ export class RegistrationsRepository {
         categoryId: data.categoryId,
         reference: data.reference,
         status: data.status,
-        source: RegistrationSource.PUBLIC,
+        source: data.source ?? RegistrationSource.PUBLIC,
         answers: {
           create: data.answers.map((answer) => ({
             organizationId: data.organizationId,
@@ -166,7 +167,7 @@ export class RegistrationsRepository {
         orderBy,
         skip,
         take,
-        include: { person: true, category: true },
+        include: { person: true, category: true, answers: { orderBy: { fieldKey: 'asc' } } },
       }),
       tx.registration.count({ where }),
     ]);

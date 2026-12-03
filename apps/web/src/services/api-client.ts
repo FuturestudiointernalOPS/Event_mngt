@@ -9,6 +9,7 @@ import {
 import { readCookie } from '../lib/cookies';
 import { env } from '../lib/env';
 import { useSessionStore } from '../stores/session.store';
+import { markRefresh, pause, previousRefreshSettled, settleRefresh } from './refresh-handover';
 
 /** Normalised failure thrown by the client. Services and pages catch this type. */
 export class ApiRequestError extends Error {
@@ -54,9 +55,29 @@ function oneTabAtATime(task: () => Promise<boolean>): Promise<boolean> {
 }
 
 /** Waits between attempts while the API cannot be reached (restart, network blip). */
-const RETRY_DELAYS_MS = [500, 1000, 2000, 3000, 5000, 8000];
+const RETRY_DELAYS_MS = [500, 1000, 2000, 3000, 5000, 8000, 10000, 10000];
+
+/** A server error, or too many requests: neither says anything about the session. */
+const isPassing = (status: number): boolean => status >= 500 || status === 429;
+
+/** Runs a read again while the API cannot answer it; a refusal is thrown at once. */
+export async function whileUnreachable<T>(task: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await task();
+    } catch (error) {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined || (error instanceof ApiRequestError && !isPassing(error.status))) {
+        throw error;
+      }
+      await pause(delay);
+    }
+  }
+}
 
 async function performRefresh(): Promise<boolean> {
+  await previousRefreshSettled();
+
   for (let attempt = 0; ; attempt += 1) {
     // Read on every attempt: another tab may have rotated the cookies meanwhile.
     const csrfToken = readCookie(CSRF_COOKIE);
@@ -66,11 +87,15 @@ async function performRefresh(): Promise<boolean> {
     }
 
     try {
+      markRefresh(csrfToken);
       const response = await fetch(`${env.apiUrl}${API_PATHS.auth.refresh}`, {
         method: 'POST',
         credentials: 'include',
+        // Finishes, and stores its new cookies, even if the page reloads meanwhile.
+        keepalive: true,
         headers: { [CSRF_TOKEN_HEADER]: csrfToken },
       });
+      settleRefresh();
 
       if (response.ok) {
         const payload = (await response.json()) as ApiEnvelope<RefreshResponse>;
@@ -78,12 +103,13 @@ async function performRefresh(): Promise<boolean> {
         return true;
       }
 
-      // Only a refusal ends the session. A server error says nothing about it.
-      if (response.status < 500) {
+      // Only a refusal ends the session.
+      if (!isPassing(response.status)) {
         useSessionStore.getState().clear();
         return false;
       }
     } catch {
+      settleRefresh();
       // Unreachable: try again below.
     }
 
@@ -93,7 +119,7 @@ async function performRefresh(): Promise<boolean> {
       return false;
     }
 
-    await new Promise((resolve) => setTimeout(resolve, delay));
+    await pause(delay);
   }
 }
 

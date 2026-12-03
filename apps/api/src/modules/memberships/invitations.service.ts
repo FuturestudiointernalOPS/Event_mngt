@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { SYSTEM_ROLES } from '@event-platform/shared';
 import type {
   AcceptInvitationResponse,
   InvitationSummary,
@@ -172,14 +173,17 @@ export class InvitationsService {
         userId,
       );
 
-      if (existing) {
+      // An agent may be invited again, to another event; anyone else is already in.
+      const addsAnEvent = invitation.eventId !== null && existing?.role.key === SYSTEM_ROLES.checkInStaff;
+
+      if (existing && !addsAnEvent) {
         throw AppException.conflict(
           'member_exists',
           'You are already a member of this workspace.',
         );
       }
 
-      return invitation;
+      return { ...invitation, memberId: existing?.id ?? null };
     });
 
     return this.tenantTransaction.withOrganizationScope(located.organizationId, async (tx) => {
@@ -189,11 +193,21 @@ export class InvitationsService {
         throw invalidInvitation();
       }
 
-      await this.repository.createMembership(tx, {
-        organizationId: located.organizationId,
-        userId,
-        roleId: located.roleId,
-      });
+      const memberId =
+        located.memberId ??
+        (await this.repository.createMembership(tx, {
+          organizationId: located.organizationId,
+          userId,
+          roleId: located.roleId,
+        })).id;
+
+      if (located.eventId) {
+        await this.repository.assignToEvent(tx, {
+          organizationId: located.organizationId,
+          eventId: located.eventId,
+          memberId,
+        });
+      }
 
       const organization = await tx.organization.findUnique({
         where: { id: located.organizationId },

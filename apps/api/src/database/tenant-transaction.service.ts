@@ -45,8 +45,7 @@ export class TenantTransactionService {
     const context = this.tenantContext.getOrThrow();
 
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true)`;
-      await tx.$executeRaw`SELECT set_config('app.current_user_id', ${context.userId}, true)`;
+      await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true), set_config('app.current_user_id', ${context.userId}, true)`;
 
       return callback(tx, context);
     });
@@ -109,8 +108,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${actorUserId}, true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true), set_config('app.current_user_id', ${actorUserId}, true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,
@@ -128,8 +126,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_admin', 'true', true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true), set_config('app.platform_admin', 'true', true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,
@@ -147,9 +144,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_admin', 'true', true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_support', 'true', true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true), set_config('app.platform_admin', 'true', true), set_config('app.platform_support', 'true', true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,

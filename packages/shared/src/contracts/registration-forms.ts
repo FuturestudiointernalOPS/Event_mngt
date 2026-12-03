@@ -220,7 +220,6 @@ export const publicRegistrationFormSchema = z.object({
   ),
   window: registrationWindowSchema,
   duplicatePolicy: z.enum(['warn', 'block']),
-  approvalMode: z.enum(['manual', 'automatic']),
 });
 
 export type PublicRegistrationForm = z.infer<typeof publicRegistrationFormSchema>;

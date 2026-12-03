@@ -11,14 +11,13 @@ describe('registration submission', () => {
     const receipt = await service.submit('village-2026', input(), '203.0.113.9');
 
     expect(receipt.reference).toBe(created[0].reference);
-    expect(receipt.status).toBe('PENDING');
-    expect(receipt.requiresApproval).toBe(true);
-    expect(receipt.badgeIssued).toBe(false);
+    expect(receipt.status).toBe(RegistrationStatus.APPROVED);
+    expect(receipt.badgeIssued).toBe(true);
     expect(created[0]).toMatchObject({
       organizationId: 'org-1',
       eventId: 'event-1',
       personId: 'person-1',
-      status: RegistrationStatus.PENDING,
+      status: RegistrationStatus.APPROVED,
     });
     expect(created[0].answers).toEqual([
       { fieldId: 'field-1', fieldKey: 'motivation', value: 'Because' },
@@ -61,16 +60,15 @@ describe('registration submission', () => {
     expect(counters.personCreates).toBe(1);
   });
 
-  it('approves immediately and issues a badge in automatic mode', async () => {
+  it('confirms and badges at once, even on an event that used to ask for approval (regression)', async () => {
     const { service, created, counters } = createSubmissionHarness({
       existingPerson: person(),
-      settings: { approvalMode: 'automatic', duplicatePolicy: 'warn' },
+      settings: { approvalMode: 'manual', duplicatePolicy: 'warn' },
     });
 
     const receipt = await service.submit('village-2026', input(), null);
 
     expect(created[0].status).toBe(RegistrationStatus.APPROVED);
-    expect(receipt.requiresApproval).toBe(false);
     expect(receipt.badgeIssued).toBe(true);
     expect(counters.issueCalls).toBe(1);
     expect(counters.notifications).toBe(1);
@@ -107,7 +105,7 @@ describe('registration submission', () => {
     const { service, created } = createSubmissionHarness({
       existingPerson: person(),
       duplicate: { id: 'registration-0', reference: 'EP-ZZZZZZ' },
-      settings: { approvalMode: 'manual', duplicatePolicy: 'block' },
+      settings: { duplicatePolicy: 'block' },
     });
 
     await expect(service.submit('village-2026', input(), null)).rejects.toMatchObject({
@@ -121,7 +119,7 @@ describe('registration submission', () => {
     const { service } = createSubmissionHarness({
       existingPerson: person(),
       duplicate: { id: 'registration-0', reference: 'EP-ZZZZZZ' },
-      settings: { approvalMode: 'manual', duplicatePolicy: 'warn' },
+      settings: { duplicatePolicy: 'warn' },
     });
 
     const receipt = await service.submit('village-2026', input(), null);
@@ -181,7 +179,7 @@ function person() {
 }
 
 describe('registration receipt badge', () => {
-  const automatic = { approvalMode: 'automatic', duplicatePolicy: 'warn' };
+  const automatic = { duplicatePolicy: 'warn' };
 
   it('hands the badge code to someone registering for the first time', async () => {
     const { service } = createSubmissionHarness({ existingPerson: null, settings: automatic });

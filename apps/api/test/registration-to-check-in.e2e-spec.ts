@@ -41,7 +41,6 @@ interface RegistrationReceipt {
   reference: string;
   status: string;
   duplicate: boolean;
-  requiresApproval: boolean;
   badgeIssued: boolean;
 }
 
@@ -119,7 +118,6 @@ describe.skipIf(!e2eEnabled)('registration to check-in (HTTP journey)', () => {
               key: 'registration',
               enabled: true,
               settings: {
-                approvalMode: 'manual',
                 requiresConsent: true,
                 duplicatePolicy: 'warn',
               },
@@ -204,7 +202,7 @@ describe.skipIf(!e2eEnabled)('registration to check-in (HTTP journey)', () => {
     expect(form.data?.window.isOpen).toBe(true);
   });
 
-  it('accepts a public submission that waits for approval', async () => {
+  it('confirms a public submission at once', async () => {
     const submitted = await api<RegistrationReceipt>(
       'POST',
       `/public/events/${eventSlug}/registrations`,
@@ -221,13 +219,12 @@ describe.skipIf(!e2eEnabled)('registration to check-in (HTTP journey)', () => {
     );
 
     expect(submitted.status).toBe(201);
-    expect(submitted.data?.status).toBe('PENDING');
-    expect(submitted.data?.requiresApproval).toBe(true);
-    expect(submitted.data?.badgeIssued).toBe(false);
+    expect(submitted.data?.status).toBe('APPROVED');
+    expect(submitted.data?.badgeIssued).toBe(true);
     reference = expectData(submitted, 'submit registration').reference;
   });
 
-  it('approves the registration and issues a badge', async () => {
+  it('shows the registration to staff with its badge', async () => {
     const page = await api<RegistrationDetail[]>(
       'GET',
       `/workspaces/${fixtures.slug}/events/${eventId}/registrations?search=${encodeURIComponent(personEmail)}`,
@@ -239,15 +236,15 @@ describe.skipIf(!e2eEnabled)('registration to check-in (HTTP journey)', () => {
     expect(registration).toBeDefined();
     registrationId = registration!.id;
 
-    const approved = await api<RegistrationDetail>(
-      'POST',
-      `/workspaces/${fixtures.slug}/events/${eventId}/registrations/${registrationId}/approve`,
-      { token, body: {} },
+    const detail = await api<RegistrationDetail>(
+      'GET',
+      `/workspaces/${fixtures.slug}/events/${eventId}/registrations/${registrationId}`,
+      { token },
     );
 
-    expect(approved.status).toBe(201);
-    expect(approved.data?.status).toBe('APPROVED');
-    expect(approved.data?.badge?.status).toBe('ISSUED');
+    expect(detail.status).toBe(200);
+    expect(detail.data?.status).toBe('APPROVED');
+    expect(detail.data?.badge?.status).toBe('ISSUED');
   });
 
   it('checks the person in once and reports the repeat as a duplicate', async () => {

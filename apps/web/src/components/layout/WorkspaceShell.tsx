@@ -5,6 +5,7 @@ import { CAPABILITY_KEYS } from '@event-platform/shared';
 import { PageTransition } from '@/components/ui/PageTransition';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { StaffHomePage } from '@/features/check-in/pages/StaffHomePage';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -96,6 +97,15 @@ export function WorkspaceShell(): JSX.Element {
   const context = contextQuery.data;
   const capabilities = capabilitiesQuery.data.effectiveCapabilities;
   const can = (capabilityKey: string): boolean => capabilities.includes(capabilityKey);
+
+  // A check-in agent has nothing to manage: only their events and the scanner.
+  if (capabilitiesQuery.data.member?.roleKey === 'checkin_staff') {
+    return (
+      <ThemeProvider value={{ organization: context.organization, branding: context.branding }}>
+        <StaffHomePage slug={slug} organization={context.organization.name} onSignOut={() => logout.mutate()} />
+      </ThemeProvider>
+    );
+  }
 
   const navigation = [
     { to: paths.workspace(slug), label: t('nav.dashboard'),

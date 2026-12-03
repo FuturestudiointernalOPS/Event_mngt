@@ -26,17 +26,16 @@ const COLUMNS: Column[] = [
   { label: 'Reference', width: 70, pick: (row) => row.reference },
   {
     label: 'Name',
-    width: 120,
+    width: 140,
     pick: (row) => `${row.firstName} ${row.lastName}`.trim(),
   },
-  { label: 'Status', width: 58, pick: (row) => row.status },
   { label: 'Category', width: 75, pick: (row) => row.categoryName ?? '' },
   {
     label: 'Submitted',
     width: 70,
     pick: (row) => row.submittedAt.toISOString().slice(0, 10),
   },
-  { label: 'Email', width: 130, pick: (row) => row.email },
+  { label: 'Email', width: 168, pick: (row) => row.email },
 ];
 
 const ROWS_PER_PAGE = Math.floor(

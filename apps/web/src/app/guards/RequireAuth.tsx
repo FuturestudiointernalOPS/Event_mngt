@@ -11,6 +11,7 @@ import { useSessionStore } from '@/stores/session.store';
 export function RequireAuth({ children }: { children: ReactNode }): JSX.Element {
   const status = useSessionStore((state) => state.status);
   const sessionReady = useSessionStore((state) => state.sessionReady);
+  const unknown = useSessionStore((state) => state.user?.profileCompleted === false);
   const { pathname, search } = useLocation();
 
   if (!sessionReady) {
@@ -20,6 +21,11 @@ export function RequireAuth({ children }: { children: ReactNode }): JSX.Element 
   if (status !== 'authenticated') {
     // Remember where they were going: signing in brings them back there.
     return <Navigate to={`${paths.login}?next=${encodeURIComponent(pathname + search)}`} replace />;
+  }
+
+  // A new account first says who it is, then carries on to where it was going.
+  if (unknown && pathname !== paths.completeProfile) {
+    return <Navigate to={`${paths.completeProfile}?next=${encodeURIComponent(pathname + search)}`} replace />;
   }
 
   return <>{children}</>;

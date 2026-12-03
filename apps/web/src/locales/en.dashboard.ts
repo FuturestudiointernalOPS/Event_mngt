@@ -1,14 +1,12 @@
 /** Strings of the organiser dashboard (docs: Stitch dashboard). */
 export const enDashboard = {
   'dash.hello': 'Hello {name}',
-  'dash.subtitle': 'Here is the consolidated state of your operations for {org}. {count} editions are on your calendar.',
+  'dash.subtitle': 'Here is the overview of your operations. Events on your calendar: {count}.',
   'dash.export': 'Export the report',
   'dash.create': 'Create an event',
   'dash.kpi.registrations': 'Total registrations',
   'dash.kpi.badges': 'Badges issued',
   'dash.kpi.meetings': 'B2B meetings',
-  'dash.kpi.confirmed': '{n} confirmed',
-  'dash.kpi.pending': '{n} pending',
   'dash.kpi.issuedPct': '{n}% issued',
   'dash.kpi.waiting': '{n} awaiting',
   'dash.kpi.accepted': 'accepted or held',

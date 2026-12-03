@@ -95,7 +95,6 @@ export const registrationReceiptSchema = z.object({
   status: registrationStatusSchema,
   submittedAt: z.string(),
   duplicate: z.boolean(),
-  requiresApproval: z.boolean(),
   badgeIssued: z.boolean(),
   /**
    * The QR payload of the badge just issued, so it can be downloaded at once. It opens no
@@ -128,17 +127,14 @@ export const registrationSummarySchema = z.object({
   decidedAt: z.string().nullable(),
   person: personSummarySchema,
   category: z.object({ key: z.string(), name: z.string() }).nullable(),
+  /** Present in the event's list, where the table shows one column per question. */
+  answers: z.array(z.object({ fieldKey: z.string(), value: registrationAnswerValueSchema })).optional(),
 });
 
 export type RegistrationSummary = z.infer<typeof registrationSummarySchema>;
 
 export const registrationDetailSchema = registrationSummarySchema.extend({
-  answers: z.array(
-    z.object({
-      fieldKey: z.string(),
-      value: registrationAnswerValueSchema,
-    }),
-  ),
+  answers: z.array(z.object({ fieldKey: z.string(), value: registrationAnswerValueSchema })),
   consents: z.array(
     z.object({
       key: z.string(),

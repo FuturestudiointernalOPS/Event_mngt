@@ -28,6 +28,7 @@ export const CAPABILITY_KEYS = {
 
   registrationsView: 'registrations.view',
   registrationsApprove: 'registrations.approve',
+  registrationsImport: 'registrations.import',
   registrationsReject: 'registrations.reject',
   registrationsViewCategories: 'registrations.view_categories',
   registrationsManageCategories: 'registrations.manage_categories',

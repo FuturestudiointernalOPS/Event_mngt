@@ -158,7 +158,6 @@ const ROLE_TEMPLATE_DEFINITIONS: Array<Omit<SystemRoleTemplate, 'capabilities'>>
       PERMISSIONS.eventRead,
       PERMISSIONS.checkinRead,
       PERMISSIONS.checkinOperate,
-      PERMISSIONS.participantRead,
     ],
   },
   {

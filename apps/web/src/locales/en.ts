@@ -6,6 +6,9 @@ import { enSettings } from './en.settings';
 import { enDashboard } from './en.dashboard';
 import { enForms } from './en.forms';
 import { enPlatform } from './en.platform';
+import { enAccount } from './en.account';
+import { enStaff } from './en.staff';
+import { enRegistrations } from './en.registrations';
 import { enSite } from './en.site';
 export const en = {
   'app.name': 'Event Platform',
@@ -34,7 +37,7 @@ export const en = {
   'auth.registerTitle': 'Create an account',
   'auth.email': 'Email address',
   'auth.password': 'Password',
-  'auth.displayName': 'Full name',
+  'auth.displayName': 'First and last name',
   'auth.signIn': 'Sign in',
   'auth.signingIn': 'Signing in…',
   'auth.createAccount': 'Create account',
@@ -126,6 +129,9 @@ export const en = {
   ...enForms,
   ...enPlatform,
   ...enSite,
+  ...enAccount,
+  ...enStaff,
+  ...enRegistrations,
 } as const;
 
 export type TranslationKey = keyof typeof en;

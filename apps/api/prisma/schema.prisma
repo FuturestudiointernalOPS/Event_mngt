@@ -185,6 +185,17 @@ model User {
   email           String     @unique
   passwordHash    String     @map("password_hash")
   displayName     String?    @map("display_name")
+  /// What the person says about themselves; asked at first sign-in, editable afterwards.
+  companyName        String?   @map("company_name")
+  jobTitle           String?   @map("job_title")
+  sector             String?
+  phone              String?
+  country            String?
+  city               String?
+  bio                String?
+  websiteUrl         String?   @map("website_url")
+  goal               String?
+  profileCompletedAt DateTime? @map("profile_completed_at")
   status          UserStatus @default(PENDING_VERIFICATION)
   isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
   emailVerifiedAt DateTime?  @map("email_verified_at")
@@ -299,6 +310,7 @@ model Organization {
   organizationProfile   OrganizationProfile?
   innovations           Innovation[]
 
+  eventStaff           EventStaff[]
   checkIns             CheckIn[]
   meetings             Meeting[]
   introductionRequests IntroductionRequest[]
@@ -324,6 +336,7 @@ model OrganizationMember {
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   role         OrganizationRole @relation(fields: [roleId], references: [id])
   capabilities MemberCapability[]
+  eventStaff   EventStaff[]
 
   @@unique([organizationId, userId])
   @@index([userId])
@@ -414,6 +427,8 @@ model Invitation {
   organizationId  String    @map("organization_id") @db.Uuid
   email           String
   roleId          String    @map("role_id") @db.Uuid
+  /// Set when the invitation is to scan at one event.
+  eventId         String?   @map("event_id") @db.Uuid
   tokenHash       String    @unique @map("token_hash")
   invitedByUserId String    @map("invited_by_user_id") @db.Uuid
   expiresAt       DateTime  @map("expires_at")
@@ -423,10 +438,28 @@ model Invitation {
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   role         OrganizationRole @relation(fields: [roleId], references: [id])
   invitedBy    User             @relation("InvitationSender", fields: [invitedByUserId], references: [id])
+  event        Event?           @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, email])
   @@index([email])
   @@map("invitations")
+}
+
+/// The events a check-in agent may scan at. Members of other roles are not listed here.
+model EventStaff {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  memberId       String   @map("member_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member       OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, memberId])
+  @@index([organizationId, memberId])
+  @@map("event_staff")
 }
 
 // ---------------------------------------------------------------------------
@@ -512,6 +545,8 @@ model Event {
 
   categories        ParticipantCategory[]
   registrationForm  RegistrationForm?
+  staff             EventStaff[]
+  staffInvitations  Invitation[]
   registrations     Registration[]
   consentDocuments  ConsentDocument[]
   badges            Badge[]

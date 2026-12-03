@@ -118,7 +118,6 @@ describe('assertKnownSettings', () => {
   it('accepts the keys the registry defines', () => {
     expect(() =>
       assertKnownSettings('registration', {
-        approvalMode: 'automatic',
         requiresConsent: false,
         duplicatePolicy: 'block',
       }),
@@ -126,7 +125,7 @@ describe('assertKnownSettings', () => {
   });
 
   it('refuses an unknown key instead of letting Zod strip it', () => {
-    const error = capture(() => assertKnownSettings('registration', { approvalMode: 'automatic', nope: true }));
+    const error = capture(() => assertKnownSettings('registration', { requiresConsent: true, nope: true }));
 
     expect(error.code).toBe('invalid_module_settings');
     expect(error.details).toEqual([{ path: 'nope', message: 'Unknown setting' }]);

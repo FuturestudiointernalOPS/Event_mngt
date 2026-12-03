@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/states';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import type { MfaSetup } from '@event-platform/shared';
@@ -36,7 +37,7 @@ export function MfaPanel(): JSX.Element {
   return (
     <div className="space-y-4">
       {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
-      {enabled === null ? <p role="status">{t('common.loading')}</p> : null}
+      {enabled === null ? <LoadingState label={t('common.loading')} /> : null}
 
       {codes ? (
         <div className="space-y-3">

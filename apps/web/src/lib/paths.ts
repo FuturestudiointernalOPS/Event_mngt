@@ -17,6 +17,7 @@ export const paths = {
   resetPassword: '/nouveau-mot-de-passe',
   onboarding: '/creer-mon-organisation',
   security: '/mon-compte/securite',
+  completeProfile: '/mon-compte/faire-connaissance',
   invitation: '/invitation',
   platform: '/administration',
   platformOrganizations: '/administration?onglet=organisations',

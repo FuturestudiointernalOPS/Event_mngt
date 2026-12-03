@@ -87,7 +87,8 @@ export class BadgeVerificationService {
 
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
       const row = await this.repository.findByTokenHash(tx, tenant.organizationId, hashBadgeToken(token));
-      if (!row) return { found: false, badge: null };
+      // A check-in agent is not told who holds the badge of an event they do not work at.
+      if (!row || (tenant.eventIds && !tenant.eventIds.includes(row.event.id))) return { found: false, badge: null };
 
       const { person, category, reference, status } = row.registration;
       return {

@@ -48,7 +48,7 @@ export class EventsService {
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
       const [rows, total] = await this.events.list(
         tx,
-        buildListWhere(query, tenant.organizationId),
+        buildListWhere(query, tenant.organizationId, tenant.eventIds),
         buildOrderBy(query.sort),
         (query.page - 1) * query.pageSize,
         query.pageSize,

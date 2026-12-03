@@ -22,7 +22,8 @@ const AccessSettingsPage = lazy(
 );
 const SettingsLayout = lazy(() => import('@/features/settings/pages/SettingsLayout'));
 const ProfilePage = lazy(() => import('@/features/settings/pages/ProfilePage'));
-const RetentionPage = lazy(() => import('@/features/workspace/pages/RetentionPage'));
+// Data retention page disabled for now:
+// const RetentionPage = lazy(() => import('@/features/workspace/pages/RetentionPage'));
 const EventsListPage = lazy(() => import('@/features/events/pages/EventsListPage'));
 const EventCreatePage = lazy(() => import('@/features/events/pages/EventCreatePage'));
 const PublicEventPage = lazy(() => import('@/features/public/pages/PublicEventPage'));
@@ -30,12 +31,14 @@ const EventRegistrationPage = lazy(
   () => import('@/features/public/pages/EventRegistrationPage'),
 );
 const CheckInPage = lazy(() => import('@/features/check-in/pages/CheckInPage'));
+const CompleteProfilePage = lazy(() => import('@/features/account/pages/CompleteProfilePage'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
 const OnboardingPage = lazy(() => import('@/features/onboarding/pages/OnboardingPage'));
 const JoinPage = lazy(() => import('@/features/team/pages/JoinPage'));
-const TeamPage = lazy(() => import('@/features/team/pages/TeamPage'));
+// Team page disabled: check-in agents are added on each event (CheckInButton).
+// const TeamPage = lazy(() => import('@/features/team/pages/TeamPage'));
 const EventLayout = lazy(() => import('@/features/events/pages/EventLayout'));
 const OverviewTab = lazy(() => import('@/features/events/tabs/OverviewTab'));
 const RegistrationSetupTab = lazy(() => import('@/features/events/tabs/RegistrationSetupTab'));
@@ -43,12 +46,15 @@ const RegistrationsTab = lazy(() => import('@/features/events/tabs/Registrations
 const ShowcaseTab = lazy(() => import('@/features/events/tabs/ShowcaseTab'));
 const NetworkingTab = lazy(() => import('@/features/events/tabs/NetworkingTab'));
 const CheckInTab = lazy(() => import('@/features/events/tabs/CheckInTab'));
-const ReportsTab = lazy(() => import('@/features/events/tabs/ReportsTab'));
+// Reports page disabled for now:
+// const ReportsTab = lazy(() => import('@/features/events/tabs/ReportsTab'));
 const PublicWallPage = lazy(() => import('@/features/public/pages/PublicWallPage'));
-const OutcomesTab = lazy(() => import('@/features/events/tabs/OutcomesTab'));
+// Outcomes page disabled for now:
+// const OutcomesTab = lazy(() => import('@/features/events/tabs/OutcomesTab'));
 const PublicShowcasePage = lazy(() => import('@/features/public/pages/PublicShowcasePage'));
 const SecurityPage = lazy(() => import('@/features/account/pages/SecurityPage'));
-const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
+// Audit log page disabled for now:
+// const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
 const ParticipantPage = lazy(() => import('@/features/participant/pages/ParticipantPage'));
 const HomePage = lazy(() => import('@/features/public/pages/HomePage'));
 const CatalogPage = lazy(() => import('@/features/public/pages/CatalogPage'));
@@ -76,6 +82,7 @@ export const router = createBrowserRouter([
   { path: '/mot-de-passe-oublie', element: suspended(<ForgotPasswordPage />) },
   { path: '/nouveau-mot-de-passe', element: suspended(<ResetPasswordPage />) },
   { path: '/creer-mon-organisation', element: <RequireAuth>{suspended(<OnboardingPage />)}</RequireAuth> },
+  { path: '/mon-compte/faire-connaissance', element: <RequireAuth>{suspended(<CompleteProfilePage />)}</RequireAuth> },
   { path: '/mon-compte/securite', element: <RequireAuth>{suspended(<SecurityPage />)}</RequireAuth> },
   { path: '/invitation', element: suspended(<JoinPage />) },
 
@@ -121,8 +128,8 @@ export const router = createBrowserRouter([
           { path: 'projets', element: suspended(<ShowcaseTab />) },
           { path: 'rencontres', element: suspended(<NetworkingTab />) },
           { path: 'accueil', element: suspended(<CheckInTab />) },
-          { path: 'resultats', element: suspended(<OutcomesTab />) },
-          { path: 'rapports', element: suspended(<ReportsTab />) },
+          // { path: 'resultats', element: suspended(<OutcomesTab />) },
+          // { path: 'rapports', element: suspended(<ReportsTab />) },
         ],
       },
       { path: 'aide', element: suspended(<HelpPage />) },
@@ -132,8 +139,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="profil" replace /> },
           { path: 'profil', element: suspended(<ProfilePage />) },
-          { path: 'equipe', element: suspended(<TeamPage />) },
-          { path: 'journal', element: suspended(<AuditPage />) },
+          // { path: 'equipe', element: suspended(<TeamPage />) },
+          // { path: 'journal', element: suspended(<AuditPage />) },
           {
             path: 'apparence',
             element: suspended(
@@ -142,14 +149,14 @@ export const router = createBrowserRouter([
               </RequireWorkspaceCapability>,
             ),
           },
-          {
-            path: 'conservation',
-            element: suspended(
-              <RequireWorkspaceCapability capability={CAPABILITY_KEYS.registrationsErase}>
-                <RetentionPage />
-              </RequireWorkspaceCapability>,
-            ),
-          },
+          // {
+          //   path: 'conservation',
+          //   element: suspended(
+          //     <RequireWorkspaceCapability capability={CAPABILITY_KEYS.registrationsErase}>
+          //       <RetentionPage />
+          //     </RequireWorkspaceCapability>,
+          //   ),
+          // },
           {
             path: 'acces',
             element: suspended(

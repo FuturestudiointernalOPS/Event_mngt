@@ -9,6 +9,7 @@ import {
   Prisma,
 } from '../../database/prisma-client';
 import type { EventWithEditionCount, EventWithModules } from './events.mapper';
+import { startingModuleKeys, startingRegistrationForm } from './events.constants';
 import {
   NON_PUBLIC_STATUSES,
   PUBLIC_EVENT_CONTEXT_SELECT,
@@ -127,14 +128,13 @@ export class EventsRepository {
     });
   }
 
-  /** Every new event also gets the modules the platform administrator gave its organisation. */
+  /** Every new event also gets the modules its organisation is granted. */
   async create(tx: TenantPrismaClient, data: CreateEventData): Promise<EventWithModules> {
     const organization = await tx.organization.findUnique({
       where: { id: data.organizationId },
       select: { moduleKeys: true },
     });
-    const granted = Array.isArray(organization?.moduleKeys) ? (organization.moduleKeys as string[]) : [];
-    const moduleKeys = [...new Set([...data.initialModuleKeys, ...granted])];
+    const moduleKeys = startingModuleKeys(data.initialModuleKeys, organization?.moduleKeys);
 
     return tx.event.create({
       data: {
@@ -151,6 +151,7 @@ export class EventsRepository {
         endsAt: data.endsAt,
         venueName: data.venueName,
         venueAddress: data.venueAddress,
+        registrationForm: startingRegistrationForm(data.organizationId),
         modules: {
           create: moduleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
         },

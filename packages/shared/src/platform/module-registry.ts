@@ -28,6 +28,12 @@ export interface ModuleDefinition {
 
 const noSettings = z.object({});
 
+/**
+ * Granted to every organisation until a platform administrator chooses otherwise: publishing
+ * an event with its registration link, and checking people in at the door.
+ */
+export const DEFAULT_ORGANIZATION_MODULE_KEYS = ['publishing', 'registration', 'checkin'];
+
 export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     key: 'core',
@@ -57,17 +63,16 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     key: 'registration',
     name: 'Registration & badges',
-    summary: 'Event-specific categories, configurable forms, consent, approval and QR badges.',
+    summary: 'Event-specific categories, configurable forms, consent and QR badges.',
     priority: 'p0',
     dependsOn: ['core'],
     requiredCapabilities: [CAPABILITY_KEYS.registrationsManageForm],
     configurable: true,
     settingsSchema: z.object({
-      approvalMode: z.enum(['manual', 'automatic']).default('automatic'),
       requiresConsent: z.boolean().default(true),
       duplicatePolicy: z.enum(['warn', 'block']).default('block'),
     }),
-    defaults: { approvalMode: 'automatic', requiresConsent: true, duplicatePolicy: 'block' },
+    defaults: { requiresConsent: true, duplicatePolicy: 'block' },
   },
   {
     key: 'showcase',

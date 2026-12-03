@@ -45,10 +45,8 @@ export function csvCell(value: string): string {
 
 export const EXPORT_HEADERS = [
   'reference',
-  'status',
   'source',
   'submitted_at',
-  'decided_at',
   'first_name',
   'last_name',
   'email',
@@ -67,10 +65,8 @@ function formatDate(value: Date | null): string {
 function rowValues(row: ExportRegistrationRow): string[] {
   return [
     row.reference,
-    row.status,
     row.source,
     formatDate(row.submittedAt),
-    formatDate(row.decidedAt),
     row.firstName,
     row.lastName,
     row.email,

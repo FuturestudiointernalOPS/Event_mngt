@@ -5,7 +5,6 @@ import {
   assertDecidable,
   assertRegistrationOpen,
   duplicatePolicy,
-  initialStatus,
 } from './registrations.rules';
 
 describe('registration decisions', () => {
@@ -98,11 +97,6 @@ describe('registration window', () => {
 });
 
 describe('module settings', () => {
-  it('approves automatically only on the automatic setting', () => {
-    expect(initialStatus('automatic')).toBe(RegistrationStatus.APPROVED);
-    expect(initialStatus('manual')).toBe(RegistrationStatus.PENDING);
-    expect(initialStatus(undefined)).toBe(RegistrationStatus.PENDING);
-  });
 
   it('blocks duplicates only on the block setting', () => {
     expect(duplicatePolicy('block')).toBe('block');

@@ -86,7 +86,7 @@ describe('CSV export', () => {
     );
     const text = rendered.content.toString('utf8');
 
-    expect(text.startsWith('\uFEFFreference,status,source')).toBe(true);
+    expect(text.startsWith('\uFEFFreference,source,submitted_at')).toBe(true);
     expect(text).toContain('\r\n');
     expect(text).toContain('"Byron, Jr."');
     expect(text).toContain('+229 00 00');

@@ -2,6 +2,7 @@ import { useI18n } from '@/app/providers/I18nProvider';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Section } from '@/components/ui/section';
+import { ProfileSection } from '@/features/account/components/ProfileSection';
 import { MfaPanel } from '@/features/account/components/MfaPanel';
 import { useSessionStore } from '@/stores/session.store';
 
@@ -26,13 +27,14 @@ export default function ProfilePage(): JSX.Element {
     <div className="space-y-5">
       <Section title={t('settings.profile.account')}>
         <dl className="divide-y divide-line">
-          <Row label={t('settings.profile.name')}>
-            <dd className="text-sm text-muted">{user?.displayName ?? t('settings.profile.noName')}</dd>
-          </Row>
           <Row label={t('settings.profile.email')}>
             <dd className="text-sm text-muted">{user?.email}</dd>
           </Row>
         </dl>
+      </Section>
+
+      <Section title={t('profile.about')}>
+        <ProfileSection submitLabel={t('common.save')} />
       </Section>
 
       <Section title={t('settings.profile.preferences')}>

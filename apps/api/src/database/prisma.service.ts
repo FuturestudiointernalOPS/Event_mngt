@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { Env } from '../config/env.validation';
+import { poolOptions } from './pool-options';
 import { PrismaClient } from './prisma-client';
 
 /**
@@ -24,11 +25,12 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     // The runtime prefers APP_DATABASE_URL (the non-owner role) so row-level security
     // applies. DATABASE_URL remains the migration owner used by the Prisma CLI.
     super({
-      adapter: new PrismaPg({
-        connectionString:
+      adapter: new PrismaPg(
+        poolOptions(
           config.get('APP_DATABASE_URL', { infer: true }) ??
-          config.get('DATABASE_URL', { infer: true }),
-      }),
+            config.get('DATABASE_URL', { infer: true }),
+        ),
+      ),
     });
   }
 

@@ -54,16 +54,11 @@ export function DashboardKpis({ report, slug }: { report: OrganizationReport; sl
   const { totals } = report;
   const registrations = registrationsTarget(report, slug);
   const approved = totals.registrations.byStatus.APPROVED;
-  const pending = totals.registrations.byStatus.PENDING;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Card label={t('dash.kpi.registrations')} icon="team" to={registrations}>
         <p className={BIG}>{totals.registrations.total.toLocaleString()}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <Chip tone="success">{t('dash.kpi.confirmed', { n: approved })}</Chip>
-          <span className="text-xs text-muted">{t('dash.kpi.pending', { n: pending })}</span>
-        </div>
       </Card>
 
       <Card label={t('dash.kpi.badges')} icon="access" to={registrations}>
