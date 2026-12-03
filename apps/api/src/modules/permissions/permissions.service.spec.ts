@@ -57,3 +57,25 @@ describe('PermissionsService.resolveTenantAccessBySlug', () => {
     });
   });
 });
+
+describe('the cost of resolving a check-in agent (regression: two transactions, 16 round trips)', () => {
+  it('reads the seat and its events inside one transaction', async () => {
+    const findFirst = vi.fn().mockResolvedValue({
+      id: 'm-1', organizationId: 'org-1', status: 'ACTIVE', capabilities: [],
+      role: { key: 'checkin_staff', permissions: [] },
+      organization: { status: 'ACTIVE', capabilities: [] },
+    });
+    const withUserScope = vi.fn(async (_user: string, fn: (tx: unknown) => unknown) => fn({ organizationMember: { findFirst } }));
+    const addOrganizationScope = vi.fn();
+    const eventsOfMember = vi.fn().mockResolvedValue([{ id: 'e1', slug: 'fair' }]);
+    const service = new PermissionsService({ withUserScope, addOrganizationScope } as never, { eventsOfMember } as never);
+
+    const access = await service.resolveTenantAccessBySlug('user-1', 'acme');
+
+    expect(access.eventScope).toEqual([{ id: 'e1', slug: 'fair' }]);
+    expect(withUserScope).toHaveBeenCalledTimes(1);
+    expect(findFirst).toHaveBeenCalledTimes(1);
+    expect(findFirst.mock.calls[0]![0].where).toEqual({ userId: 'user-1', organization: { slug: 'acme' } });
+    expect(addOrganizationScope).toHaveBeenCalledWith(expect.anything(), 'org-1');
+  });
+});

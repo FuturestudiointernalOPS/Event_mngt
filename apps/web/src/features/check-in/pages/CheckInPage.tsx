@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useParams } from 'react-router-dom';
 import type { BadgeLookup, SyncScanResult } from '@event-platform/shared';
@@ -41,6 +41,7 @@ export default function CheckInPage(): JSX.Element {
   const [syncing, setSyncing] = useState(false);
   const [holder, setHolder] = useState<BadgeLookup | null>(null);
   const [code, setCode] = useState('');
+  const lookups = useRef(0);
 
   const refreshPending = useCallback(
     async () => setPending(await listPendingScans(eventId)),
@@ -68,6 +69,10 @@ export default function CheckInPage(): JSX.Element {
       return;
     }
     setSyncing(true);
+    // Who holds the last badge is asked at the same time, not after: the door cannot wait twice.
+    const latest = queue[queue.length - 1]!;
+    const whose = staffOpsApi.lookupBadge(slug, latest.badgeToken).catch(() => null);
+    const turn = ++lookups.current;
     try {
       const response = await staffOpsApi.syncCheckIns(slug, eventId, {
         scans: queue.map((scan) => ({
@@ -79,11 +84,10 @@ export default function CheckInPage(): JSX.Element {
       const last = response.results[response.results.length - 1];
       if (last) {
         showResult(last);
-        // Who and which event: also tells where to send someone holding another event's badge.
-        const scanned = queue.find((scan) => scan.id === last.scanId);
-        if (scanned) {
-          setHolder(await staffOpsApi.lookupBadge(slug, scanned.badgeToken).catch(() => null));
-        }
+        // Also tells where to send someone holding another event's badge.
+        void whose.then((found) => {
+          if (turn === lookups.current) setHolder(found);
+        });
       }
       await markSynced(queue);
     } catch {
@@ -110,6 +114,7 @@ export default function CheckInPage(): JSX.Element {
   }, [syncNow]);
 
   async function handleCode(code: string): Promise<void> {
+    lookups.current += 1; // an answer about the previous badge must not reappear
     setHolder(null);
     await enqueueScan(createScan(eventId, code)); // durable first
     await refreshPending();

@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { Env } from '../config/env.validation';
+import { keepWarm } from './keep-warm';
 import { poolOptions } from './pool-options';
 import { PrismaClient } from './prisma-client';
 
@@ -17,6 +18,7 @@ import { PrismaClient } from './prisma-client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
+  private stopWarming: (() => void) | undefined;
 
   constructor(config: ConfigService<Env, true>) {
     // Prisma 7 removed the Rust query engine: every client is built from a driver
@@ -38,6 +40,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     try {
       await this.$connect();
       this.logger.log('Prisma connected');
+      this.stopWarming = keepWarm(() => this.$queryRaw`SELECT 1`);
     } catch (error) {
       // Do not kill the process. Readiness reports the problem and Prisma retries lazily
       // on the first query, so a temporarily unreachable database does not turn into a
@@ -52,6 +55,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleDestroy(): Promise<void> {
+    this.stopWarming?.();
     await this.$disconnect();
   }
 }

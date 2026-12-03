@@ -1,6 +1,8 @@
 import jsQR from 'jsqr';
 import { useEffect, useRef, useState } from 'react';
 
+const DECODE_SIZE = 720;
+
 /**
  * Camera QR reader. Frames are decoded with jsQR at a few frames per second, which
  * runs on mid-range phones and works where the BarcodeDetector API does not exist.
@@ -49,8 +51,11 @@ export function QrScanner({
       const v = video.current;
       const c = canvas.current;
       if (v && c && v.readyState === v.HAVE_ENOUGH_DATA) {
-        c.width = v.videoWidth;
-        c.height = v.videoHeight;
+        // A phone camera gives millions of pixels; a QR code is read just as well, and far
+        // sooner, from a reduced frame.
+        const scale = Math.min(1, DECODE_SIZE / Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth * scale);
+        c.height = Math.round(v.videoHeight * scale);
         const context = c.getContext('2d', { willReadFrequently: true });
         if (context) {
           context.drawImage(v, 0, 0, c.width, c.height);
@@ -63,7 +68,7 @@ export function QrScanner({
           }
         }
       }
-      timer = window.setTimeout(tick, 200);
+      timer = window.setTimeout(tick, 120);
     }
 
     void start();

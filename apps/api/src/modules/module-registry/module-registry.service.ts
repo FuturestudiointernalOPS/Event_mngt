@@ -44,7 +44,7 @@ export class ModuleRegistryService {
     organizationId: string,
     eventId: string,
     moduleKey: string,
-  ): Promise<void> {
+  ): Promise<Record<string, unknown>> {
     const row = await this.repository.findModuleRow(
       tx,
       organizationId,
@@ -58,6 +58,8 @@ export class ModuleRegistryService {
         `The "${moduleKey}" module is not enabled for this event.`,
       );
     }
+
+    return effectiveSettings(moduleKey, row.settings);
   }
 
   /**
@@ -84,13 +86,7 @@ export class ModuleRegistryService {
       throw AppException.notFound('not_found', 'Event not found.');
     }
 
-    const definition = getModuleDefinition(moduleKey);
-    const parsed = validateModuleSettings(
-      moduleKey,
-      row.settings ?? definition?.defaults ?? {},
-    );
-
-    return parsed.success ? parsed.data : (definition?.defaults ?? {});
+    return effectiveSettings(moduleKey, row.settings);
   }
 
   list(eventId: string): Promise<EventModule[]> {
@@ -159,4 +155,11 @@ export class ModuleRegistryService {
       throw AppException.notFound('not_found', 'Event not found.');
     }
   }
+}
+
+/** The stored settings of a module when they are valid, its defaults otherwise. */
+function effectiveSettings(moduleKey: string, stored: unknown): Record<string, unknown> {
+  const definition = getModuleDefinition(moduleKey);
+  const parsed = validateModuleSettings(moduleKey, stored ?? definition?.defaults ?? {});
+  return parsed.success ? parsed.data : (definition?.defaults ?? {});
 }

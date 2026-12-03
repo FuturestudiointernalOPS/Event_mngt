@@ -9,6 +9,8 @@ import { toSupportAccess } from '../../common/access/support-access';
 import { EventScopeRepository } from './event-scope.repository';
 import { toTenantAccess } from './permissions.mapper';
 
+type WorkspaceFilter = { organizationId: string } | { organization: { slug: string } };
+
 /**
  * Tenant resolution and capability evaluation.
  *
@@ -39,7 +41,7 @@ export class PermissionsService {
     platformAdmin = false,
   ): Promise<TenantAccess> {
     try {
-      return await this.withEventScope(await this.resolveMemberAccessBySlug(userId, slug));
+      return await this.resolveMemberAccess(userId, { organization: { slug } });
     } catch (error) {
       if (platformAdmin && isMembershipRequired(error)) {
         return this.resolveSupportAccess(userId, slug);
@@ -67,46 +69,41 @@ export class PermissionsService {
     });
   }
 
-  private async resolveMemberAccessBySlug(userId: string, slug: string): Promise<TenantAccess> {
+  resolveTenantAccessById(userId: string, organizationId: string): Promise<TenantAccess> {
+    return this.resolveMemberAccess(userId, { organizationId });
+  }
+
+  /**
+   * Every tenant request pays for this, and the database is remote: one transaction and
+   * one read, plus one for the events of a check-in agent.
+   */
+  private resolveMemberAccess(userId: string, workspace: WorkspaceFilter): Promise<TenantAccess> {
     return this.tenantTransaction.withUserScope(userId, async (tx) => {
-      const organization = await tx.organization.findFirst({
-        where: { slug, status: OrganizationStatus.ACTIVE },
-        select: { id: true },
-      });
-
-      // A workspace the caller cannot see and one that does not exist are answered
-      // identically: a tenant route must not reveal another organisation's existence.
-      if (!organization) {
-        throw membershipRequired();
-      }
-
-      return this.loadAccess(tx, userId, organization.id);
+      const access = await this.loadAccess(tx, userId, workspace);
+      return this.withEventScope(tx, access);
     });
   }
 
-  async resolveTenantAccessById(userId: string, organizationId: string): Promise<TenantAccess> {
-    const access = await this.tenantTransaction.withUserScope(userId, (tx) =>
-      this.loadAccess(tx, userId, organizationId),
-    );
-    return this.withEventScope(access);
-  }
-
   /** A check-in agent only reaches the events they were added to. */
-  private async withEventScope(access: TenantAccess): Promise<TenantAccess> {
+  private async withEventScope(tx: TenantPrismaClient, access: TenantAccess): Promise<TenantAccess> {
     if (access.roleKey !== SYSTEM_ROLES.checkInStaff) return access;
-    const eventScope = await this.eventScopes.eventsOfMember(access.organizationId, access.membershipId);
+    await this.tenantTransaction.addOrganizationScope(tx, access.organizationId);
+    const eventScope = await this.eventScopes.eventsOfMember(tx, access.organizationId, access.membershipId);
     return { ...access, eventScope };
   }
 
   private async loadAccess(
     tx: TenantPrismaClient,
     userId: string,
-    organizationId: string,
+    workspace: WorkspaceFilter,
   ): Promise<TenantAccess> {
-    const membership = await tx.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
+    // A workspace the caller cannot see and one that does not exist are answered
+    // identically: a tenant route must not reveal another organisation's existence.
+    const membership = await tx.organizationMember.findFirst({
+      where: { userId, ...workspace },
       select: {
         id: true,
+        organizationId: true,
         status: true,
         capabilities: { select: { capabilityKey: true } },
         role: {
@@ -134,7 +131,7 @@ export class PermissionsService {
       throw membershipRequired();
     }
 
-    return toTenantAccess(organizationId, membership);
+    return toTenantAccess(membership.organizationId, membership);
   }
 }
 

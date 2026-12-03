@@ -179,8 +179,8 @@ export function harness() {
       moduleKey: string,
     ) => {
       state.modules.push(moduleKey);
+      return state.settings;
     },
-    requireEnabledSettings: async () => state.settings,
   } as unknown as ModuleRegistryService;
 
   const audit = {

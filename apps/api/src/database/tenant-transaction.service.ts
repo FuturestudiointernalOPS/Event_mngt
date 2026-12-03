@@ -96,6 +96,14 @@ export class TenantTransactionService {
   }
 
   /**
+   * Adds an organisation to a scope already open, so a follow-up read does not pay for a
+   * second transaction. The id must come from a row this scope has already verified.
+   */
+  async addOrganizationScope(tx: TenantPrismaClient, organizationId: string): Promise<void> {
+    await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true)`;
+  }
+
+  /**
    * Invitation scope: somebody holding an invitation link who has no account yet. The
    * policy exposes the single invitation matching the token hash, read-only.
    */

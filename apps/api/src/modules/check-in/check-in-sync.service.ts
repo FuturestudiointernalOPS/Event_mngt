@@ -73,14 +73,7 @@ export class CheckInSyncService {
 
       assertEventOperational(event.status);
 
-      await this.modules.requireEnabled(
-        tx,
-        tenant.organizationId,
-        eventId,
-        CHECK_IN_MODULE,
-      );
-
-      return this.modules.requireEnabledSettings(
+      return this.modules.requireEnabled(
         tx,
         tenant.organizationId,
         eventId,

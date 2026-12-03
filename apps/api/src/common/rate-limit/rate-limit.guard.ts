@@ -35,30 +35,27 @@ export class RateLimitGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
 
-    for (const option of options) {
-      const value =
-        option.key === 'ip'
-          ? (request.ip ?? 'unknown')
-          : option.key === 'user'
-            ? request.user?.id
-            : emailFromBody(request.body);
+    // Each counter is its own round trip to a remote database: count them side by side.
+    const results = await Promise.all(
+      options.map((option) => {
+        const value =
+          option.key === 'ip'
+            ? (request.ip ?? 'unknown')
+            : option.key === 'user'
+              ? request.user?.id
+              : emailFromBody(request.body);
 
-      if (!value) {
-        continue;
-      }
+        return value ? this.limiter.consume(rateLimitKey(option.bucket, option.key, value), option) : null;
+      }),
+    );
+    const refused = results.find((result) => result && !result.allowed);
 
-      const result = await this.limiter.consume(
-        rateLimitKey(option.bucket, option.key, value),
-        option,
+    if (refused) {
+      throw AppException.tooManyRequests(
+        'rate_limited',
+        'Too many attempts. Try again shortly.',
+        refused.retryAfterSeconds,
       );
-
-      if (!result.allowed) {
-        throw AppException.tooManyRequests(
-          'rate_limited',
-          'Too many attempts. Try again shortly.',
-          result.retryAfterSeconds,
-        );
-      }
     }
 
     return true;
