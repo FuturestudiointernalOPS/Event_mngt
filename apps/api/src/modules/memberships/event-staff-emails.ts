@@ -27,12 +27,12 @@ export function staffInvitationEmail(input: { to: string; url: string; event: st
   return bilingual(to, `Check-in : ${event}`, url, [
     {
       intro: `${organization} vous invite à scanner les badges à l’entrée de « ${event} ».`,
-      steps: `Créez un compte avec cette adresse e-mail et confirmez-la (ou connectez-vous), puis ouvrez ce lien pour accepter. Il ne sert qu’une fois et expire dans ${days} jours.`,
+      steps: `Ouvrez ce lien et choisissez votre mot de passe : vous arrivez ensuite sur le scanner. Si vous avez déjà un compte, connectez-vous. Le lien ne sert qu’une fois et expire dans ${days} jours.`,
       action: 'Accepter l’invitation',
     },
     {
       intro: `${organization} invites you to scan badges at the door of “${event}”.`,
-      steps: `Create an account with this email address and confirm it (or sign in), then open this link to accept. It works once and expires in ${days} days.`,
+      steps: `Open this link and choose your password: you then land on the scanner. If you already have an account, sign in. The link works once and expires in ${days} days.`,
       action: 'Accept the invitation',
     },
   ]);

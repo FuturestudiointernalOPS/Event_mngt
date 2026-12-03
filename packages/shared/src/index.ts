@@ -3,6 +3,7 @@ export * from './contracts/auth';
 export * from './contracts/account-profile';
 export * from './contracts/workspace';
 export * from './contracts/event-staff';
+export * from './contracts/staff-activation';
 export * from './contracts/default-registration-form';
 export * from './contracts/events';
 export * from './contracts/public-catalog';

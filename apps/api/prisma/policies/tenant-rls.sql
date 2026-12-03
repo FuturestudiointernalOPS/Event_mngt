@@ -477,6 +477,13 @@ CREATE POLICY audit_logs_actor_insert ON audit_logs
     AND actor_user_id = nullif(current_setting('app.current_user_id', true), '')::uuid
   );
 
+-- Somebody invited who has no account yet holds only the secret link. The API hashes the
+-- token and may then read that single invitation; consuming it still requires an account.
+DROP POLICY IF EXISTS invitations_link_read ON invitations;
+CREATE POLICY invitations_link_read ON invitations
+  FOR SELECT
+  USING (token_hash = nullif(current_setting('app.invitation_token_hash', true), ''));
+
 -- An invited person can read and consume their own invitation before any tenant is
 -- known. Identity is the account email, never a token supplied by the client.
 DROP POLICY IF EXISTS invitations_recipient_read ON invitations;

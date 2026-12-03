@@ -23,12 +23,13 @@ const TRANSACTION_OPTIONS = { maxWait: 15_000, timeout: 30_000 } as const;
  * `set_config(name, value, true)` is transaction-local, so a pooled connection
  * returns to an empty context at commit/rollback and cannot leak between requests.
  *
- * Four scopes exist, and no other code sets these variables:
+ * These scopes exist, and no other code sets these variables:
  *   - withTenant          an authenticated member acting inside one organisation.
  *   - withUserScope       the caller's own identity, used to resolve a membership
  *                         before tenant context exists (bootstrap).
  *   - withOrganizationScope  a public read for one organisation, resolved from a
  *                         public identifier such as a workspace slug or a published event.
+ *   - withInvitationScope    the one invitation whose secret link the caller holds.
  *   - withPlatformAdmin   a verified platform administrator reading organisation
  *                         identity and managing organisation entitlements across tenants.
  */
@@ -90,6 +91,20 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true)`;
+      return callback(tx);
+    });
+  }
+
+  /**
+   * Invitation scope: somebody holding an invitation link who has no account yet. The
+   * policy exposes the single invitation matching the token hash, read-only.
+   */
+  async withInvitationScope<T>(
+    tokenHash: string,
+    callback: (tx: TenantPrismaClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.invitation_token_hash', ${tokenHash}, true)`;
       return callback(tx);
     });
   }

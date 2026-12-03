@@ -36,6 +36,9 @@ export const RATE_LIMIT_BUDGETS = {
     resetPassword: [
       { bucket: 'auth-reset', key: 'ip', limit: 10, windowSeconds: 900 },
     ],
+    /** Opening an invitation link, and choosing a password from it. */
+    invitationPreview: [{ bucket: 'invitation-preview', key: 'ip', limit: 60, windowSeconds: 600 }],
+    invitationActivate: [{ bucket: 'invitation-activate', key: 'ip', limit: 20, windowSeconds: 900 }],
     mfaSetup: [
       { bucket: 'mfa-setup', key: 'user', limit: 10, windowSeconds: 300 },
     ],

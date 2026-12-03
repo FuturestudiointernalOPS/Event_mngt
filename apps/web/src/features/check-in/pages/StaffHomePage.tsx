@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { Navigate } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button, LinkButton } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
@@ -7,13 +7,15 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { formatDateRange } from '@/lib/date';
 import { errorMessage } from '@/lib/errors';
 import { paths } from '@/lib/paths';
-import { queryKeys } from '@/lib/query-keys';
-import { eventsApi } from '@/services/events.api';
+import { useStaffEvents } from '../staff-access';
 
-/** All a check-in agent sees: the events they work at, each with its scanner. */
+/** An agent on one event goes straight to its scanner; on several, they pick one first. */
 export function StaffHomePage({ slug, organization, onSignOut }: { slug: string; organization: string; onSignOut: () => void }): JSX.Element {
   const { t, locale } = useI18n();
-  const events = useQuery({ queryKey: [...queryKeys.events(slug), 'staff'], queryFn: () => eventsApi.list(slug, {}) });
+  const events = useStaffEvents(slug);
+  const only = events.data?.items.length === 1 ? events.data.items[0] : undefined;
+
+  if (only) return <Navigate to={paths.scanner(slug, only.slug)} replace />;
 
   return (
     <div className="min-h-screen bg-brand-background">

@@ -1,7 +1,7 @@
 import type {
   CreateOrganizationRequest,
   OrganizationOnboardingResult,
-  AcceptInvitationResponse, InvitationSummary, MemberSummary, RoleSummary } from '@event-platform/shared';
+  AcceptInvitationResponse, ActivateStaffResponse, InvitationPreview, InvitationSummary, MemberSummary, RoleSummary } from '@event-platform/shared';
 import { apiRequest } from './api-client';
 
 const ws = (slug: string): string => `/api/v1/workspaces/${slug}`;
@@ -32,6 +32,14 @@ export const teamApi = {
   invitations: (slug: string) => apiRequest<InvitationSummary[]>(`${ws(slug)}/invitations`),
   revokeInvitation: (slug: string, id: string) =>
     apiRequest<void>(`${ws(slug)}/invitations/${id}`, { method: 'DELETE' }),
+  /** Public: what an invitation link opens, before anybody is signed in. */
+  invitationPreview: (token: string) =>
+    apiRequest<InvitationPreview>(`/api/v1/auth/invitations/${encodeURIComponent(token)}`),
+  activateStaff: (token: string, password: string) =>
+    apiRequest<ActivateStaffResponse>(`/api/v1/auth/invitations/${encodeURIComponent(token)}/activate`, {
+      method: 'POST',
+      body: { password },
+    }),
   acceptInvitation: (token: string) =>
     apiRequest<AcceptInvitationResponse>(`/api/v1/auth/invitations/${token}/accept`, {
       method: 'POST',

@@ -1,16 +1,18 @@
-import { paths } from '@/lib/paths';
 import { useCallback, useEffect, useState } from 'react';
-import { Button, TextLink } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useParams } from 'react-router-dom';
-import type { BadgeLookup, CheckInCandidate, SyncScanResult } from '@event-platform/shared';
+import type { BadgeLookup, SyncScanResult } from '@event-platform/shared';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Input } from '@/components/ui/field';
 import { cn } from '@/lib/cn';
-import { ApiRequestError } from '@/services/api-client';
 import { staffOpsApi } from '@/services/staff-ops.api';
 import { useEventId } from '@/features/events/use-event-id';
 import { BadgeHolder } from '../components/BadgeHolder';
+import { ManualCheckIn } from '../components/ManualCheckIn';
 import { QrScanner } from '../components/QrScanner';
+import { ScannerActions } from '../components/ScannerActions';
+import type { Shown } from '../scan-result';
+import { useIsDoorStaff } from '../staff-access';
 import {
   createScan,
   enqueueScan,
@@ -18,12 +20,6 @@ import {
   markSynced,
   type QueuedScan,
 } from '../offline/scan-queue';
-
-interface Shown {
-  tone: 'ok' | 'dup' | 'bad';
-  title: string;
-  detail: string;
-}
 
 /**
  * Mobile-first check-in.
@@ -37,13 +33,12 @@ export default function CheckInPage(): JSX.Element {
   const { slug = '', eventRef = '' } = useParams<{ slug: string; eventRef: string }>();
   const { eventId } = useEventId(slug, eventRef);
   const { t } = useI18n();
+  const doorStaff = useIsDoorStaff(slug);
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState<QueuedScan[]>([]);
   const [shown, setShown] = useState<Shown | null>(null);
   const [scanning, setScanning] = useState(true);
   const [syncing, setSyncing] = useState(false);
-  const [query, setQuery] = useState('');
-  const [matches, setMatches] = useState<CheckInCandidate[]>([]);
   const [holder, setHolder] = useState<BadgeLookup | null>(null);
   const [code, setCode] = useState('');
 
@@ -124,38 +119,9 @@ export default function CheckInPage(): JSX.Element {
     }
   }
 
-  async function search(): Promise<void> {
-    try {
-      setMatches(await staffOpsApi.searchCheckInCandidates(slug, eventId, query));
-    } catch (error) {
-      setShown({
-        tone: 'bad',
-        title: error instanceof ApiRequestError ? error.message : t('common.error'),
-        detail: '',
-      });
-    }
-  }
-
-  /** Staff check-in by name: the registration identifies the badge, never a raw token. */
-  async function manual(registrationId: string): Promise<void> {
-    try {
-      const checkIn = await staffOpsApi.recordCheckIn(slug, eventId, {
-        registrationId,
-        scannedAt: new Date().toISOString(),
-      });
-      const value: Shown = checkIn.duplicate
-        ? { tone: 'dup', title: t('checkin.already', { name: checkIn.participant.displayName }), detail: '' }
-        : { tone: 'ok', title: t('checkin.welcome', { name: checkIn.participant.displayName }), detail: checkIn.participant.category ?? '' };
-      setShown(value);
-      navigator.vibrate?.(value.tone === 'ok' ? 60 : [80, 60, 80]);
-      await search();
-    } catch (error) {
-      setShown({
-        tone: 'bad',
-        title: error instanceof ApiRequestError ? error.message : t('common.error'),
-        detail: '',
-      });
-    }
+  function showManual(result: Shown): void {
+    setShown(result);
+    navigator.vibrate?.(result.tone === 'ok' ? 60 : [80, 60, 80]);
   }
 
   return (
@@ -163,7 +129,7 @@ export default function CheckInPage(): JSX.Element {
     <div className="mx-auto max-w-md space-y-4 p-4">
       <div className="flex items-center justify-between text-white">
         <h1 className="text-2xl font-bold">{t('checkin.title')}</h1>
-        <TextLink to={paths.eventDoor(slug, eventRef)} className="text-sm text-white">{t('common.back')}</TextLink>
+        <ScannerActions slug={slug} eventRef={eventRef} />
       </div>
 
       <p role="status" className={cn('rounded-brand p-2 text-center text-sm font-medium', online ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning-text')}>
@@ -193,42 +159,20 @@ export default function CheckInPage(): JSX.Element {
         <Button type="submit" variant="secondary" disabled={!code.trim()}>{t('checkin.verify')}</Button>
       </form>
 
-      <section className="rounded-card border border-line bg-brand-surface p-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{t('checkin.queue')} ({pending.length})</h2>
-          <Button size="sm" variant="secondary" disabled={!online || syncing || pending.length === 0} onClick={() => void syncNow()}>
-            {syncing ? t('common.saving') : t('checkin.sync')}
-          </Button>
-        </div>
-        {pending.length === 0 ? <p className="mt-2 text-xs text-muted">{t('checkin.empty')}</p> : null}
-      </section>
+      {/* An agent only sees the queue when something is actually waiting. */}
+      {!doorStaff || pending.length > 0 ? (
+        <section className="rounded-card border border-line bg-brand-surface p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">{t('checkin.queue')} ({pending.length})</h2>
+            <Button size="sm" variant="secondary" disabled={!online || syncing || pending.length === 0} onClick={() => void syncNow()}>
+              {syncing ? t('common.saving') : t('checkin.sync')}
+            </Button>
+          </div>
+          {pending.length === 0 ? <p className="mt-2 text-xs text-muted">{t('checkin.empty')}</p> : null}
+        </section>
+      ) : null}
 
-      <section className="rounded-card border border-line bg-brand-surface p-4">
-        <h2 className="text-sm font-semibold">{t('checkin.manual')}</h2>
-        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
-          <Input aria-label={t('common.search')} placeholder={t('checkin.searchHint')} value={query} onChange={(e) => setQuery(e.target.value)} />
-          <Button type="submit" disabled={!online || query.trim().length < 2}>{t('common.search')}</Button>
-        </form>
-        <ul className="mt-3 divide-y divide-line">
-          {matches.map((match) => (
-            <li key={match.registrationId} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <span>
-                {match.firstName} {match.lastName}
-                <br />
-                <span className="text-xs text-muted">
-                  {[match.organizationName, match.category].filter(Boolean).join(' · ')}
-                </span>
-              </span>
-              <span className="flex items-center gap-2">
-                {match.checkedIn ? <span className="text-xs font-semibold text-success">{t('checkin.alreadyIn')}</span> : null}
-                <Button size="sm" disabled={!online} onClick={() => void manual(match.registrationId)}>
-                  {t('checkin.checkIn')}
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {doorStaff ? null : <ManualCheckIn slug={slug} eventId={eventId} online={online} onResult={showManual} />}
     </div>
     </div>
   );

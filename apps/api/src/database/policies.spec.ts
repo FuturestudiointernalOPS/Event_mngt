@@ -153,6 +153,14 @@ describe('row-level security coverage', () => {
     expect(names).toContain('invitations_recipient_consume');
   });
 
+  it('lets the holder of an invitation link read that invitation and nothing more', () => {
+    const body = policyBody('invitations', 'invitations_link_read');
+
+    expect(body).toContain('FOR SELECT');
+    expect(body).toContain('app.invitation_token_hash');
+    expect(body).not.toContain('FOR ALL');
+  });
+
   it('only exposes public reads for active organisations and published events', () => {
     const publicPolicies = created.filter((entry) => entry.policy.endsWith('_public_read'));
 

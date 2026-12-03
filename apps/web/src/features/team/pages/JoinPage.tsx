@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
-import { Button, LinkButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { LoadingState } from '@/components/ui/states';
 import { paths } from '@/lib/paths';
-import { forgetInvitation, invitationPath, rememberInvitation } from '@/lib/pending-invitation';
+import { forgetInvitation, rememberInvitation } from '@/lib/pending-invitation';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
 import { teamApi } from '@/services/team.api';
 import { useSessionStore } from '@/stores/session.store';
+import { InvitationEntry } from '../components/InvitationEntry';
 
 /**
- * Accepting an invitation requires signing in with the invited e-mail address. Somebody new
- * creates that account first, and is brought back here afterwards.
+ * Accepting an invitation requires the invited e-mail address. A new check-in agent only
+ * chooses a password here; other new members create an account and are brought back.
  */
 export default function JoinPage(): JSX.Element {
   const { t } = useI18n();
@@ -59,9 +60,9 @@ export default function JoinPage(): JSX.Element {
 
   return (
     <AuthCard title={t('team.joinTitle')}>
-      <p className="text-sm">{workspace ? t('team.joinBody', { workspace }) : t('team.joinBodyGeneric')}</p>
       {signedIn ? (
         <>
+          <p className="text-sm">{workspace ? t('team.joinBody', { workspace }) : t('team.joinBodyGeneric')}</p>
           <p className="text-sm text-muted">{t('team.joinSignedInAs', { email: email ?? '' })}</p>
           {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
           <Button className="w-full" onClick={() => void accept()} disabled={busy || !token}>
@@ -72,13 +73,7 @@ export default function JoinPage(): JSX.Element {
           </Button>
         </>
       ) : (
-        <>
-          <p className="text-sm text-muted">{t('team.joinSameEmail')}</p>
-          <LinkButton to={paths.createAccount} className="w-full">{t('auth.createAccount')}</LinkButton>
-          <LinkButton to={`${paths.login}?next=${encodeURIComponent(invitationPath(token, workspace))}`} variant="outline" className="w-full">
-            {t('team.joinHaveAccount')}
-          </LinkButton>
-        </>
+        <InvitationEntry token={token} workspace={workspace} />
       )}
     </AuthCard>
   );

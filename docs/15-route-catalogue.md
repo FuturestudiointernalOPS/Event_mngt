@@ -98,6 +98,8 @@ see `docs/16-capability-authorization.md`.
 | memberships | POST | `/workspaces/:slug/events/:eventId/staff` | `organization.invite_members` | `EventStaffController.add` |
 | memberships | DELETE | `/workspaces/:slug/events/:eventId/staff/:staffId` | `organization.remove_members` | `EventStaffController.remove` |
 | memberships | POST | `/auth/invitations/:token/accept` | — | `InvitationsController.accept` |
+| memberships | GET | `/auth/invitations/:token` | — | `StaffActivationController.preview` |
+| memberships | POST | `/auth/invitations/:token/activate` | — | `StaffActivationController.activate` |
 | module-registry | GET | `/modules` | — | `ModuleRegistryController.catalogue` |
 | module-registry | GET | `/workspaces/:slug/events/:eventId/modules` | `events.view_modules` | `ModuleRegistryController.list` |
 | organizations | POST | `/onboarding/organizations` | `organization.create` | `OrganizationsController.create` |
