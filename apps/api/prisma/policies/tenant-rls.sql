@@ -477,6 +477,17 @@ CREATE POLICY audit_logs_actor_insert ON audit_logs
     AND actor_user_id = nullif(current_setting('app.current_user_id', true), '')::uuid
   );
 
+-- Removing a seat or an account also revokes the links still open for that address.
+DROP POLICY IF EXISTS invitations_platform_admin_read ON invitations;
+CREATE POLICY invitations_platform_admin_read ON invitations
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS invitations_platform_admin_delete ON invitations;
+CREATE POLICY invitations_platform_admin_delete ON invitations
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
 -- Somebody invited who has no account yet holds only the secret link. The API hashes the
 -- token and may then read that single invitation; consuming it still requires an account.
 DROP POLICY IF EXISTS invitations_link_read ON invitations;

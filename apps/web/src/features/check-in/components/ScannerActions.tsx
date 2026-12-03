@@ -4,6 +4,7 @@ import { Button, TextLink } from '@/components/ui/button';
 import { paths } from '@/lib/paths';
 import { authApi } from '@/services/auth.api';
 import { useIsDoorStaff, useStaffEvents } from '../staff-access';
+import { OtherWorkspaces } from './OtherWorkspaces';
 
 /** Where the scanner leads: back to the event for organisers, out for a check-in agent. */
 export function ScannerActions({ slug, eventRef }: { slug: string; eventRef: string }): JSX.Element {
@@ -22,7 +23,8 @@ export function ScannerActions({ slug, eventRef }: { slug: string; eventRef: str
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      <OtherWorkspaces slug={slug} className="text-white" />
       {(events.data?.items.length ?? 0) > 1 ? (
         <TextLink to={paths.workspace(slug)} className="text-sm text-white">{t('staff.homeTitle')}</TextLink>
       ) : null}

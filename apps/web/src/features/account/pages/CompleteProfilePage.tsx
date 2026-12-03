@@ -2,6 +2,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
 import { landingFor } from '@/features/auth/pages/LoginPage';
+import { preferredSeat } from '@/features/check-in/staff-access';
 import { useSessionStore } from '@/stores/session.store';
 import { ProfileSection } from '../components/ProfileSection';
 
@@ -11,7 +12,7 @@ export default function CompleteProfilePage(): JSX.Element {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const completed = useSessionStore((state) => state.user?.profileCompleted === true);
-  const slug = useSessionStore((state) => state.memberships[0]?.organizationSlug);
+  const slug = useSessionStore((state) => preferredSeat(state.memberships)?.organizationSlug);
   const isPlatformAdmin = useSessionStore((state) => state.user?.isPlatformAdmin === true);
   // Only same-site paths are honoured, so the parameter cannot redirect off-site.
   const requested = params.get('next');

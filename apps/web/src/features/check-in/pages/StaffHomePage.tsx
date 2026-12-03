@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { formatDateRange } from '@/lib/date';
 import { errorMessage } from '@/lib/errors';
 import { paths } from '@/lib/paths';
+import { OtherWorkspaces } from '../components/OtherWorkspaces';
 import { useStaffEvents } from '../staff-access';
 
 /** An agent on one event goes straight to its scanner; on several, they pick one first. */
@@ -20,6 +21,7 @@ export function StaffHomePage({ slug, organization, onSignOut }: { slug: string;
   return (
     <div className="min-h-screen bg-brand-background">
       <div className="flex items-center justify-end gap-2 px-4 pt-4">
+        <OtherWorkspaces slug={slug} />
         <LanguageSwitcher />
         <ThemeToggle />
         <Button variant="ghost" size="sm" onClick={onSignOut}>{t('nav.signOut')}</Button>

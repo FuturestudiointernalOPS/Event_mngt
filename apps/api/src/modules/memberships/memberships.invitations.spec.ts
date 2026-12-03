@@ -30,6 +30,7 @@ function setup(options: { listRows?: unknown[]; removed?: number } = {}) {
     { getOrThrow: () => TENANT } as never,
     repository,
     audit as never,
+    {} as never,
   );
 
   return { service, repository, audit };

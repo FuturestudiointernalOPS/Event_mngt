@@ -168,6 +168,11 @@ export class PlatformUsersRepository {
     return tx.organizationMember.deleteMany({ where: { userId, organizationId } });
   }
 
+  /** Links still open for an address, in one organisation or everywhere. */
+  revokeInvitations(tx: TenantPrismaClient, email: string, organizationId?: string) {
+    return tx.invitation.deleteMany({ where: { email, consumedAt: null, ...(organizationId ? { organizationId } : {}) } });
+  }
+
   removeAllMemberships(tx: TenantPrismaClient, userId: string) {
     return tx.organizationMember.deleteMany({ where: { userId } });
   }

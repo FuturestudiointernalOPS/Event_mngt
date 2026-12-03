@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { SYSTEM_ROLES } from '@event-platform/shared';
 import type {
   InvitationSummary,
   MemberSummary,
@@ -10,6 +11,7 @@ import { AUDIT_ACTIONS } from '../../common/audit/audit.actions';
 import { AuditService } from '../../common/audit/audit.service';
 import { TenantContextService } from '../../database/tenant-context.service';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
+import { EventStaffRepository } from './event-staff.repository';
 import {
   directCapabilityKeys,
   permissionKeys,
@@ -38,6 +40,7 @@ export class MembershipsService {
     private readonly tenantContext: TenantContextService,
     private readonly repository: MembershipsRepository,
     private readonly audit: AuditService,
+    private readonly staff: EventStaffRepository,
   ) {}
 
   async listMembers(): Promise<MemberSummary[]> {
@@ -147,6 +150,9 @@ export class MembershipsService {
 
       if (role) {
         await this.repository.updateRole(tx, memberId, role.id);
+        if (member.role.key === SYSTEM_ROLES.checkInStaff && role.key !== SYSTEM_ROLES.checkInStaff) {
+          await this.staff.clearAssignments(tx, tenant.organizationId, memberId);
+        }
       }
 
       if (input.status) {
@@ -193,6 +199,7 @@ export class MembershipsService {
       }
 
       await this.repository.removeMember(tx, memberId);
+      await this.staff.revokeInvitationsFor(tx, tenant.organizationId, member.user.email);
     });
 
     await this.audit.record({

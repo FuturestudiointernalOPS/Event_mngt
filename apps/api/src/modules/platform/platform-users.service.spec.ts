@@ -35,6 +35,7 @@ function setup(user = userRow()) {
     membershipCounts: vi.fn().mockResolvedValue(new Map()),
     removeMembership: vi.fn().mockResolvedValue({ count: 1 }),
     removeAllMemberships: vi.fn(),
+    revokeInvitations: vi.fn(),
     soleAdminOrganizations: vi.fn().mockResolvedValue([]),
   };
   const tenantTransaction = {
@@ -112,6 +113,8 @@ describe('PlatformUsersService', () => {
 
     await service.remove('u-1', { confirmEmail: 'SOMEONE@example.test' }, 'admin-1');
     expect(repository.removeAllMemberships).toHaveBeenCalled();
+    // Regression: a deleted account could be recreated from a link it still held.
+    expect(repository.revokeInvitations).toHaveBeenCalled();
     expect(repository.revokeSessions).toHaveBeenCalledWith('u-1');
     expect(repository.anonymise).toHaveBeenCalledWith('u-1', expect.any(String));
   });

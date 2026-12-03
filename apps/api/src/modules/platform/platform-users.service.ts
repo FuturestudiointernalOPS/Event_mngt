@@ -122,10 +122,12 @@ export class PlatformUsersService {
   }
 
   async removeMembership(userId: string, organizationId: string, actorUserId: string): Promise<PlatformUserDetail> {
-    await this.require(userId);
-    const result = await this.tenantTransaction.withPlatformAdmin(actorUserId, (tx) =>
-      this.repository.removeMembership(tx, userId, organizationId),
-    );
+    const user = await this.require(userId);
+    const result = await this.tenantTransaction.withPlatformAdmin(actorUserId, async (tx) => {
+      const removed = await this.repository.removeMembership(tx, userId, organizationId);
+      if (removed.count > 0) await this.repository.revokeInvitations(tx, user.email, organizationId);
+      return removed;
+    });
     if (result.count === 0) throw AppException.notFound('membership_not_found', 'That account is not a member of this organisation.');
     await this.record(AUDIT_ACTIONS.platformUserMembershipRemoved, userId, actorUserId, { organizationId });
     return this.detail(userId, actorUserId);
@@ -153,7 +155,10 @@ export class PlatformUsersService {
       );
     }
 
-    await this.tenantTransaction.withPlatformAdmin(actorUserId, (tx) => this.repository.removeAllMemberships(tx, userId));
+    await this.tenantTransaction.withPlatformAdmin(actorUserId, async (tx) => {
+      await this.repository.revokeInvitations(tx, user.email);
+      await this.repository.removeAllMemberships(tx, userId);
+    });
     await this.repository.revokeSessions(userId);
     await this.repository.deleteVerificationTokens(userId);
     await this.repository.anonymise(userId, await hashPassword(randomBytes(32).toString('hex')));

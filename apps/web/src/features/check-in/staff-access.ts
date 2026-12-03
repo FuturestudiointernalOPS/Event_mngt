@@ -12,6 +12,10 @@ interface Seat {
 export const isDoorOnlyAccount = (memberships: readonly Seat[]): boolean =>
   memberships.length > 0 && memberships.every((seat) => seat.roleKey === SYSTEM_ROLES.checkInStaff);
 
+/** After signing in, a seat that manages something comes before a door seat. */
+export const preferredSeat = <T extends Seat>(memberships: readonly T[]): T | undefined =>
+  memberships.find((seat) => seat.roleKey !== SYSTEM_ROLES.checkInStaff) ?? memberships[0];
+
 /** Read from the session, so it still holds when the scanner is offline. */
 export const useIsDoorStaff = (slug: string): boolean =>
   useSessionStore((state) =>

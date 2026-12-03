@@ -66,7 +66,8 @@ export class EventStaffRepository {
 
   findPendingFor(tx: TenantPrismaClient, organizationId: string, eventId: string, email: string): Promise<{ id: string } | null> {
     return tx.invitation.findFirst({
-      where: { organizationId, eventId, email, consumedAt: null, expiresAt: { gt: new Date() } },
+      // A pending team invitation counts too: only one of the two could ever be accepted.
+      where: { organizationId, email, consumedAt: null, expiresAt: { gt: new Date() }, OR: [{ eventId }, { eventId: null }] },
       select: { id: true },
     });
   }
@@ -92,6 +93,16 @@ export class EventStaffRepository {
         where: { id: assignment.memberId, organizationId, role: { key: 'checkin_staff' } },
       });
     }
+  }
+
+  /** Somebody who now manages the workspace is no longer listed on a door team. */
+  async clearAssignments(tx: TenantPrismaClient, organizationId: string, memberId: string): Promise<void> {
+    await tx.eventStaff.deleteMany({ where: { organizationId, memberId } });
+  }
+
+  /** A removed person must not come back through a link they still hold. */
+  async revokeInvitationsFor(tx: TenantPrismaClient, organizationId: string, email: string): Promise<void> {
+    await tx.invitation.deleteMany({ where: { organizationId, email, consumedAt: null } });
   }
 
   async revokePending(tx: TenantPrismaClient, organizationId: string, eventId: string, id: string): Promise<number> {

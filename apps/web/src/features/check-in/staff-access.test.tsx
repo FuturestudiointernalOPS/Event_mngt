@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RequireAuth } from '@/app/guards/RequireAuth';
 import { I18nProvider } from '@/app/providers/I18nProvider';
 import { useSessionStore } from '@/stores/session.store';
+import { preferredSeat } from './staff-access';
 
 function openScanner(roleKeys: string[]) {
   useSessionStore.setState({
@@ -34,5 +35,15 @@ describe('a check-in agent', () => {
   it.each([[[]], [['checkin_staff', 'organisation_admin']]])('does not spare anybody else (%j)', (roles) => {
     openScanner(roles as string[]);
     expect(screen.getByText('questions page')).toBeDefined();
+  });
+});
+
+describe('landing with several seats', () => {
+  it('prefers the seat that manages something over a door seat (regression: stuck on the scanner)', () => {
+    const door = { roleKey: 'checkin_staff' };
+    const admin = { roleKey: 'organisation_admin' };
+    expect(preferredSeat([door, admin])).toBe(admin);
+    expect(preferredSeat([door])).toBe(door);
+    expect(preferredSeat([])).toBeUndefined();
   });
 });

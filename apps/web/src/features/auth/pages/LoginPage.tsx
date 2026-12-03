@@ -1,3 +1,4 @@
+import { preferredSeat } from '@/features/check-in/staff-access';
 import { paths } from '@/lib/paths';
 import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -46,7 +47,7 @@ export default function LoginPage(): JSX.Element {
   });
 
   if (status === 'authenticated') {
-    const first = memberships[0];
+    const first = preferredSeat(memberships);
     return <Navigate to={next ?? landingFor(first?.organizationSlug, isPlatformAdmin)} replace />;
   }
 
@@ -55,7 +56,7 @@ export default function LoginPage(): JSX.Element {
     setUnverified(null);
     try {
       const session = await authApi.login(needsCode ? { ...values, mfaCode } : values);
-      const first = session.memberships[0];
+      const first = preferredSeat(session.memberships);
       navigate(next ?? landingFor(first?.organizationSlug, session.user.isPlatformAdmin === true), {
         replace: true,
       });
