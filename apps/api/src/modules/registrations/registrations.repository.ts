@@ -186,14 +186,6 @@ export class RegistrationsRepository {
   }
 
   /**
-   * Destroys the link between a person and reality, for every registration they hold in
-   * this organisation.
-   *
-   * The registration and check-in rows stay, so counts, reports and issued badges remain
-   * correct; answers, profile and listing content go, and the meetings or introductions that
-   * referenced the profile go with it (their foreign keys cascade from the profile).
-   */
-  /**
    * Takes the category's row lock and reports whether a seat is left. The lock serialises
    * concurrent submissions for the same category, so two requests can never both take
    * the last seat; it is released when the surrounding transaction ends. A category

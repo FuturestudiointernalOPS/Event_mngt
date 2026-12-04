@@ -45,7 +45,7 @@ export default function RegistrationsTab(): JSX.Element {
   };
   const erase = useMutation({
     mutationFn: (id: string) => eventAdminApi.erase(slug, eventId, id),
-    onSuccess: () => { setError(null); reload(); },
+    onSuccess: () => { setError(null); setOpenId(null); reload(); },
     onError: (e) => setError(errorMessage(e, t('common.error'))),
   });
 

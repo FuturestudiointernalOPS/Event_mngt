@@ -171,11 +171,8 @@ export class RegistrationsService {
   }
 
   /**
-   * Erases a person on request, for every registration they hold in this organisation.
-   *
-   * The registration rows survive so the event's counts stay honest, but nothing in them
-   * still points at the person. The audit entry records that an erasure happened, never
-   * what was erased.
+   * Deletes a person on request, with every registration they hold in this organisation.
+   * It cannot be undone. The audit entry records that it happened, never what was deleted.
    */
   async erase(eventId: string, registrationId: string): Promise<void> {
     const personId = await this.tenantTransaction.withTenant(async (tx, tenant) => {
@@ -190,7 +187,7 @@ export class RegistrationsService {
         throw AppException.notFound('not_found', 'Registration not found.');
       }
 
-      await this.erasure.erasePersonData(tx, tenant.organizationId, row.person.id);
+      await this.erasure.deletePerson(tx, tenant.organizationId, row.person.id);
 
       return row.person.id;
     });

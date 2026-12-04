@@ -54,8 +54,9 @@ Phase 8. This is a checklist, not a design: the decisions it depends on are in
   data, so store and share it accordingly.
 - Review the reports and the public figures (small groups are hidden by design).
 - Erase personal data you no longer need (registrations tab → Erase); keep the aggregate figures.
-  **One erasure anonymises the person, not just that registration**: their identity disappears
-  from every registration of that person in this workspace. Say so before using it on live data.
+  **One erasure deletes the person, not just that registration**: every registration of that
+  person in this workspace is removed for good, with its attendance, so the figures change.
+  Say so before using it on live data.
 - Hold a short review against the beta learning objectives and log what to change.
 
 ## Rollback / incident

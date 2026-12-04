@@ -30,3 +30,19 @@ describe('RegistrationsErasureRepository.erasePersonData', () => {
     });
   });
 });
+
+/** Regression: an erased person stayed listed as "[erased] [erased]". */
+describe('RegistrationsErasureRepository.deletePerson', () => {
+  it('removes the listing content and then the person, for good', async () => {
+    const innovation = vi.fn();
+    const person = vi.fn().mockResolvedValue({ count: 1 });
+    const tx = { innovation: { deleteMany: innovation }, person: { deleteMany: person } } as unknown as TenantPrismaClient;
+
+    await expect(new RegistrationsErasureRepository().deletePerson(tx, 'org-1', 'person-1')).resolves.toBe(1);
+
+    expect(innovation).toHaveBeenCalledWith({
+      where: { organizationId: 'org-1', participantProfile: { registration: { personId: 'person-1' } } },
+    });
+    expect(person).toHaveBeenCalledWith({ where: { id: 'person-1', organizationId: 'org-1' } });
+  });
+});

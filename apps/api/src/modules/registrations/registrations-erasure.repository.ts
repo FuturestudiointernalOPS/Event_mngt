@@ -30,6 +30,20 @@ export class RegistrationsErasureRepository {
     return people.map((person) => person.id);
   }
 
+  /**
+   * Erasure on request: the person leaves the database, and with them every registration,
+   * answer, consent, badge, attendance and profile (the foreign keys cascade). Listing
+   * content is only detached by its key, so it goes first.
+   */
+  async deletePerson(tx: TenantPrismaClient, organizationId: string, personId: string): Promise<number> {
+    await tx.innovation.deleteMany({
+      where: { organizationId, participantProfile: { registration: { personId } } },
+    });
+    const deleted = await tx.person.deleteMany({ where: { id: personId, organizationId } });
+    return deleted.count;
+  }
+
+  /** Retention keeps the rows, so past events keep their figures, and destroys the identity. */
   async erasePersonData(
     tx: TenantPrismaClient,
     organizationId: string,
