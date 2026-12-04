@@ -8,6 +8,16 @@ export function landingFor(workspaceSlug: string | undefined, isPlatformAdmin: b
   return workspaceSlug ? paths.workspace(workspaceSlug) : paths.onboarding;
 }
 
+/** A requested page, unless this account cannot open it: then their own landing page. */
+export function reachable(next: string | null, landing: string, isPlatformAdmin: boolean): string {
+  if (!next) return landing;
+  const console = next === paths.platform || next.startsWith(`${paths.platform}?`) || next.startsWith(`${paths.platform}/`);
+  return console && !isPlatformAdmin ? landing : next;
+}
+
+/** False while the session saved in the browser is still being checked. */
+export const useSessionKnown = (): boolean => useSessionStore((state) => state.sessionReady);
+
 /** The signed-in person's own space; null for a visitor. */
 export function useMySpace(): string | null {
   const signedIn = useSessionStore((state) => state.status === 'authenticated');

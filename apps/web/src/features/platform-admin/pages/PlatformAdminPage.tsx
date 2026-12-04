@@ -1,6 +1,8 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { Button, TextLink } from '@/components/ui/button';
+import { Button, LinkButton, TextLink } from '@/components/ui/button';
+import { landingFor } from '@/features/auth/landing';
+import { SignOutButton } from '@/features/auth/components/SignOutButton';
 import { preferredSeat } from '@/features/check-in/staff-access';
 import { paths } from '@/lib/paths';
 import { authApi } from '@/services/auth.api';
@@ -54,7 +56,17 @@ export default function PlatformAdminPage(): JSX.Element {
 
   if (!user) return <LoadingState label={t('common.loading')} />;
   if (user.isPlatformAdmin !== true) {
-    return <ForbiddenState title={t('platform.forbidden')} message={t('platform.forbiddenBody')} />;
+    // Another account is signed in: say so, and offer its own space or a change of account.
+    return (
+      <main className="mx-auto max-w-xl space-y-4 p-8">
+        <ForbiddenState title={t('platform.forbidden')} message={t('platform.forbiddenBody')} />
+        <p className="text-sm text-muted">{t('auth.alreadyIn', { email: user.email })}</p>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton to={landingFor(seat, false)}>{t('site.nav.mySpace')}</LinkButton>
+          <SignOutButton variant="outline" label={t('auth.switch')} />
+        </div>
+      </main>
+    );
   }
 
   const labels: Record<Tab, string> = {

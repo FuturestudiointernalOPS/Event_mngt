@@ -1,5 +1,7 @@
 import { preferredSeat } from '@/features/check-in/staff-access';
-import { landingFor } from '../landing';
+import { landingFor, reachable } from '../landing';
+import { SignOutButton } from '../components/SignOutButton';
+import { LinkButton } from '@/components/ui/button';
 import { paths } from '@/lib/paths';
 import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,8 +9,9 @@ import { Button, TextLink } from '@/components/ui/button';
 import { loginRequestSchema, type LoginRequest } from '@event-platform/shared';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
+import { LoadingState } from '@/components/ui/states';
 import { AuthCard } from '@/components/layout/AuthCard';
 import { Field, Input } from '@/components/ui/field';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -31,6 +34,8 @@ export default function LoginPage(): JSX.Element {
   const status = useSessionStore((state) => state.status);
   const memberships = useSessionStore((state) => state.memberships);
   const isPlatformAdmin = useSessionStore((state) => state.user?.isPlatformAdmin === true);
+  const email = useSessionStore((state) => state.user?.email);
+  const sessionReady = useSessionStore((state) => state.sessionReady);
 
   const {
     register,
@@ -41,9 +46,22 @@ export default function LoginPage(): JSX.Element {
     defaultValues: { email: '', password: '' },
   });
 
+  // A session saved in the browser is being checked: no form that then turns into something else.
+  if (!sessionReady) return <AuthCard title={t('auth.title')}><LoadingState label={t('common.loading')} /></AuthCard>;
+
   if (status === 'authenticated') {
     const first = preferredSeat(memberships);
-    return <Navigate to={next ?? landingFor(first?.organizationSlug, isPlatformAdmin)} replace />;
+    const target = reachable(next, landingFor(first?.organizationSlug, isPlatformAdmin), isPlatformAdmin);
+    // Already signed in: carry on, or sign out to use another account. Never a dead end.
+    return (
+      <AuthCard title={t('auth.title')}>
+        <p className="text-sm text-brand-text">{t('auth.alreadyIn', { email: email ?? '' })}</p>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton to={target}>{t('auth.continue')}</LinkButton>
+          <SignOutButton variant="outline" label={t('auth.switch')} />
+        </div>
+      </AuthCard>
+    );
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -52,7 +70,8 @@ export default function LoginPage(): JSX.Element {
     try {
       const session = await authApi.login(needsCode ? { ...values, mfaCode } : values);
       const first = preferredSeat(session.memberships);
-      navigate(next ?? landingFor(first?.organizationSlug, session.user.isPlatformAdmin === true), {
+      const admin = session.user.isPlatformAdmin === true;
+      navigate(reachable(next, landingFor(first?.organizationSlug, admin), admin), {
         replace: true,
       });
     } catch (error) {
