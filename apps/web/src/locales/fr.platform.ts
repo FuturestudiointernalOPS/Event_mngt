@@ -36,6 +36,8 @@ export const frPlatform = {
   'plat.create.done': "Organisation créée.",
   'plat.selected': "Fonctions de {name}",
   'plat.platformLink': "Console plateforme",
+  'plat.mySpace': 'Mon organisation',
+  'plat.viewSite': 'Voir le site',
   'plat.open': "Ouvrir l'espace",
   'plat.supportBanner': "Mode support Future Studio : vous agissez dans l'espace de {org} avec tous les droits. Chaque modification est consignée dans son journal d'audit.",
   'plat.backToConsole': "Retour à la console",

@@ -113,6 +113,8 @@ export const organizationReportEventSchema = z.object({
   endsAt: z.string(),
   venueName: z.string().nullable(),
   bannerUrl: z.string().nullable(),
+  /** Whether the check-in module is on: without it the event has no scanner. */
+  checkInEnabled: z.boolean(),
   /** Sum of the active categories' capacities; null when any category is unlimited. */
   capacity: z.number().int().min(0).nullable(),
 });

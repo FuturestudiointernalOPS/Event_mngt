@@ -5,6 +5,8 @@ export interface PortfolioEventRow extends EventRow {
   endsAt: Date;
   venueName: string | null;
   bannerUrl: string | null;
+  /** Only the check-in module, and only when it is on. */
+  modules: { moduleKey: string }[];
 }
 
 export interface RecentRegistrationRow {
@@ -36,12 +38,13 @@ export function capacityByEvent(
 export function portfolioEventExtras(
   event: PortfolioEventRow,
   capacities: Map<string, number | null>,
-): Pick<OrganizationReportEvent, 'endsAt' | 'venueName' | 'bannerUrl' | 'capacity'> {
+): Pick<OrganizationReportEvent, 'endsAt' | 'venueName' | 'bannerUrl' | 'capacity' | 'checkInEnabled'> {
   return {
     endsAt: event.endsAt.toISOString(),
     venueName: event.venueName,
     bannerUrl: event.bannerUrl,
     capacity: capacities.get(event.id) ?? null,
+    checkInEnabled: event.modules.length > 0,
   };
 }
 

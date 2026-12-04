@@ -47,8 +47,12 @@ export function timeAgo(iso: string, locale: string, nowLabel: string): string {
  */
 export function registrationsTarget(report: Pick<OrganizationReport, 'events'>, slug: string): string {
   const withPeople = report.events.filter((event) => event.registrations.total > 0);
-  const base = paths.events(slug);
   const only = withPeople.length === 1 ? withPeople[0] : undefined;
-  return only ? paths.eventRegistrations(slug, only.slug) : base;
+  return only ? paths.eventRegistrations(slug, only.slug) : paths.events(slug);
 }
 
+/** Meetings are counted across events: they have a screen of their own only when there is one event. */
+export function meetingsTarget(report: Pick<OrganizationReport, 'events'>, slug: string): string | null {
+  const only = report.events.length === 1 ? report.events[0] : undefined;
+  return only ? `${paths.event(slug, only.slug)}/rencontres` : null;
+}

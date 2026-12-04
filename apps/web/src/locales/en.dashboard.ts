@@ -19,7 +19,6 @@ export const enDashboard = {
   'dash.events.noVenue': 'Venue to be announced',
   'dash.events.scan': 'Scan',
   'dash.events.manage': 'Manage',
-  'dash.events.edit': 'Edit',
   'dash.events.configure': 'Configure',
   'dash.status.published': 'Published & ready',
   'dash.status.draft': 'Draft',
@@ -28,5 +27,6 @@ export const enDashboard = {
   'dash.recent.live': 'Real time',
   'dash.recent.none': 'No registration yet.',
   'dash.recent.all': 'See all {n} registrations',
+  'dash.recent.byEvent': 'See registrations by event',
   'dash.time.now': 'just now',
 } as const;

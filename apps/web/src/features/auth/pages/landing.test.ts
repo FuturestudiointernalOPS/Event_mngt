@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { landingFor } from './LoginPage';
+import { landingFor } from '../landing';
 
 describe('landingFor', () => {
   it('opens the workspace for an ordinary member', () => {

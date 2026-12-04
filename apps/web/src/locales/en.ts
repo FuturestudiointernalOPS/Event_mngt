@@ -49,6 +49,8 @@ export const en = {
   'workspace.dashboard.title': 'Workspace',
   'workspace.dashboard.subtitle': 'Your organisation, events and reports in one place.',
   'workspace.onboarding': 'Finish setting up your workspace',
+  'workspace.unavailable': 'This workspace could not be opened. Check the address or your account.',
+  'workspace.leave': 'Back to the home page',
   'workspace.branding.title': 'Branding',
   'workspace.branding.subtitle':
     'These values are applied across your workspace, public pages and badges.',

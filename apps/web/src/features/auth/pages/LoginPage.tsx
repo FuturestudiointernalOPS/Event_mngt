@@ -1,4 +1,5 @@
 import { preferredSeat } from '@/features/check-in/staff-access';
+import { landingFor } from '../landing';
 import { paths } from '@/lib/paths';
 import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,12 +16,6 @@ import { authApi } from '@/services/auth.api';
 import { ApiRequestError } from '@/services/api-client';
 import { useSessionStore } from '@/stores/session.store';
 import { ResendVerification } from '../components/ResendVerification';
-
-/** Where a signed-in person lands: the platform console for a platform admin, else their workspace, else onboarding. */
-export function landingFor(workspaceSlug: string | undefined, isPlatformAdmin: boolean): string {
-  if (isPlatformAdmin) return paths.platform;
-  return workspaceSlug ? paths.workspace(workspaceSlug) : paths.onboarding;
-}
 
 export default function LoginPage(): JSX.Element {
   const { t } = useI18n();

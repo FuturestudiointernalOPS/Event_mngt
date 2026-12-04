@@ -36,6 +36,8 @@ export const enPlatform = {
   'plat.create.done': "Organisation created.",
   'plat.selected': "Features of {name}",
   'plat.platformLink': "Platform console",
+  'plat.mySpace': 'My organisation',
+  'plat.viewSite': 'View the site',
   'plat.open': "Open workspace",
   'plat.supportBanner': "Future Studio support mode: you are acting in the {org} workspace with full rights. Every change is recorded in its audit log.",
   'plat.backToConsole': "Back to the console",

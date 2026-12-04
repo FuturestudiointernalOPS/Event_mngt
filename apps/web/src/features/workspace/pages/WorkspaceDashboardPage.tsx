@@ -63,7 +63,7 @@ export default function WorkspaceDashboardPage(): JSX.Element {
                 <EmptyState title={t('events.empty')} />
               ) : (
                 events.slice(0, 5).map((event) => (
-                  <DashboardEventCard key={event.id} event={event} slug={slug} />
+                  <DashboardEventCard key={event.id} event={event} slug={slug} canScan={can(CAPABILITY_KEYS.checkInOperate)} />
                 ))
               )}
             </div>

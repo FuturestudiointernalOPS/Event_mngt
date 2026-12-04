@@ -2,6 +2,7 @@
 export const enSite = {
   'site.nav.events': 'Events',
   'site.nav.organisers': 'For organisers',
+  'site.nav.mySpace': 'My space',
   'site.nav.createSpace': 'Create a space',
   'site.home.title': 'Your events, from registration to the front door.',
   'site.home.lead': 'Publish a page in your colours, collect registrations, send QR badges and check people in, even without a network.',
@@ -56,8 +57,8 @@ export const enSite = {
   'help.steps': 'First steps',
   'help.step.brand': 'Add your logo and colours',
   'help.step.event': 'Create an event',
-  'help.step.form': 'Prepare the registration form of an event',
-  'help.step.team': 'Invite your team',
+  'help.step.form': 'Open an event: registration form and door staff',
+  'help.step.team': 'Manage your team’s access',
   'help.questions': 'Common questions',
   'help.q.offline': 'What if the network drops at the door?',
   'help.a.offline': 'Camera scans are kept on the device and sent when the network returns. Manual search needs a connection.',

@@ -1,4 +1,5 @@
 import { paths } from '@/lib/paths';
+import { useMySpace } from '@/features/auth/landing';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { LinkButton } from '@/components/ui/button';
@@ -9,6 +10,8 @@ const STEPS = [1, 2, 3, 4] as const;
 /** Front door of the platform: what it does, and where each kind of visitor goes next. */
 export default function HomePage(): JSX.Element {
   const { t } = useI18n();
+  const mySpace = useMySpace();
+  const organise = mySpace ?? paths.createAccount;
   return (
     <ThemeProvider value={null}>
       <PublicLayout>
@@ -18,7 +21,7 @@ export default function HomePage(): JSX.Element {
               <h1 className="text-4xl font-bold leading-tight tracking-tight text-brand-text md:text-6xl">{t('site.home.title')}</h1>
               <p className="max-w-xl text-lg text-muted">{t('site.home.lead')}</p>
               <div className="flex flex-wrap gap-3">
-                <LinkButton to={paths.createAccount} size="lg">{t('site.home.organise')}</LinkButton>
+                <LinkButton to={organise} size="lg">{t(mySpace ? 'site.nav.mySpace' : 'site.home.organise')}</LinkButton>
                 <LinkButton to={paths.signUps} size="lg" variant="outline">{t('signup.cta')}</LinkButton>
               </div>
               <p className="text-sm text-muted">{t('site.home.noAccount')}</p>
@@ -45,7 +48,7 @@ export default function HomePage(): JSX.Element {
               <h2 className="text-3xl font-bold">{t('site.home.ctaTitle')}</h2>
               <p className="mt-2 text-night-text">{t('site.home.ctaBody')}</p>
             </div>
-            <LinkButton to={paths.createAccount} size="lg" variant="accent">{t('site.nav.createSpace')}</LinkButton>
+            <LinkButton to={organise} size="lg" variant="accent">{t(mySpace ? 'site.nav.mySpace' : 'site.nav.createSpace')}</LinkButton>
           </div>
         </section>
       </PublicLayout>

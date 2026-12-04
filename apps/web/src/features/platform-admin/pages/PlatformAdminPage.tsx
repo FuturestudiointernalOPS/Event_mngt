@@ -1,4 +1,9 @@
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { Button, TextLink } from '@/components/ui/button';
+import { preferredSeat } from '@/features/check-in/staff-access';
+import { paths } from '@/lib/paths';
+import { authApi } from '@/services/auth.api';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
@@ -37,6 +42,13 @@ export default function PlatformAdminPage(): JSX.Element {
   const { t } = useI18n();
   const user = useSessionStore((state) => state.user);
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const seat = useSessionStore((state) => preferredSeat(state.memberships)?.organizationSlug);
+  const logout = useMutation({
+    mutationFn: () => authApi.logout(),
+    meta: { silent: true },
+    onSuccess: () => navigate(paths.login, { replace: true }),
+  });
   const requested = params.get('onglet');
   const tab: Tab = TABS.find((key) => TAB_NAMES[key] === requested) ?? 'dashboard';
 
@@ -61,9 +73,12 @@ export default function PlatformAdminPage(): JSX.Element {
         <div className="mx-auto max-w-6xl px-4 pt-3 md:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-display text-lg font-bold">{t('plat.console')}</span>
-            <div className="flex items-center gap-2 rounded-full bg-brand-surface px-2 py-1">
+            <div className="flex flex-wrap items-center gap-3 rounded-full bg-brand-surface px-3 py-1">
               <LanguageSwitcher />
               <ThemeToggle />
+              {seat ? <TextLink to={paths.workspace(seat)} className="text-sm">{t('plat.mySpace')}</TextLink> : null}
+              <TextLink to={paths.home} className="text-sm">{t('plat.viewSite')}</TextLink>
+              <Button variant="ghost" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending}>{t('nav.signOut')}</Button>
             </div>
           </div>
           <Tabs

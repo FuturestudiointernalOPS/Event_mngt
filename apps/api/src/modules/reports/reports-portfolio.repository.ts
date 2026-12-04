@@ -46,6 +46,7 @@ export class ReportsPortfolioRepository {
         venueName: true,
         bannerUrl: true,
         parentEventId: true,
+        modules: { where: { moduleKey: 'checkin', enabled: true }, select: { moduleKey: true } },
       },
     });
   }

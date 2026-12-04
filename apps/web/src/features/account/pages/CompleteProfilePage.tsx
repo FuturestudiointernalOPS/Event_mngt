@@ -1,7 +1,7 @@
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
-import { landingFor } from '@/features/auth/pages/LoginPage';
+import { landingFor } from '@/features/auth/landing';
 import { preferredSeat } from '@/features/check-in/staff-access';
 import { useSessionStore } from '@/stores/session.store';
 import { ProfileSection } from '../components/ProfileSection';

@@ -5,6 +5,8 @@ import { Button, TextLink } from '@/components/ui/button';
 import { registerRequestSchema, type RegisterRequest } from '@event-platform/shared';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useMySpace } from '../landing';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
 import { Field, Input } from '@/components/ui/field';
@@ -17,6 +19,7 @@ export default function RegisterPage(): JSX.Element {
   const { t } = useI18n();
   const [failure, setFailure] = useState<string | null>(null);
   const [registered, setRegistered] = useState<string | null>(null);
+  const mySpace = useMySpace();
 
   const {
     register,
@@ -40,6 +43,9 @@ export default function RegisterPage(): JSX.Element {
       setFailure(error instanceof ApiRequestError ? error.message : t('common.error'));
     }
   });
+
+  // Already signed in: there is no account to create.
+  if (mySpace) return <Navigate to={pendingInvitationPath() ?? mySpace} replace />;
 
   return (
     <AuthCard title={t('auth.registerTitle')}>

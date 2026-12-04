@@ -2,6 +2,7 @@
 export const frSite = {
   'site.nav.events': 'Événements',
   'site.nav.organisers': 'Pour les organisateurs',
+  'site.nav.mySpace': 'Mon espace',
   'site.nav.createSpace': 'Créer un espace',
   'site.home.title': 'Vos événements, de l’inscription à la porte d’entrée.',
   'site.home.lead': 'Publiez une page à vos couleurs, recevez les inscriptions, envoyez les badges QR et contrôlez les entrées, même sans réseau.',
@@ -56,8 +57,8 @@ export const frSite = {
   'help.steps': 'Premiers pas',
   'help.step.brand': 'Ajouter votre logo et vos couleurs',
   'help.step.event': 'Créer un événement',
-  'help.step.form': 'Préparer le formulaire d’inscription d’un événement',
-  'help.step.team': 'Inviter votre équipe',
+  'help.step.form': 'Ouvrir un événement : formulaire d’inscription et agents d’accueil',
+  'help.step.team': 'Gérer les accès de votre équipe',
   'help.questions': 'Questions fréquentes',
   'help.q.offline': 'Que faire si le réseau coupe à l’entrée ?',
   'help.a.offline': 'Les scans de la caméra restent sur l’appareil et partent au retour du réseau. La recherche manuelle demande une connexion.',

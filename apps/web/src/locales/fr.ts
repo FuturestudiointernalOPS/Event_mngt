@@ -53,6 +53,8 @@ export const fr: Record<TranslationKey, string> = {
   'workspace.dashboard.subtitle':
     'Votre organisation, vos événements et vos rapports au même endroit.',
   'workspace.onboarding': 'Terminez la configuration de votre espace',
+  'workspace.unavailable': 'Impossible d’ouvrir cet espace. Vérifiez l’adresse ou votre compte.',
+  'workspace.leave': 'Revenir à l’accueil',
   'workspace.branding.title': 'Identité visuelle',
   'workspace.branding.subtitle':
     'Ces valeurs s’appliquent à votre espace, aux pages publiques et aux badges.',

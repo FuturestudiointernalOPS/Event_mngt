@@ -19,7 +19,6 @@ export const frDashboard = {
   'dash.events.noVenue': 'Lieu à préciser',
   'dash.events.scan': 'Scanner',
   'dash.events.manage': 'Gérer',
-  'dash.events.edit': 'Éditer',
   'dash.events.configure': 'Configurer',
   'dash.status.published': 'Publié & prêt',
   'dash.status.draft': 'Brouillon',
@@ -28,5 +27,6 @@ export const frDashboard = {
   'dash.recent.live': 'Temps réel',
   'dash.recent.none': 'Aucune inscription pour l’instant.',
   'dash.recent.all': 'Voir les {n} inscrits',
+  'dash.recent.byEvent': 'Voir les inscrits par événement',
   'dash.time.now': 'à l’instant',
 } as const;

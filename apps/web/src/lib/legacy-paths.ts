@@ -22,16 +22,17 @@ const SECTIONS: Record<string, string> = {
   events: 'evenements',
   help: 'aide',
   settings: 'parametres',
-  team: 'parametres/equipe',
-  audit: 'parametres/journal',
+  // Pages since removed lead to the nearest one that exists.
+  team: 'parametres/acces',
+  audit: 'parametres',
 };
 
 const SETTINGS: Record<string, string> = {
   profile: 'profil',
-  team: 'equipe',
-  audit: 'journal',
+  team: 'acces',
+  audit: 'profil',
   branding: 'apparence',
-  retention: 'conservation',
+  retention: 'profil',
   access: 'acces',
 };
 
@@ -41,8 +42,6 @@ const EVENT_TABS: Record<string, string> = {
   showcase: 'projets',
   networking: 'rencontres',
   'check-in': 'accueil',
-  outcomes: 'resultats',
-  reports: 'rapports',
 };
 
 const PLATFORM_TABS: Record<string, string> = {

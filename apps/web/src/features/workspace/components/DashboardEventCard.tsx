@@ -15,9 +15,11 @@ const ENDED = new Set(['COMPLETED', 'CANCELLED', 'ARCHIVED']);
 export function DashboardEventCard({
   event,
   slug,
+  canScan,
 }: {
   event: OrganizationReportEvent;
   slug: string;
+  canScan: boolean;
 }): JSX.Element {
   const { t, locale } = useI18n();
   const statusLabel = useStatusLabel();
@@ -99,17 +101,13 @@ export function DashboardEventCard({
             {event.registrations.total.toLocaleString()} {t('dash.events.registrations').toLowerCase()}
           </span>
           <div className="flex items-center gap-2">
-            {published ? (
+            {published && event.checkInEnabled && canScan ? (
               <LinkButton size="sm" variant="secondary" to={paths.scanner(slug, event.slug)}>
                 {t('dash.events.scan')}
               </LinkButton>
-            ) : (
-              <LinkButton size="sm" variant="outline" to={base}>
-                {t('dash.events.configure')}
-              </LinkButton>
-            )}
+            ) : null}
             <LinkButton size="sm" to={base}>
-              {published ? t('dash.events.manage') : t('dash.events.edit')} →
+              {published || ENDED.has(event.status) ? t('dash.events.manage') : t('dash.events.configure')} →
             </LinkButton>
           </div>
         </div>

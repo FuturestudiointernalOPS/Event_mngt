@@ -130,6 +130,8 @@ export const router = createBrowserRouter([
           { path: 'accueil', element: suspended(<CheckInTab />) },
           // { path: 'resultats', element: suspended(<OutcomesTab />) },
           // { path: 'rapports', element: suspended(<ReportsTab />) },
+          // A removed or mistyped tab shows the event itself.
+          { path: '*', element: <Navigate to=".." replace /> },
         ],
       },
       { path: 'aide', element: suspended(<HelpPage />) },
@@ -165,6 +167,7 @@ export const router = createBrowserRouter([
               </RequireWorkspaceCapability>,
             ),
           },
+          { path: '*', element: <Navigate to=".." replace /> },
         ],
       },
     ],

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   capacityByEvent,
+  portfolioEventExtras,
   toRecentRegistrations,
   totalCapacity,
 } from './reports.portfolio.rules';
@@ -66,5 +67,16 @@ describe('toRecentRegistrations', () => {
       eventName: 'Summit',
       createdAt: '2026-11-20T10:00:00.000Z',
     });
+  });
+});
+
+describe('portfolioEventExtras', () => {
+  const event = { endsAt: new Date('2026-11-21T10:00:00Z'), venueName: null, bannerUrl: null } as never;
+
+  it('says whether the event has a scanner at all', () => {
+    const on = { ...(event as object), modules: [{ moduleKey: 'checkin' }] } as never;
+    const off = { ...(event as object), modules: [] } as never;
+    expect(portfolioEventExtras(on, new Map()).checkInEnabled).toBe(true);
+    expect(portfolioEventExtras(off, new Map()).checkInEnabled).toBe(false);
   });
 });

@@ -17,8 +17,9 @@ export default function HelpPage(): JSX.Element {
   const steps = [
     { to: `${paths.settings(slug)}/apparence`, label: t('help.step.brand'), show: can(CAPABILITY_KEYS.organizationManageBranding) },
     { to: paths.newEvent(slug), label: t('help.step.event'), show: can(CAPABILITY_KEYS.eventsCreate) },
+    // The form and the door staff are both set up inside an event: one step, one link.
     { to: paths.events(slug), label: t('help.step.form'), show: can(CAPABILITY_KEYS.eventsView) },
-    { to: `${paths.settings(slug)}/equipe`, label: t('help.step.team'), show: true },
+    { to: `${paths.settings(slug)}/acces`, label: t('help.step.team'), show: can(CAPABILITY_KEYS.organizationViewMembers) },
   ].filter((step) => step.show);
 
   return (

@@ -6,7 +6,7 @@ import { PageTransition } from '@/components/ui/PageTransition';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { StaffHomePage } from '@/features/check-in/pages/StaffHomePage';
-import { Button } from '@/components/ui/button';
+import { Button, LinkButton } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ErrorState, LoadingState } from '@/components/ui/states';
@@ -65,13 +65,14 @@ export function WorkspaceShell(): JSX.Element {
 
   if (contextQuery.isError || !contextQuery.data) {
     return (
-      <div className="mx-auto max-w-xl p-8">
+      <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
         <ErrorState
           title={t('common.error')}
-          message={t('workspace.onboarding')}
+          message={t('workspace.unavailable')}
           onRetry={() => void contextQuery.refetch()}
           retryLabel={t('common.retry')}
         />
+        <LinkButton to={paths.home} variant="outline">{t('workspace.leave')}</LinkButton>
       </div>
     );
   }

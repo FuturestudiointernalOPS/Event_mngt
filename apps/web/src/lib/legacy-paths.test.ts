@@ -12,7 +12,8 @@ describe('modernAddress', () => {
     ['/workspace/coton/events/new', '/organisation/coton/evenements/nouveau'],
     ['/workspace/coton/events/abc/registrations', '/organisation/coton/evenements/abc/inscrits'],
     ['/workspace/coton/settings/branding', '/organisation/coton/parametres/apparence'],
-    ['/workspace/coton/team', '/organisation/coton/parametres/equipe'],
+    ['/workspace/coton/team', '/organisation/coton/parametres/acces'],
+    ['/workspace/coton/events/abc/reports', '/organisation/coton/evenements/abc'],
     ['/workspace/coton/events/abc/modules', '/organisation/coton/evenements/abc'],
     ['/staff/coton/abc/check-in', '/organisation/coton/evenements/abc/scanner'],
   ])('translates %s', (before, after) => {

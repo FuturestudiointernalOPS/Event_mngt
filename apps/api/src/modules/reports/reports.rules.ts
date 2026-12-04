@@ -99,7 +99,7 @@ function countsForEvent(
 export function buildOrganizationEvents(
   events: EventRow[],
   counts: EventStatusCountRow[],
-): Omit<OrganizationReportEvent, 'endsAt' | 'venueName' | 'bannerUrl' | 'capacity'>[] {
+): Omit<OrganizationReportEvent, 'endsAt' | 'venueName' | 'bannerUrl' | 'capacity' | 'checkInEnabled'>[] {
   const grouped = groupCountsByEvent(counts);
 
   return events.map((event) => ({

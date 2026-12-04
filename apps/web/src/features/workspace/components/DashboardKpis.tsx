@@ -1,10 +1,9 @@
-import { paths } from '@/lib/paths';
 import type { OrganizationReport } from '@event-platform/shared';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { NavIcon, type NavIconName } from '@/components/layout/nav-icons';
-import { percent, registrationsTarget } from './dashboard-format';
+import { meetingsTarget, percent, registrationsTarget } from './dashboard-format';
 
 function Chip({ tone, children }: { tone: 'success' | 'brand' | 'plain'; children: ReactNode }): JSX.Element {
   const classes = {
@@ -27,14 +26,13 @@ function Card({
 }: {
   label: string;
   icon: NavIconName;
-  to: string;
+  /** Null when no screen shows this figure: the card then leads nowhere. */
+  to: string | null;
   children: ReactNode;
 }): JSX.Element {
-  return (
-    <Link
-      to={to}
-      className="group flex flex-col justify-between rounded-card border border-transparent bg-brand-surface p-4 shadow-sm transition duration-150 hover:border-line-strong hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50"
-    >
+  const shape = 'flex flex-col justify-between rounded-card border border-transparent bg-brand-surface p-4 shadow-sm';
+  const body = (
+    <>
       <div className="flex items-center justify-between gap-2">
         <span className="min-w-0 text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</span>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-container text-brand-link transition-transform group-hover:scale-105">
@@ -42,6 +40,15 @@ function Card({
         </span>
       </div>
       <div className="mt-4">{children}</div>
+    </>
+  );
+  if (!to) return <div className={shape}>{body}</div>;
+  return (
+    <Link
+      to={to}
+      className={`group ${shape} transition duration-150 hover:border-line-strong hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50`}
+    >
+      {body}
     </Link>
   );
 }
@@ -71,7 +78,7 @@ export function DashboardKpis({ report, slug }: { report: OrganizationReport; sl
         </div>
       </Card>
 
-      <Card label={t('dash.kpi.meetings')} icon="events" to={paths.events(slug)}>
+      <Card label={t('dash.kpi.meetings')} icon="events" to={meetingsTarget(report, slug)}>
         <p className={BIG}>{totals.meetings.toLocaleString()}</p>
         <div className="mt-1">
           <Chip tone="brand">{t('dash.kpi.accepted')}</Chip>
