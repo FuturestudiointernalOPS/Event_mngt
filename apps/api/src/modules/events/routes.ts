@@ -2,6 +2,7 @@ import { CAPABILITY_KEYS } from '@event-platform/shared';
 import type { RouteDefinition } from '../../common/routes/route-definition';
 import { EditionsController } from './editions.controller';
 import { EventsController } from './events.controller';
+import { PublicCatalogController } from './public-catalog.controller';
 import { PublicEventsController } from './public-events.controller';
 
 /** Tenant event routes, editions, and the public projection — one module, nine routes. */
@@ -71,6 +72,12 @@ export const routes: RouteDefinition[] = [
     path: '/workspaces/:slug/events/:eventId/editions/:editionId',
     capability: CAPABILITY_KEYS.editionsView,
     handler: { controller: EditionsController, method: 'detail' },
+  },
+  {
+    method: 'GET',
+    path: '/public/events',
+    capability: null,
+    handler: { controller: PublicCatalogController, method: 'list' },
   },
   {
     method: 'GET',

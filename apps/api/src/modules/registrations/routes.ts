@@ -19,6 +19,12 @@ export const routes: RouteDefinition[] = [
   },
   {
     method: 'POST',
+    path: '/workspaces/:slug/events/:eventId/registrations/import',
+    capability: CAPABILITY_KEYS.registrationsImport,
+    handler: { controller: RegistrationsController, method: 'import' },
+  },
+  {
+    method: 'POST',
     path: '/workspaces/:slug/events/:eventId/registrations/:registrationId/approve',
     capability: CAPABILITY_KEYS.registrationsApprove,
     handler: { controller: RegistrationsController, method: 'approve' },
@@ -46,5 +52,17 @@ export const routes: RouteDefinition[] = [
     path: '/public/events/:eventSlug/registrations',
     capability: null,
     handler: { controller: PublicRegistrationsController, method: 'submit' },
+  },
+  {
+    method: 'GET',
+    path: '/public/events/:eventSlug/my-registration',
+    capability: null,
+    handler: { controller: PublicRegistrationsController, method: 'mine' },
+  },
+  {
+    method: 'DELETE',
+    path: '/public/events/:eventSlug/my-registration',
+    capability: null,
+    handler: { controller: PublicRegistrationsController, method: 'forget' },
   },
 ];

@@ -15,10 +15,4 @@ export const routes: RouteDefinition[] = [
     capability: CAPABILITY_KEYS.eventsViewModules,
     handler: { controller: ModuleRegistryController, method: 'list' },
   },
-  {
-    method: 'PATCH',
-    path: '/workspaces/:slug/events/:eventId/modules',
-    capability: CAPABILITY_KEYS.eventsManageModules,
-    handler: { controller: ModuleRegistryController, method: 'update' },
-  },
 ];

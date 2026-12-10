@@ -95,11 +95,34 @@ export const registrationReceiptSchema = z.object({
   status: registrationStatusSchema,
   submittedAt: z.string(),
   duplicate: z.boolean(),
-  requiresApproval: z.boolean(),
   badgeIssued: z.boolean(),
+  /**
+   * The QR payload of the badge just issued, so it can be downloaded at once. It opens no
+   * personal data: the participant space also needs the registration id, never sent here.
+   */
+  badgeCode: z.string().optional(),
+  /** Link to join an online or hybrid event: given to those who registered, not to visitors. */
+  meetingUrl: z.string().optional(),
 });
 
 export type RegistrationReceipt = z.infer<typeof registrationReceiptSchema>;
+
+/**
+ * What a returning browser gets back for an event it registered to: its own confirmation,
+ * with the name it typed. `null` when the browser is not recognised.
+ */
+export const recognizedRegistrationSchema = z.object({
+  registration: z
+    .object({
+      receipt: registrationReceiptSchema,
+      firstName: z.string(),
+      lastName: z.string(),
+      categoryKey: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export type RecognizedRegistration = z.infer<typeof recognizedRegistrationSchema>;
 
 export const personSummarySchema = z.object({
   id: uuidSchema,
@@ -123,17 +146,14 @@ export const registrationSummarySchema = z.object({
   decidedAt: z.string().nullable(),
   person: personSummarySchema,
   category: z.object({ key: z.string(), name: z.string() }).nullable(),
+  /** Present in the event's list, where the table shows one column per question. */
+  answers: z.array(z.object({ fieldKey: z.string(), value: registrationAnswerValueSchema })).optional(),
 });
 
 export type RegistrationSummary = z.infer<typeof registrationSummarySchema>;
 
 export const registrationDetailSchema = registrationSummarySchema.extend({
-  answers: z.array(
-    z.object({
-      fieldKey: z.string(),
-      value: registrationAnswerValueSchema,
-    }),
-  ),
+  answers: z.array(z.object({ fieldKey: z.string(), value: registrationAnswerValueSchema })),
   consents: z.array(
     z.object({
       key: z.string(),

@@ -80,6 +80,49 @@ export class BadgesRepository {
       : null;
   }
 
+  /** The badge of the registration that carries this reference, inside one event. */
+  async verifyForReference(
+    tx: TenantPrismaClient,
+    organizationId: string,
+    eventId: string,
+    reference: string,
+  ): Promise<BadgeVerification | null> {
+    const row = await tx.badge.findFirst({
+      where: { organizationId, eventId, registration: { reference } },
+      select: { id: true, registrationId: true, status: true },
+    });
+
+    return row
+      ? { badgeId: row.id, registrationId: row.registrationId, status: row.status }
+      : null;
+  }
+
+  /** Any badge of the organisation, with the event it belongs to. */
+  findByCode(tx: TenantPrismaClient, organizationId: string, code: { tokenHash: string } | { reference: string; eventIds?: string[] }) {
+    return tx.badge.findFirst({
+      where:
+        'tokenHash' in code
+          ? { organizationId, tokenHash: code.tokenHash }
+          : {
+              organizationId,
+              registration: { reference: code.reference },
+              ...(code.eventIds ? { eventId: { in: code.eventIds } } : {}),
+            },
+      select: {
+        status: true,
+        registration: {
+          select: {
+            reference: true,
+            status: true,
+            person: { select: { firstName: true, lastName: true } },
+            category: { select: { name: true } },
+          },
+        },
+        event: { select: { id: true, name: true, startsAt: true, venueName: true } },
+      },
+    });
+  }
+
   /** Staff check-in without a token: the badge is resolved from the registration. */
   async verifyForRegistration(
     tx: TenantPrismaClient,

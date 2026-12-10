@@ -1,14 +1,11 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import {
   CAPABILITY_KEYS,
-  updateEventModulesRequestSchema,
   type EventModule,
   type ModuleCatalogueEntry,
-  type UpdateEventModulesRequest,
 } from '@event-platform/shared';
 import { RequireCapability } from '../../common/decorators/require-capability.decorator';
 import { TenantScoped } from '../../common/decorators/tenant-scoped.decorator';
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { ModuleRegistryService } from './module-registry.service';
 
 /**
@@ -31,16 +28,5 @@ export class ModuleRegistryController {
   @Get('workspaces/:slug/events/:eventId/modules')
   list(@Param('eventId', new ParseUUIDPipe()) eventId: string): Promise<EventModule[]> {
     return this.modules.list(eventId);
-  }
-
-  @TenantScoped('slug')
-  @RequireCapability(CAPABILITY_KEYS.eventsManageModules)
-  @Patch('workspaces/:slug/events/:eventId/modules')
-  update(
-    @Param('eventId', new ParseUUIDPipe()) eventId: string,
-    @Body(new ZodValidationPipe(updateEventModulesRequestSchema))
-    body: UpdateEventModulesRequest,
-  ): Promise<EventModule[]> {
-    return this.modules.update(eventId, body);
   }
 }

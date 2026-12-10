@@ -108,7 +108,6 @@ describe.skipIf(!e2eEnabled)('events and modules (HTTP journey)', () => {
               key: 'registration',
               enabled: true,
               settings: {
-                approvalMode: 'manual',
                 requiresConsent: true,
                 duplicatePolicy: 'warn',
               },

@@ -30,6 +30,7 @@ function setup(options: { listRows?: unknown[]; removed?: number } = {}) {
     { getOrThrow: () => TENANT } as never,
     repository,
     audit as never,
+    {} as never,
   );
 
   return { service, repository, audit };
@@ -104,6 +105,8 @@ describe('InvitationsService escalation checks', () => {
 
     expect(repository.createInvitation).toHaveBeenCalled();
     expect(email.send).toHaveBeenCalled();
+    // Regression: the link pointed at /accept-invitation, a page the web app does not have.
+    expect(email.send.mock.calls[0][0].text).toMatch(/\/invitation\?token=\S+/);
   });
 });
 

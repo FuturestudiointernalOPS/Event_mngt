@@ -34,3 +34,18 @@ describe('provider configuration', () => {
     expect(envSchema.safeParse({ ...base, EMAIL_PROVIDER: 'ses' }).success).toBe(false);
   });
 });
+
+describe('SMTP configuration', () => {
+  const paths = (extra: Record<string, string>) =>
+    envSchema.safeParse({ ...base, ...extra }).error?.issues.map((i) => i.path[0]) ?? [];
+
+  it('refuses to start with SMTP selected but not configured', () => {
+    expect(paths({ EMAIL_PROVIDER: 'smtp' })).toContain('SMTP_HOST');
+    expect(paths({ EMAIL_PROVIDER: 'smtp', SMTP_HOST: 'mail.test', SMTP_USER: 'u' })).toContain('SMTP_PASSWORD');
+  });
+
+  it('accepts a host alone and defaults to STARTTLS on 587', () => {
+    const env = envSchema.parse({ ...base, EMAIL_PROVIDER: 'smtp', SMTP_HOST: 'mail.test' });
+    expect(env).toMatchObject({ SMTP_PORT: 587, SMTP_SECURE: false });
+  });
+});

@@ -1,6 +1,6 @@
 import { DEFAULT_BRANDING, type Branding } from '@event-platform/shared';
 import { describe, expect, it } from 'vitest';
-import { applyBranding } from './ThemeProvider';
+import { applyBranding, readableTextOn } from './ThemeProvider';
 
 /**
  * Smoke test for the test environment itself: `applyBranding` touches the DOM, so
@@ -20,7 +20,6 @@ describe('applyBranding', () => {
 
     const root = document.documentElement.style;
     expect(root.getPropertyValue('--brand-primary').toLowerCase()).toBe('#123456');
-    expect(root.getPropertyValue('--brand-text').toLowerCase()).toBe('#0f0f0f');
     expect(root.getPropertyValue('--brand-radius')).toBe('1rem');
   });
 
@@ -31,5 +30,22 @@ describe('applyBranding', () => {
     expect(root.getPropertyValue('--brand-primary').toLowerCase()).toBe(
       DEFAULT_BRANDING.primaryColor.toLowerCase(),
     );
+  });
+
+  it('never writes the neutral tokens, so a tenant cannot make the interface unreadable', () => {
+    document.documentElement.style.setProperty('--brand-surface', '#7f6666');
+    applyBranding({ ...customBranding, surfaceColor: '#7f6666', textColor: '#172B4D' });
+
+    const root = document.documentElement.style;
+    expect(root.getPropertyValue('--brand-surface')).toBe('');
+    expect(root.getPropertyValue('--brand-background')).toBe('');
+    expect(root.getPropertyValue('--brand-text')).toBe('');
+    expect(root.getPropertyValue('--brand-primary').toLowerCase()).toBe('#123456');
+  });
+
+  it('picks a readable text colour for the brand fills', () => {
+    expect(readableTextOn('#1B3F5F')).toBe('#ffffff');
+    expect(readableTextOn('#F5D90A')).toBe('#14283b');
+    expect(readableTextOn('not-a-colour')).toBe('#ffffff');
   });
 });

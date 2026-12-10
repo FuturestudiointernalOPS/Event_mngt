@@ -116,6 +116,13 @@ CREATE POLICY invitations_tenant_isolation ON invitations
   USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
 
+ALTER TABLE event_staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_staff FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_staff_tenant_isolation ON event_staff;
+CREATE POLICY event_staff_tenant_isolation ON event_staff
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
 -- Idempotency records are infrastructure, but a stored response can contain tenant
 -- data. A row with an organisation is visible only inside that tenant; an anonymous
 -- row (no organisation) is the only kind reachable without tenant context.
@@ -212,6 +219,13 @@ ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE registrations FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS registrations_tenant_isolation ON registrations;
 CREATE POLICY registrations_tenant_isolation ON registrations
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
+ALTER TABLE event_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_visits FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_visits_tenant_isolation ON event_visits;
+CREATE POLICY event_visits_tenant_isolation ON event_visits
   USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
 
@@ -399,6 +413,30 @@ CREATE POLICY organizations_platform_admin_update ON organizations
   USING (current_setting('app.platform_admin', true) = 'true')
   WITH CHECK (current_setting('app.platform_admin', true) = 'true');
 
+-- Deleting an organisation (only offered once suspended). Dependent rows go with it through
+-- the foreign keys, which are enforced regardless of row-level security.
+DROP POLICY IF EXISTS organizations_platform_admin_delete ON organizations;
+CREATE POLICY organizations_platform_admin_delete ON organizations
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+-- Account administration: a platform administrator can see and remove an account's
+-- memberships when deleting or offboarding it. Reading and deleting only; no role changes.
+DROP POLICY IF EXISTS organization_members_platform_admin_read ON organization_members;
+CREATE POLICY organization_members_platform_admin_read ON organization_members
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS organization_members_platform_admin_delete ON organization_members;
+CREATE POLICY organization_members_platform_admin_delete ON organization_members
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS organization_roles_platform_admin_read ON organization_roles;
+CREATE POLICY organization_roles_platform_admin_read ON organization_roles
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
 DROP POLICY IF EXISTS organization_capabilities_platform_admin ON organization_capabilities;
 CREATE POLICY organization_capabilities_platform_admin ON organization_capabilities
   FOR ALL
@@ -445,6 +483,24 @@ CREATE POLICY audit_logs_actor_insert ON audit_logs
     organization_id IS NULL
     AND actor_user_id = nullif(current_setting('app.current_user_id', true), '')::uuid
   );
+
+-- Removing a seat or an account also revokes the links still open for that address.
+DROP POLICY IF EXISTS invitations_platform_admin_read ON invitations;
+CREATE POLICY invitations_platform_admin_read ON invitations
+  FOR SELECT
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+DROP POLICY IF EXISTS invitations_platform_admin_delete ON invitations;
+CREATE POLICY invitations_platform_admin_delete ON invitations
+  FOR DELETE
+  USING (current_setting('app.platform_admin', true) = 'true');
+
+-- Somebody invited who has no account yet holds only the secret link. The API hashes the
+-- token and may then read that single invitation; consuming it still requires an account.
+DROP POLICY IF EXISTS invitations_link_read ON invitations;
+CREATE POLICY invitations_link_read ON invitations
+  FOR SELECT
+  USING (token_hash = nullif(current_setting('app.invitation_token_hash', true), ''));
 
 -- An invited person can read and consume their own invitation before any tenant is
 -- known. Identity is the account email, never a token supplied by the client.
@@ -526,3 +582,35 @@ CREATE POLICY events_public_read ON events
 --   SELECT set_config('app.current_organization_id', '<tenant-a-uuid>', true);
 --   SELECT count(*) FROM events;                                 -- tenant A only
 -- COMMIT;
+
+ALTER TABLE event_outcomes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_outcomes FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_outcomes_tenant_isolation ON event_outcomes;
+CREATE POLICY event_outcomes_tenant_isolation ON event_outcomes
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
+-- Platform console: read-only, cross-organisation reads for the dashboard, the global audit
+-- log and the participant totals. Same flag as the other support reads above, set only by
+-- the dedicated platform-support scope for a verified platform administrator.
+DROP POLICY IF EXISTS people_platform_support_read ON people;
+CREATE POLICY people_platform_support_read ON people
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+DROP POLICY IF EXISTS check_ins_platform_support_read ON check_ins;
+CREATE POLICY check_ins_platform_support_read ON check_ins
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+DROP POLICY IF EXISTS audit_logs_platform_support_read ON audit_logs;
+CREATE POLICY audit_logs_platform_support_read ON audit_logs
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+
+-- The access overview names each organisation's administrators, which filters members by role.
+DROP POLICY IF EXISTS organization_roles_platform_support_read ON organization_roles;
+CREATE POLICY organization_roles_platform_support_read ON organization_roles
+  FOR SELECT
+  USING (current_setting('app.platform_support', true) = 'true');
+

@@ -231,6 +231,10 @@ export class IntroductionsService {
       return { status, assignedToUserId: input.assignedToUserId };
     }
 
+    if (input.action === 'approve') {
+      return { status };
+    }
+
     assertOutcomeForStatus(status, input.outcome);
 
     return {

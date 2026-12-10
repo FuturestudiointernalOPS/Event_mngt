@@ -49,3 +49,11 @@ describe('buildListWhere', () => {
     expect(where.name).toEqual({ contains: 'salon', mode: 'insensitive' });
   });
 });
+
+describe('buildListWhere for a check-in agent', () => {
+  it('lists only the events they were added to, none when they have none', () => {
+    const query = { page: 1, pageSize: 20 } as never;
+    expect(buildListWhere(query, 'org-1', ['e1'])).toMatchObject({ organizationId: 'org-1', id: { in: ['e1'] } });
+    expect(buildListWhere(query, 'org-1', [])).toMatchObject({ id: { in: [] } });
+  });
+});

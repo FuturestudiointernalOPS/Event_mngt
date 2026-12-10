@@ -1,10 +1,10 @@
+import type { ImportOutcome, ImportRegistrationsRequest } from '@event-platform/shared';
 import type {
   Badge,
   Category,
   ConsentDocument,
   CreateCategoryRequest,
   CreateConsentDocumentRequest,
-  DecideRegistrationRequest,
   EventDetail,
   EventModule,
   IssuedBadge,
@@ -14,7 +14,6 @@ import type {
   RegistrationSummary,
   SaveRegistrationFormRequest,
   UpdateCategoryRequest,
-  UpdateEventModulesRequest,
   UpdateEventRequest,
 } from '@event-platform/shared';
 import { env } from '@/lib/env';
@@ -51,8 +50,6 @@ export const eventAdminApi = {
   /** The shared registry: names, summaries and dependencies for every module. */
   moduleCatalogue: () => apiRequest<ModuleCatalogueEntry[]>('/api/v1/modules'),
   modules: (slug: string, id: string) => apiRequest<EventModule[]>(`${ev(slug, id)}/modules`),
-  setModules: (slug: string, id: string, payload: UpdateEventModulesRequest) =>
-    apiRequest<EventModule[]>(`${ev(slug, id)}/modules`, { method: 'PATCH', body: payload }),
 
   categories: (slug: string, id: string) => apiRequest<Category[]>(`${ev(slug, id)}/categories`),
   addCategory: (slug: string, id: string, payload: CreateCategoryRequest) =>
@@ -86,9 +83,9 @@ export const eventAdminApi = {
   async registrations(
     slug: string,
     id: string,
-    filters: { page?: number; status?: string; search?: string },
+    filters: { page?: number; pageSize?: number; status?: string; search?: string },
   ): Promise<Paged<RegistrationSummary>> {
-    const q = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: '20' });
+    const q = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
     if (filters.status) q.set('status', filters.status);
     if (filters.search) q.set('search', filters.search);
     const env = await apiRequestWithMeta<RegistrationSummary[]>(`${ev(slug, id)}/registrations?${q}`);
@@ -101,16 +98,8 @@ export const eventAdminApi = {
   },
   registration: (slug: string, id: string, registrationId: string) =>
     apiRequest<RegistrationDetail>(`${ev(slug, id)}/registrations/${registrationId}`),
-  approve: (slug: string, id: string, registrationId: string, payload: DecideRegistrationRequest) =>
-    apiRequest<RegistrationDetail>(`${ev(slug, id)}/registrations/${registrationId}/approve`, {
-      method: 'POST',
-      body: payload,
-    }),
-  reject: (slug: string, id: string, registrationId: string, payload: DecideRegistrationRequest) =>
-    apiRequest<RegistrationDetail>(`${ev(slug, id)}/registrations/${registrationId}/reject`, {
-      method: 'POST',
-      body: payload,
-    }),
+  importRegistrations: (slug: string, id: string, body: ImportRegistrationsRequest) =>
+    apiRequest<ImportOutcome[]>(`${ev(slug, id)}/registrations/import`, { method: 'POST', body }),
   /** Anonymises the person behind the registration; the row survives so counts stay honest. */
   /** 404 when the registration has no badge yet (not approved, or approved without one). */
   badge: (slug: string, id: string, registrationId: string) =>

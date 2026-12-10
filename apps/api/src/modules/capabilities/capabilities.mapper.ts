@@ -173,3 +173,42 @@ export function toPlatformOrganizationSummary(row: {
     capabilityCount: row._count.capabilities,
   };
 }
+
+/**
+ * The "my capabilities" view of a platform administrator who entered a workspace as support.
+ * There is no membership row, so the member block is built from the account itself.
+ */
+export function toSupportCapabilitiesView(
+  user: { id: string; email: string; displayName: string | null },
+  access: {
+    organizationCapabilities: readonly string[];
+    roleCapabilities: readonly string[];
+    capabilities: readonly string[];
+  },
+  role: { key: string; name: string },
+): MemberCapabilitiesView {
+  return {
+    member: {
+      id: user.id,
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      roleId: user.id,
+      roleKey: role.key,
+      roleName: role.name,
+      status: 'ACTIVE',
+    },
+    organizationCapabilities: [...access.organizationCapabilities].sort(),
+    roleCapabilities: [...access.roleCapabilities].sort(),
+    directCapabilities: [],
+    effectiveCapabilities: [...access.capabilities],
+    capabilities: toAssignmentViews(
+      {
+        organization: access.organizationCapabilities,
+        role: access.roleCapabilities,
+        direct: [],
+      },
+      access.capabilities,
+    ),
+  };
+}

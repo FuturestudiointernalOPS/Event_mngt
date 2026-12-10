@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,8 @@ export function MyDataSection({ canWithdraw, onGone }: { canWithdraw: boolean; o
   }
 
   async function leave(kind: 'withdrawn' | 'erased'): Promise<void> {
-    if (!window.confirm(t(kind === 'withdrawn' ? 'participant.withdrawConfirm' : 'participant.eraseConfirm'))) return;
+    const ok = await confirmAction({ title: t('ux.confirm.title'), message: t(kind === 'withdrawn' ? 'participant.withdrawConfirm' : 'participant.eraseConfirm'), confirmLabel: t('ux.confirm.yes'), danger: true });
+    if (!ok) return;
     try {
       await (kind === 'withdrawn' ? participantApi.withdraw() : participantApi.erase());
       onGone(kind);
@@ -37,8 +39,8 @@ export function MyDataSection({ canWithdraw, onGone }: { canWithdraw: boolean; o
 
   return (
     <Section title={t('participant.myData')}>
-      {error ? <p role="alert" className="mb-3 text-sm text-red-600">{error}</p> : null}
-      <p className="mb-3 text-xs text-brand-text/70">{t('participant.myDataHint')}</p>
+      {error ? <p role="alert" className="mb-3 text-sm text-danger">{error}</p> : null}
+      <p className="mb-3 text-xs text-muted">{t('participant.myDataHint')}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={() => void download()}>{t('participant.download')}</Button>
         {canWithdraw ? <Button size="sm" variant="secondary" onClick={() => void leave('withdrawn')}>{t('participant.withdraw')}</Button> : null}

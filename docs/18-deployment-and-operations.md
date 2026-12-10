@@ -5,33 +5,21 @@ Supabase (database only), Redis, an S3-compatible bucket and an e-mail provider.
 
 ## 1. Database (Supabase)
 
-1. Use the **Session pooler** host and `sslmode=no-verify` (see `AGENTS.md`).
-2. As the **owner** role, apply the schema and reference data:
+1. In `apps/api/.env` (see `.env.example`), fill in `DATABASE_URL` and `APP_DATABASE_URL` with the two
+   **Session pooler** URLs (`sslmode=no-verify`, see `AGENTS.md`).
+2. Prepare the database, and run it again after every migration:
 
    ```sh
-   DATABASE_URL='<owner url>' npm run db:deploy
+   npm start                         # add `-- --seed` for the demo workspace (not in production)
    ```
 
-   This also inserts the permission catalogue (migration `seed_permission_catalogue`,
-   idempotent, applied by `db:deploy`).
-3. Create the **runtime role** once (never owner, never `BYPASSRLS`):
-
-   ```sql
-   CREATE ROLE platform_app LOGIN PASSWORD '<generated>';
-   GRANT CONNECT ON DATABASE postgres TO platform_app;
-   GRANT USAGE ON SCHEMA public TO platform_app;
-   GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO platform_app;
-   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO platform_app;
-   ```
-4. Apply the row-level security policies **after every migration that adds a tenant table**:
-
-   ```sh
-   psql "<owner url>" -f apps/api/prisma/policies/tenant-rls.sql
-   ```
-
-   The file is idempotent. The tenant isolation spec fails if a table was forgotten.
-5. The API's `DATABASE_URL` is the **`platform_app`** URL. Never run the API as the owner:
-   owners bypass RLS and silently disable the second isolation layer.
+   It applies the migrations (including the permission catalogue), creates the `platform_app`
+   runtime role with the password from `APP_DATABASE_URL`, revokes the Supabase Data API roles
+   (`supabase-lockdown.sql`) and applies the row-level security policies.
+3. `DATABASE_URL` is the **owner** URL (migrations only). The API connects with
+   `APP_DATABASE_URL`, the `platform_app` URL. Never run the API as the owner: owners bypass
+   RLS and silently disable the second isolation layer.
+4. `npm start` prepares that database and runs the local app against it. It applies pending migrations each time: never point it at production casually.
 
 ## 2. Configuration
 
@@ -40,7 +28,8 @@ See `apps/api/.env.example`. Production essentials:
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | `platform_app` pooler URL |
+| `DATABASE_URL` | Owner pooler URL, used by migrations |
+| `APP_DATABASE_URL` | `platform_app` pooler URL, used by the API |
 | `JWT_ACCESS_SECRET` | ≥ 32 chars; also derives the MFA encryption key and (unless set) the badge key |
 | `BADGE_SIGNING_SECRET` | Set explicitly in production; rotating it invalidates all issued badges |
 | `WEB_APP_URL`, `CORS_ORIGINS` | The public web origin |
@@ -48,12 +37,17 @@ See `apps/api/.env.example`. Production essentials:
 | `REDIS_URL` | Enables durable queued e-mail and export jobs; without it both run in-process |
 | `JOBS_WORKER_ENABLED` | `false` on API-only instances when a separate worker runs |
 | `EMAIL_PROVIDER`, `EMAIL_FROM` | **Only the console adapter is implemented today**: nothing is sent externally until a provider adapter is added (`17-implementation-status.md`) |
-| `STORAGE_PROVIDER` | `local` (default) writes uploads to `LOCAL_STORAGE_DIR` and serves them at `PUBLIC_API_URL/static`. Single-server only: a multi-instance deployment must move to an object store. `console` only logs. `s3` has no adapter yet and falls back to console |
+| `STORAGE_PROVIDER` | `local` (default) writes uploads to `LOCAL_STORAGE_DIR` and serves them at `PUBLIC_API_URL/static`. Single-server only: a multi-instance deployment must move to an object store. `console` only logs. `s3` writes to an S3-compatible bucket, including Supabase Storage: see below |
 | `LOCAL_STORAGE_DIR` | Directory for the local provider, resolved from the API working directory. Mount a persistent volume here |
 | `PUBLIC_API_URL` | The origin the browser uses to fetch uploaded files; must be reachable and match the API's public address |
 | `S3_*` | Reserved for the object-store adapter; unused today |
 | `RATE_LIMIT_DEFAULT_LIMIT`, `RATE_LIMIT_DEFAULT_WINDOW_SECONDS` | Fallback only; production routes carry explicit budgets |
 | `RATE_LIMIT_RETENTION_HOURS` | How long fixed-window counters are kept; default 48 |
+
+**Supabase Storage.** In the Supabase dashboard, open Storage > S3 access keys, create a key and put
+`S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `apps/api/.env`. Then run `npm run storage:supabase`:
+it creates the public `media` bucket, copies the local images there, rewrites their addresses in the
+database and sets the other `S3_*` variables. Local files are kept.
 
 Never put any of these in the web build: the browser only knows the API origin.
 
@@ -152,10 +146,27 @@ notes. Until this section has been run against the real host, Phase 7 stays "par
 - **Real e-mail / storage**: set `EMAIL_PROVIDER=resend` with `RESEND_API_KEY`, `STORAGE_PROVIDER=s3` with the `S3_*` variables and `S3_PUBLIC_BASE_URL`. Send a test registration and check the badge e-mail and a logo upload before the beta.
 - **Audit**: workspace → Audit log.
 
-## 9. Local development
+## Local development
 
-```sh
-npm run local:setup     # Docker Postgres + Redis, migrations, RLS, runtime role, apps/api/.env
-npm run dev             # API :4000, web :5173
-npm run local:reset     # wipe and rebuild the local database
-```
+Fill in the two database URLs in `apps/api/.env`, then run `npm start` (API :4000, web :5173).
+Supabase is the only database: there is no local PostgreSQL or SQLite mode. The tenant isolation,
+HTTP journey and browser specs need a separate, disposable PostgreSQL database: never point them
+at the Supabase project that holds real data.
+
+## Demo data
+
+`npm start -- --demo` adds fictitious organisations, staff accounts (`*.demo.test`), unlisted events in several states,
+registrations, check-ins, showcase, meetings, introductions and outcomes.
+The accounts use `DEMO_PASSWORD`, or `SEED_ADMIN_PASSWORD`. Never run it on real data.
+
+## Showing the app to people in the same room
+
+`npm run start:salle` is `npm start` opened to the network: it prints `http://<address>:5173`, which
+others on the same Wi-Fi open in their browser. E-mailed links use that address.
+
+- Allow Node to accept connections if macOS asks. Some Wi-Fi networks forbid devices from reaching
+  each other: use a phone hotspot then.
+- It is plain http, so browsers refuse the camera on other devices. Scan from this computer at
+  `http://localhost:5173`, or type the badge reference.
+- It is the development server, on the database of `apps/api/.env`: use it on a trusted network only,
+  and stop it afterwards.

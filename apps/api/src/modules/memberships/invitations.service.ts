@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { SYSTEM_ROLES } from '@event-platform/shared';
 import type {
   AcceptInvitationResponse,
   InvitationSummary,
@@ -45,6 +46,10 @@ export class InvitationsService {
     const token = generateOpaqueToken();
     const expiresAt = new Date(Date.now() + INVITATION_TTL_DAYS * 86_400_000);
 
+    // Identity lookup, outside the tenant transaction: it must not take a second connection
+    // while one is held (that deadlocks where there is only one).
+    const existingUser = await this.repository.findUserByEmail(input.email);
+
     const created = await this.tenantTransaction.withTenant(async (tx, tenant) => {
       const role = await this.repository.findRole(tx, tenant.organizationId, input.roleId);
 
@@ -65,8 +70,6 @@ export class InvitationsService {
         organizationCapabilities,
         role.permissions.map((entry) => entry.permission.key),
       );
-
-      const existingUser = await this.repository.findUserByEmail(input.email);
 
       if (existingUser) {
         const membership = await this.repository.findMembershipForUser(
@@ -113,7 +116,7 @@ export class InvitationsService {
       metadata: { email: created.email, role: created.role.key },
     });
 
-    const url = `${this.config.get('WEB_APP_URL', { infer: true })}/accept-invitation?token=${token}`;
+    const url = `${this.config.get('WEB_APP_URL', { infer: true })}/invitation?token=${token}`;
 
     await this.email.send({
       to: created.email,
@@ -170,14 +173,17 @@ export class InvitationsService {
         userId,
       );
 
-      if (existing) {
+      // An agent may be invited again, to another event; anyone else is already in.
+      const addsAnEvent = invitation.eventId !== null && existing?.role.key === SYSTEM_ROLES.checkInStaff;
+
+      if (existing && !addsAnEvent) {
         throw AppException.conflict(
           'member_exists',
           'You are already a member of this workspace.',
         );
       }
 
-      return invitation;
+      return { ...invitation, memberId: existing?.id ?? null };
     });
 
     return this.tenantTransaction.withOrganizationScope(located.organizationId, async (tx) => {
@@ -187,11 +193,21 @@ export class InvitationsService {
         throw invalidInvitation();
       }
 
-      await this.repository.createMembership(tx, {
-        organizationId: located.organizationId,
-        userId,
-        roleId: located.roleId,
-      });
+      const memberId =
+        located.memberId ??
+        (await this.repository.createMembership(tx, {
+          organizationId: located.organizationId,
+          userId,
+          roleId: located.roleId,
+        })).id;
+
+      if (located.eventId) {
+        await this.repository.assignToEvent(tx, {
+          organizationId: located.organizationId,
+          eventId: located.eventId,
+          memberId,
+        });
+      }
 
       const organization = await tx.organization.findUnique({
         where: { id: located.organizationId },

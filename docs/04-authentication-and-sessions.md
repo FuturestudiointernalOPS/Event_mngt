@@ -137,6 +137,7 @@ the limitation is stated in the UI.
 | POST | `/api/v1/auth/refresh` | Rotates refresh, returns access token |
 | POST | `/api/v1/auth/logout` | Revokes current session |
 | GET | `/api/v1/auth/me` | Current user + memberships |
+| POST | `/api/v1/auth/resend-verification` | Always 202; sends a new link only to an unverified account |
 | POST | `/api/v1/auth/forgot-password` | Always 202, never reveals existence |
 | POST | `/api/v1/auth/reset-password` | Single-use token |
 | GET | `/api/v1/auth/sessions` | List active sessions |

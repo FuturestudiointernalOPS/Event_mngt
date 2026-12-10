@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DEFAULT_ORGANIZATION_MODULE_KEYS } from '@event-platform/shared';
 import type { TenantPrismaClient } from '../../database/tenant-transaction.service';
 import { Prisma, type EventModule as EventModuleRow } from '../../database/prisma-client';
 
@@ -12,6 +13,23 @@ import { Prisma, type EventModule as EventModuleRow } from '../../database/prism
  */
 @Injectable()
 export class ModuleRegistryRepository {
+  async organizationModuleKeys(tx: TenantPrismaClient, organizationId: string): Promise<string[] | null> {
+    const row = await tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { moduleKeys: true },
+    });
+    if (!row) return null;
+    return Array.isArray(row.moduleKeys) ? (row.moduleKeys as string[]) : [...DEFAULT_ORGANIZATION_MODULE_KEYS];
+  }
+
+  async saveOrganizationModuleKeys(tx: TenantPrismaClient, organizationId: string, keys: string[]): Promise<void> {
+    await tx.organization.update({ where: { id: organizationId }, data: { moduleKeys: keys } });
+  }
+
+  organizationEventIds(tx: TenantPrismaClient, organizationId: string): Promise<Array<{ id: string }>> {
+    return tx.event.findMany({ where: { organizationId }, select: { id: true } });
+  }
+
   eventExists(
     tx: TenantPrismaClient,
     organizationId: string,

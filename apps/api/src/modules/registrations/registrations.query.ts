@@ -11,7 +11,12 @@ export function buildListWhere(
   organizationId: string,
   eventId: string,
 ): Prisma.RegistrationWhereInput {
-  const where: Prisma.RegistrationWhereInput = { organizationId, eventId };
+  // Rows anonymised by retention only serve the figures: there is nobody left to list.
+  const where: Prisma.RegistrationWhereInput = {
+    organizationId,
+    eventId,
+    NOT: { person: { email: { endsWith: '@erased.invalid' } } },
+  };
 
   if (query.status) {
     where.status = query.status;

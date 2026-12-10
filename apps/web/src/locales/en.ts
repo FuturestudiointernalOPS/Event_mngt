@@ -1,4 +1,16 @@
 import { enFeatures } from './en.features';
+import { enUx } from './en.ux';
+import { enUsers } from './en.users';
+import { enImages } from './en.images';
+import { enSettings } from './en.settings';
+import { enDashboard } from './en.dashboard';
+import { enForms } from './en.forms';
+import { enPlatform } from './en.platform';
+import { enAccount } from './en.account';
+import { enStaff } from './en.staff';
+import { enEventTools } from './en.event-tools';
+import { enRegistrations } from './en.registrations';
+import { enSite } from './en.site';
 export const en = {
   'app.name': 'Event Platform',
   'common.loading': 'Loading…',
@@ -13,19 +25,24 @@ export const en = {
 
   'nav.dashboard': 'Dashboard',
   'nav.events': 'Events',
-  'nav.team': 'Team',
-  'nav.branding': 'Branding',
-  'nav.access': 'Access',
+  'nav.team': 'My team',
+  'nav.branding': 'Logo & colours',
+  'nav.access': 'Member rights',
   'nav.reports': 'Reports',
   'nav.signOut': 'Sign out',
   'nav.backToSite': 'Back to public site',
 
+  'auth.resend': 'Resend the verification email',
+  'auth.resendSent': 'If an account is waiting for confirmation at this address, a new email has been sent.',
   'auth.title': 'Sign in',
   'auth.registerTitle': 'Create an account',
   'auth.email': 'Email address',
   'auth.password': 'Password',
-  'auth.displayName': 'Full name',
+  'auth.displayName': 'First and last name',
   'auth.signIn': 'Sign in',
+  'auth.alreadyIn': 'You are signed in as {email}.',
+  'auth.continue': 'Continue',
+  'auth.switch': 'Use another account',
   'auth.signingIn': 'Signing in…',
   'auth.createAccount': 'Create account',
   'auth.needAccount': 'Need an account?',
@@ -36,6 +53,8 @@ export const en = {
   'workspace.dashboard.title': 'Workspace',
   'workspace.dashboard.subtitle': 'Your organisation, events and reports in one place.',
   'workspace.onboarding': 'Finish setting up your workspace',
+  'workspace.unavailable': 'This workspace could not be opened. Check the address or your account.',
+  'workspace.leave': 'Back to the home page',
   'workspace.branding.title': 'Branding',
   'workspace.branding.subtitle':
     'These values are applied across your workspace, public pages and badges.',
@@ -108,6 +127,18 @@ export const en = {
   'notFound.title': 'Page not found',
   'notFound.body': 'The page you are looking for does not exist.',
   ...enFeatures,
+  ...enDashboard,
+  ...enSettings,
+  ...enImages,
+  ...enUx,
+  ...enUsers,
+  ...enForms,
+  ...enPlatform,
+  ...enSite,
+  ...enAccount,
+  ...enStaff,
+  ...enEventTools,
+  ...enRegistrations,
 } as const;
 
 export type TranslationKey = keyof typeof en;

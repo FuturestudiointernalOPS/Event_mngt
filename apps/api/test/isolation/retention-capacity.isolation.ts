@@ -45,7 +45,7 @@ describe.skipIf(!isolationEnabled)('retention and capacity', () => {
     eventId = (created.body.data as { id: string }).id;
     eventSlug = (created.body.data as { slug: string }).slug;
     await staff('PATCH', `${ws()}/events/${eventId}/modules`, {
-      modules: [{ key: 'registration', enabled: true, settings: { approvalMode: 'manual' } }],
+      modules: [{ key: 'registration', enabled: true }],
     });
     await staff('POST', `${ws()}/events/${eventId}/categories`, { name: 'Visitor', key: 'visitor', capacity: 2 });
     await staff('POST', `${ws()}/events/${eventId}/consent-documents`, { key: 'privacy', title: 'Privacy', body: 'We keep your data.', required: true });

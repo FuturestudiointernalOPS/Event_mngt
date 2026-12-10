@@ -29,6 +29,8 @@ import { ConsentModule } from './modules/consent/consent.module';
 import { EventsModule } from './modules/events/events.module';
 import { HealthModule } from './modules/health/health.module';
 import { IntroductionsModule } from './modules/introductions/introductions.module';
+import { OutcomesModule } from './modules/outcomes/outcomes.module';
+import { WallModule } from './modules/wall/wall.module';
 import { MeetingsModule } from './modules/meetings/meetings.module';
 import { MembershipsModule } from './modules/memberships/memberships.module';
 import { ModuleRegistryModule } from './modules/module-registry/module-registry.module';
@@ -40,6 +42,7 @@ import { PlatformModule } from './modules/platform/platform.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { RegistrationFormsModule } from './modules/registration-forms/registration-forms.module';
 import { RegistrationsModule } from './modules/registrations/registrations.module';
+import { VisitsModule } from './modules/visits/visits.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 
@@ -86,10 +89,13 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     BadgesModule,
     CheckInModule,
     RegistrationsModule,
+    VisitsModule,
     ProfilesModule,
     ParticipantPortalModule,
     ParticipantsModule,
     IntroductionsModule,
+    OutcomesModule,
+    WallModule,
     MeetingsModule,
     ReportsModule,
     PlatformModule,

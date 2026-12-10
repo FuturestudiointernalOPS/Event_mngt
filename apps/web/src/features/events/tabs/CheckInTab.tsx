@@ -1,7 +1,8 @@
+import { paths } from '@/lib/paths';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { Button } from '@/components/ui/button';
+import { LinkButton } from '@/components/ui/button';
 import { Section, Stat } from '@/components/ui/section';
 import { LoadingState } from '@/components/ui/states';
 import { staffOpsApi } from '@/services/staff-ops.api';
@@ -15,7 +16,7 @@ import type { EventOutletContext } from '../pages/EventLayout';
  * cadence, which keeps the two numbers consistent with each other.
  */
 export default function CheckInTab(): JSX.Element {
-  const { slug, eventId, can } = useOutletContext<EventOutletContext>();
+  const { slug, eventId, event, can } = useOutletContext<EventOutletContext>();
   const { t } = useI18n();
   const attendance = useQuery({
     queryKey: ['checkin-summary', slug, eventId],
@@ -44,9 +45,9 @@ export default function CheckInTab(): JSX.Element {
       </div>
       <Section
         title={t('reports.byCategory')}
-        actions={can('check_in.operate') ? <Link to={`/staff/${slug}/${eventId}/check-in`}><Button size="sm">{t('checkin.openScanner')}</Button></Link> : null}
+        actions={can('check_in.operate') ? <LinkButton to={paths.scanner(slug, event.slug)} size="sm">{t('checkin.openScanner')}</LinkButton> : null}
       >
-        <ul className="divide-y divide-brand-primary/10 text-sm">
+        <ul className="divide-y divide-line text-sm">
           {attendance.data.byCategory.map((category) => (
             <li key={category.key} className="flex justify-between py-2">
               <span>{category.name}</span>

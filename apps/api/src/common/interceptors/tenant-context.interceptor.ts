@@ -49,6 +49,8 @@ export class TenantContextInterceptor implements NestInterceptor {
       membershipId: tenant.membershipId,
       capabilities: tenant.capabilities,
       permissions: tenant.permissions,
+      support: tenant.support,
+      eventIds: tenant.eventScope?.map((event) => event.id),
       requestId: request.requestId,
       ipAddress: request.ip,
     };

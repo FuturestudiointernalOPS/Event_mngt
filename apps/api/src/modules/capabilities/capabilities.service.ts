@@ -13,10 +13,12 @@ import { AuditService } from '../../common/audit/audit.service';
 import { TenantContextService } from '../../database/tenant-context.service';
 import { TenantTransactionService } from '../../database/tenant-transaction.service';
 import { CapabilitiesRepository } from './capabilities.repository';
+import { SUPPORT_ROLE_KEY, toSupportAccess } from '../../common/access/support-access';
 import {
   toCapabilityCatalogue,
   toMemberCapabilitiesView,
   toOrganizationCapabilitiesView,
+  toSupportCapabilitiesView,
 } from './capabilities.mapper';
 import {
   assertAdministratorRemains,
@@ -67,7 +69,29 @@ export class CapabilitiesService {
   /** The caller's own effective capabilities; no capability is required to read it. */
   getSelfCapabilities(): Promise<MemberCapabilitiesView> {
     const tenant = this.tenantContext.getOrThrow();
+    if (tenant.support) {
+      return this.getSupportCapabilities();
+    }
     return this.getMemberCapabilities(tenant.membershipId);
+  }
+
+  /** A platform administrator in support mode has no member row: describe the access they hold. */
+  private getSupportCapabilities(): Promise<MemberCapabilitiesView> {
+    return this.tenantTransaction.withTenant(async (tx, tenant) => {
+      const [user, organizationCapabilities] = await Promise.all([
+        this.repository.findUserSummary(tx, tenant.userId),
+        this.repository.listOrganizationCapabilityKeys(tx, tenant.organizationId),
+      ]);
+      if (!user) {
+        throw AppException.notFound('not_found', 'Account not found.');
+      }
+
+      const access = toSupportAccess(tenant.organizationId, organizationCapabilities);
+      return toSupportCapabilitiesView(user, access, {
+        key: SUPPORT_ROLE_KEY,
+        name: 'Platform support',
+      });
+    });
   }
 
   getWorkspaceOrganizationCapabilities(): Promise<OrganizationCapabilitiesView> {

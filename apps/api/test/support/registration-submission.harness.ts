@@ -45,6 +45,8 @@ export const TARGET: PublicEventTarget = {
   visibility: EventVisibility.PUBLIC,
   registrationOpensAt: null,
   registrationClosesAt: null,
+  format: 'IN_PERSON',
+  meetingUrl: null,
 };
 
 function personRow(overrides: Partial<Person> = {}): Person {
@@ -191,7 +193,7 @@ export function createSubmissionHarness(options: HarnessOptions = {}) {
 
   const modules = {
     requireEnabledSettings: async () =>
-      options.settings ?? { approvalMode: 'manual', duplicatePolicy: 'warn' },
+      options.settings ?? { duplicatePolicy: 'warn' },
   } as unknown as ModuleRegistryService;
 
   const events = {

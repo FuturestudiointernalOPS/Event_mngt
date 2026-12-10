@@ -17,6 +17,7 @@ import type {
 export type RegistrationWithPerson = Registration & {
   person: Person;
   category: ParticipantCategory | null;
+  answers?: RegistrationAnswer[];
 };
 
 export type RegistrationDetailRow = RegistrationWithPerson & {
@@ -50,16 +51,18 @@ export function toSummary(row: RegistrationWithPerson): RegistrationSummary {
     category: row.category
       ? { key: row.category.key, name: row.category.name }
       : null,
+    ...(row.answers ? { answers: toAnswers(row.answers) } : {}),
   };
+}
+
+function toAnswers(rows: RegistrationAnswer[]): RegistrationDetail['answers'] {
+  return rows.map((answer) => ({ fieldKey: answer.fieldKey, value: answer.value as RegistrationAnswerValue }));
 }
 
 export function toDetail(row: RegistrationDetailRow): RegistrationDetail {
   return {
     ...toSummary(row),
-    answers: row.answers.map((answer) => ({
-      fieldKey: answer.fieldKey,
-      value: answer.value as RegistrationAnswerValue,
-    })),
+    answers: toAnswers(row.answers),
     consents: row.consents.map((consent) => ({
       key: consent.documentKey,
       version: consent.documentVersion,

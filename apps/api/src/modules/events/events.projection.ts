@@ -1,6 +1,7 @@
-import { Branding, DEFAULT_BRANDING, Locale } from '@event-platform/shared';
+import { type BadgeDesign, Branding, DEFAULT_BRANDING, Locale } from '@event-platform/shared';
 import { toBranding, toLocale } from '../../common/utils/branding';
 import { EventStatus, EventVisibility, Prisma } from '../../database/prisma-client';
+import { toBadgeDesign } from './events.mapper';
 
 /**
  * The public event read model.
@@ -32,6 +33,8 @@ export const PUBLIC_EVENT_CONTEXT_SELECT = {
   venueName: true,
   venueAddress: true,
   bannerUrl: true,
+  badgeDesign: true,
+  modules: { where: { moduleKey: 'showcase', enabled: true }, select: { moduleKey: true } },
   brandPrimaryColor: true,
   brandSecondaryColor: true,
   brandAccentColor: true,
@@ -62,6 +65,9 @@ export interface PublicEventContext {
     venueName: string | null;
     venueAddress: string | null;
     bannerUrl: string | null;
+    /** The public showcase page only exists when this module is on. */
+    showcaseEnabled: boolean;
+    badgeDesign: BadgeDesign | null;
   };
   organization: { slug: string; name: string };
   branding: Branding;
@@ -96,6 +102,8 @@ export function toPublicContext(row: PublicEventContextRow): PublicEventContext 
       venueName: row.venueName,
       venueAddress: row.venueAddress,
       bannerUrl: row.bannerUrl,
+      showcaseEnabled: row.modules.length > 0,
+      badgeDesign: toBadgeDesign(row.badgeDesign),
     },
     organization: {
       slug: row.organization.slug,

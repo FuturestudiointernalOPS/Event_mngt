@@ -1,5 +1,17 @@
 import type { TranslationKey } from './en';
+import { frUx } from './fr.ux';
+import { frUsers } from './fr.users';
 import { frFeatures } from './fr.features';
+import { frImages } from './fr.images';
+import { frSettings } from './fr.settings';
+import { frDashboard } from './fr.dashboard';
+import { frForms } from './fr.forms';
+import { frPlatform } from './fr.platform';
+import { frAccount } from './fr.account';
+import { frStaff } from './fr.staff';
+import { frEventTools } from './fr.event-tools';
+import { frRegistrations } from './fr.registrations';
+import { frSite } from './fr.site';
 
 export const fr: Record<TranslationKey, string> = {
   'app.name': 'Plateforme Événementielle',
@@ -15,19 +27,24 @@ export const fr: Record<TranslationKey, string> = {
 
   'nav.dashboard': 'Tableau de bord',
   'nav.events': 'Événements',
-  'nav.team': 'Équipe',
-  'nav.branding': 'Identité visuelle',
-  'nav.access': 'Accès',
+  'nav.team': 'Mon équipe',
+  'nav.branding': 'Logo et couleurs',
+  'nav.access': 'Droits des membres',
   'nav.reports': 'Rapports',
   'nav.signOut': 'Déconnexion',
   'nav.backToSite': 'Retour au site public',
 
   'auth.title': 'Connexion',
+  'auth.resend': 'Renvoyer l’e-mail de vérification',
+  'auth.resendSent': 'Si un compte attend sa confirmation pour cette adresse, un nouvel e-mail vient d’être envoyé.',
   'auth.registerTitle': 'Créer un compte',
   'auth.email': 'Adresse e-mail',
   'auth.password': 'Mot de passe',
-  'auth.displayName': 'Nom complet',
+  'auth.displayName': 'Prénom et nom',
   'auth.signIn': 'Se connecter',
+  'auth.alreadyIn': 'Vous êtes connecté avec {email}.',
+  'auth.continue': 'Continuer',
+  'auth.switch': 'Changer de compte',
   'auth.signingIn': 'Connexion…',
   'auth.createAccount': 'Créer un compte',
   'auth.needAccount': 'Besoin d’un compte ?',
@@ -40,6 +57,8 @@ export const fr: Record<TranslationKey, string> = {
   'workspace.dashboard.subtitle':
     'Votre organisation, vos événements et vos rapports au même endroit.',
   'workspace.onboarding': 'Terminez la configuration de votre espace',
+  'workspace.unavailable': 'Impossible d’ouvrir cet espace. Vérifiez l’adresse ou votre compte.',
+  'workspace.leave': 'Revenir à l’accueil',
   'workspace.branding.title': 'Identité visuelle',
   'workspace.branding.subtitle':
     'Ces valeurs s’appliquent à votre espace, aux pages publiques et aux badges.',
@@ -115,4 +134,16 @@ export const fr: Record<TranslationKey, string> = {
   'notFound.title': 'Page introuvable',
   'notFound.body': 'La page que vous cherchez n’existe pas.',
   ...frFeatures,
+  ...frDashboard,
+  ...frSettings,
+  ...frImages,
+  ...frUx,
+  ...frUsers,
+  ...frForms,
+  ...frPlatform,
+  ...frSite,
+  ...frAccount,
+  ...frStaff,
+  ...frEventTools,
+  ...frRegistrations,
 };

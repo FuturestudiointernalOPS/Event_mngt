@@ -1,16 +1,21 @@
+import { paths } from '@/lib/paths';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CAPABILITY_KEYS } from '@event-platform/shared';
-import { BrandLogo } from '@/components/branding/BrandLogo';
+import { PageTransition } from '@/components/ui/PageTransition';
 import { ThemeProvider } from '@/components/branding/ThemeProvider';
-import { Button } from '@/components/ui/button';
+import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { StaffHomePage } from '@/features/check-in/pages/StaffHomePage';
+import { Button, LinkButton } from '@/components/ui/button';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { cn } from '@/lib/cn';
 import { queryKeys } from '@/lib/query-keys';
 import { authApi } from '@/services/auth.api';
 import { capabilitiesApi } from '@/features/capabilities/capabilities.api';
 import { workspacesApi } from '@/services/workspaces.api';
+import { useSessionStore } from '@/stores/session.store';
 import type { WorkspaceContext } from '@event-platform/shared';
 
 export interface WorkspaceOutletContext {
@@ -27,7 +32,12 @@ export interface WorkspaceOutletContext {
 export function WorkspaceShell(): JSX.Element {
   const { slug = '' } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { t, locale, setLocale } = useI18n();
+  const { pathname } = useLocation();
+  // Animate between sections (and between events), not between the tabs of one section.
+  const segments = pathname.split('/');
+  const sectionKey = segments.slice(0, segments[3] === 'evenements' ? 5 : 4).join('/');
+  const { t } = useI18n();
+  const isPlatformAdmin = useSessionStore((state) => state.user?.isPlatformAdmin === true);
 
   const contextQuery = useQuery({
     queryKey: queryKeys.workspaceContext(slug),
@@ -45,7 +55,8 @@ export function WorkspaceShell(): JSX.Element {
 
   const logout = useMutation({
     mutationFn: () => authApi.logout(),
-    onSuccess: () => navigate('/login', { replace: true }),
+    meta: { silent: true },
+    onSuccess: () => navigate(paths.login, { replace: true }),
   });
 
   if (contextQuery.isLoading || capabilitiesQuery.isLoading) {
@@ -54,13 +65,14 @@ export function WorkspaceShell(): JSX.Element {
 
   if (contextQuery.isError || !contextQuery.data) {
     return (
-      <div className="mx-auto max-w-xl p-8">
+      <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
         <ErrorState
           title={t('common.error')}
-          message={t('workspace.onboarding')}
+          message={t('workspace.unavailable')}
           onRetry={() => void contextQuery.refetch()}
           retryLabel={t('common.retry')}
         />
+        <LinkButton to={paths.home} variant="outline">{t('workspace.leave')}</LinkButton>
       </div>
     );
   }
@@ -78,47 +90,47 @@ export function WorkspaceShell(): JSX.Element {
     );
   }
 
+  // A platform administrator manages the platform, not organisations: no member seat, no workspace.
+  if (capabilitiesQuery.data.member?.roleKey === 'platform_support') {
+    return <Navigate to={paths.platform} replace />;
+  }
+
   const context = contextQuery.data;
   const capabilities = capabilitiesQuery.data.effectiveCapabilities;
   const can = (capabilityKey: string): boolean => capabilities.includes(capabilityKey);
 
+  // A check-in agent has nothing to manage: only their events and the scanner.
+  if (capabilitiesQuery.data.member?.roleKey === 'checkin_staff') {
+    return (
+      <ThemeProvider value={{ organization: context.organization, branding: context.branding }}>
+        <StaffHomePage slug={slug} organization={context.organization.name} onSignOut={() => logout.mutate()} />
+      </ThemeProvider>
+    );
+  }
+
   const navigation = [
-    { to: `/workspace/${slug}`, label: t('nav.dashboard'), end: true, visible: true },
+    { to: paths.workspace(slug), label: t('nav.dashboard'),
+      icon: 'dashboard' as const, end: true, visible: true },
     {
-      to: `/workspace/${slug}/events`,
+      to: paths.events(slug),
       label: t('nav.events'),
+      icon: 'events' as const,
       end: false,
       visible: can(CAPABILITY_KEYS.eventsView),
     },
     {
-      to: `/workspace/${slug}/team`,
-      label: t('nav.team'),
+      to: paths.settings(slug),
+      label: t('nav.settings'),
+      icon: 'settings' as const,
       end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewMembers),
+      visible: true,
     },
     {
-      to: `/workspace/${slug}/settings/branding`,
-      label: t('nav.branding'),
+      to: paths.help(slug),
+      label: t('help.title'),
+      icon: 'help' as const,
       end: false,
-      visible: can(CAPABILITY_KEYS.organizationManageBranding),
-    },
-    {
-      to: `/workspace/${slug}/settings/access`,
-      label: t('nav.access'),
-      end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewMembers),
-    },
-    {
-      to: `/workspace/${slug}/settings/retention`,
-      label: t('nav.retention'),
-      end: false,
-      visible: can(CAPABILITY_KEYS.registrationsErase),
-    },
-    {
-      to: `/workspace/${slug}/audit`,
-      label: t('nav.audit'),
-      end: false,
-      visible: can(CAPABILITY_KEYS.organizationViewAuditLog),
+      visible: true,
     },
   ].filter((item) => item.visible);
 
@@ -126,67 +138,25 @@ export function WorkspaceShell(): JSX.Element {
     <ThemeProvider
       value={{ organization: context.organization, branding: context.branding }}
     >
-      <div className="min-h-screen bg-brand-background">
-        <header className="border-b border-brand-primary/10 bg-brand-surface">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <BrandLogo />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="sr-only" htmlFor="locale-switcher">
-                Langue
-              </label>
-              <select
-                id="locale-switcher"
-                value={locale}
-                onChange={(event) => setLocale(event.target.value === 'en' ? 'en' : 'fr')}
-                className="rounded-brand border border-brand-primary/20 bg-white px-2 py-1 text-sm"
-              >
-                <option value="fr">FR</option>
-                <option value="en">EN</option>
-              </select>
-
-              <Link to="/account/security" className="text-sm underline">{t('nav.security')}</Link>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => logout.mutate()}
-                disabled={logout.isPending}
-              >
-                {t('nav.signOut')}
-              </Button>
-            </div>
+      <div className="min-h-screen bg-brand-background md:flex">
+        <WorkspaceSidebar
+          organizationName={context.organization.name}
+          items={navigation}
+          platformLabel={isPlatformAdmin ? t('plat.platformLink') : undefined}
+        />
+        <div className="min-w-0 flex-1">
+          {/* Preferences and sign-out stay at the top right. */}
+          <div className="flex items-center justify-end gap-2 px-4 pt-4 md:px-8">
+            <LanguageSwitcher />
+            <ThemeToggle />
+            <Button variant="ghost" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending}>
+              {t('nav.signOut')}
+            </Button>
           </div>
-        </header>
-
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:flex-row">
-          <nav aria-label="Workspace" className="md:w-56 md:shrink-0">
-            <ul className="flex gap-1 overflow-x-auto md:flex-col">
-              {navigation.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      cn(
-                        'block whitespace-nowrap rounded-brand px-3 py-2 text-sm font-medium',
-                        isActive
-                          ? 'bg-brand-primary text-white'
-                          : 'text-brand-text/80 hover:bg-brand-surface',
-                      )
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <main className="min-w-0 flex-1">
-            <Outlet context={{ context, capabilities, can } satisfies WorkspaceOutletContext} />
+          <main className="mx-auto max-w-6xl px-4 py-6 md:px-8">
+            <PageTransition routeKey={sectionKey}>
+              <Outlet context={{ context, capabilities, can } satisfies WorkspaceOutletContext} />
+            </PageTransition>
           </main>
         </div>
       </div>

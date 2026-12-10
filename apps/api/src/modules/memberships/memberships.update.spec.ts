@@ -57,7 +57,9 @@ function setup(
     countOtherAdministrators: vi.fn().mockResolvedValue(options.otherAdministrators ?? 1),
     updateRole: vi.fn().mockResolvedValue(undefined),
     updateStatus: vi.fn().mockResolvedValue(undefined),
+    removeMember: vi.fn().mockResolvedValue(undefined),
   } as unknown as MembershipsRepository;
+  const staff = { clearAssignments: vi.fn(), revokeInvitationsFor: vi.fn() };
   const tenantContext = { getOrThrow: () => tenant };
   const audit = { record: vi.fn().mockResolvedValue(undefined) };
 
@@ -67,8 +69,10 @@ function setup(
       tenantContext as never,
       repository,
       audit as never,
+      staff as never,
     ),
     repository,
+    staff,
     audit,
   };
 }

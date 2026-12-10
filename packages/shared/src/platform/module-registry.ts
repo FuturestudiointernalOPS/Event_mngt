@@ -28,10 +28,16 @@ export interface ModuleDefinition {
 
 const noSettings = z.object({});
 
+/**
+ * Granted to every organisation until a platform administrator chooses otherwise: publishing
+ * an event with its registration link, and checking people in at the door.
+ */
+export const DEFAULT_ORGANIZATION_MODULE_KEYS = ['publishing', 'registration', 'checkin'];
+
 export const MODULE_REGISTRY: ModuleDefinition[] = [
   {
     key: 'core',
-    name: 'Event core',
+    name: 'Event creation and management',
     summary: 'Event identity, dates, venue, lifecycle and visibility.',
     priority: 'core',
     dependsOn: [],
@@ -42,7 +48,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'publishing',
-    name: 'Publishing & discovery',
+    name: 'Public event page',
     summary: 'Public event page, shareable link, listing and search.',
     priority: 'p0',
     dependsOn: ['core'],
@@ -56,22 +62,21 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'registration',
-    name: 'Registration & badges',
-    summary: 'Event-specific categories, configurable forms, consent, approval and QR badges.',
+    name: 'Registration and badges',
+    summary: 'Event-specific categories, configurable forms, consent and QR badges.',
     priority: 'p0',
     dependsOn: ['core'],
     requiredCapabilities: [CAPABILITY_KEYS.registrationsManageForm],
     configurable: true,
     settingsSchema: z.object({
-      approvalMode: z.enum(['manual', 'automatic']).default('manual'),
       requiresConsent: z.boolean().default(true),
-      duplicatePolicy: z.enum(['warn', 'block']).default('warn'),
+      duplicatePolicy: z.enum(['warn', 'block']).default('block'),
     }),
-    defaults: { approvalMode: 'manual', requiresConsent: true, duplicatePolicy: 'warn' },
+    defaults: { requiresConsent: true, duplicatePolicy: 'block' },
   },
   {
     key: 'showcase',
-    name: 'Profiles & showcase',
+    name: 'Exhibited projects',
     summary: 'Participant, company and innovation listings with staff approval.',
     priority: 'p0',
     dependsOn: ['registration'],
@@ -85,7 +90,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'meetings',
-    name: 'Meetings & networking',
+    name: 'Meetings between participants',
     summary: 'Declared interests and availability, proposals, accept/decline and outcomes.',
     priority: 'p0',
     dependsOn: ['showcase'],
@@ -99,7 +104,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'introductions',
-    name: 'Introduction queue',
+    name: 'Contact requests',
     summary: 'Interest requests, staff assignment, decisions, status history and outcomes.',
     priority: 'p0',
     dependsOn: ['showcase'],
@@ -113,7 +118,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'checkin',
-    name: 'Check-in',
+    name: 'QR code entry',
     summary: 'QR scanning, duplicate detection, attendance and offline synchronisation.',
     priority: 'p0',
     dependsOn: ['registration'],
@@ -132,7 +137,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'reporting',
-    name: 'Dashboards & reports',
+    name: 'Dashboards and statistics',
     summary: 'Live counts, event and organisation dashboards, exports and edition comparison.',
     priority: 'p0',
     dependsOn: ['core'],
@@ -143,7 +148,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'agenda',
-    name: 'Agenda & sessions',
+    name: 'Programme and sessions',
     summary: 'Schedule, rooms, speakers, reminders and session information.',
     priority: 'p1',
     dependsOn: ['core'],
@@ -157,7 +162,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'surveys',
-    name: 'Surveys & follow-up',
+    name: 'Surveys and follow-up',
     summary: 'Post-event feedback forms and outcome tracking at defined intervals.',
     priority: 'p1',
     dependsOn: ['registration'],
@@ -170,7 +175,7 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
   },
   {
     key: 'sponsors',
-    name: 'Sponsor portal',
+    name: 'Sponsor area',
     summary: 'Sponsor visibility, agreed engagement information and reporting.',
     priority: 'p2',
     dependsOn: ['core'],

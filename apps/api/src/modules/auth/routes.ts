@@ -1,4 +1,5 @@
 import type { RouteDefinition } from '../../common/routes/route-definition';
+import { AccountProfileController } from './account-profile.controller';
 import { AuthController } from './auth.controller';
 import { MfaController } from './mfa.controller';
 
@@ -18,6 +19,12 @@ export const routes: RouteDefinition[] = [
     path: '/auth/verify-email',
     capability: null,
     handler: { controller: AuthController, method: 'verifyEmail' },
+  },
+  {
+    method: 'POST',
+    path: '/auth/resend-verification',
+    capability: null,
+    handler: { controller: AuthController, method: 'resendVerification' },
   },
   {
     method: 'POST',
@@ -54,6 +61,18 @@ export const routes: RouteDefinition[] = [
     path: '/auth/me',
     capability: null,
     handler: { controller: AuthController, method: 'me' },
+  },
+  {
+    method: 'GET',
+    path: '/auth/profile',
+    capability: null,
+    handler: { controller: AccountProfileController, method: 'read' },
+  },
+  {
+    method: 'PUT',
+    path: '/auth/profile',
+    capability: null,
+    handler: { controller: AccountProfileController, method: 'save' },
   },
   {
     method: 'GET',

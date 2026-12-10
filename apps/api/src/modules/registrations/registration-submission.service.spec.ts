@@ -11,14 +11,13 @@ describe('registration submission', () => {
     const receipt = await service.submit('village-2026', input(), '203.0.113.9');
 
     expect(receipt.reference).toBe(created[0].reference);
-    expect(receipt.status).toBe('PENDING');
-    expect(receipt.requiresApproval).toBe(true);
-    expect(receipt.badgeIssued).toBe(false);
+    expect(receipt.status).toBe(RegistrationStatus.APPROVED);
+    expect(receipt.badgeIssued).toBe(true);
     expect(created[0]).toMatchObject({
       organizationId: 'org-1',
       eventId: 'event-1',
       personId: 'person-1',
-      status: RegistrationStatus.PENDING,
+      status: RegistrationStatus.APPROVED,
     });
     expect(created[0].answers).toEqual([
       { fieldId: 'field-1', fieldKey: 'motivation', value: 'Because' },
@@ -61,16 +60,15 @@ describe('registration submission', () => {
     expect(counters.personCreates).toBe(1);
   });
 
-  it('approves immediately and issues a badge in automatic mode', async () => {
+  it('confirms and badges at once, even on an event that used to ask for approval (regression)', async () => {
     const { service, created, counters } = createSubmissionHarness({
       existingPerson: person(),
-      settings: { approvalMode: 'automatic', duplicatePolicy: 'warn' },
+      settings: { approvalMode: 'manual', duplicatePolicy: 'warn' },
     });
 
     const receipt = await service.submit('village-2026', input(), null);
 
     expect(created[0].status).toBe(RegistrationStatus.APPROVED);
-    expect(receipt.requiresApproval).toBe(false);
     expect(receipt.badgeIssued).toBe(true);
     expect(counters.issueCalls).toBe(1);
     expect(counters.notifications).toBe(1);
@@ -107,7 +105,7 @@ describe('registration submission', () => {
     const { service, created } = createSubmissionHarness({
       existingPerson: person(),
       duplicate: { id: 'registration-0', reference: 'EP-ZZZZZZ' },
-      settings: { approvalMode: 'manual', duplicatePolicy: 'block' },
+      settings: { duplicatePolicy: 'block' },
     });
 
     await expect(service.submit('village-2026', input(), null)).rejects.toMatchObject({
@@ -121,7 +119,7 @@ describe('registration submission', () => {
     const { service } = createSubmissionHarness({
       existingPerson: person(),
       duplicate: { id: 'registration-0', reference: 'EP-ZZZZZZ' },
-      settings: { approvalMode: 'manual', duplicatePolicy: 'warn' },
+      settings: { duplicatePolicy: 'warn' },
     });
 
     const receipt = await service.submit('village-2026', input(), null);
@@ -179,3 +177,35 @@ function person() {
     updatedAt: new Date(),
   };
 }
+
+describe('meeting link of an online event', () => {
+  const link = 'https://meet.example.org/abc';
+
+  it('is given to someone who registers', async () => {
+    const { service } = createSubmissionHarness({ target: { ...TARGET, format: 'ONLINE', meetingUrl: link } });
+    await expect(service.submit('village-2026', input(), null)).resolves.toMatchObject({ meetingUrl: link });
+  });
+
+  it('is not given for an event held in person', async () => {
+    const { service } = createSubmissionHarness({ target: { ...TARGET, meetingUrl: link } });
+    expect((await service.submit('village-2026', input(), null)).meetingUrl).toBeUndefined();
+  });
+});
+
+describe('registration receipt badge', () => {
+  const automatic = { duplicatePolicy: 'warn' };
+
+  it('hands the badge code to someone registering for the first time', async () => {
+    const { service } = createSubmissionHarness({ existingPerson: null, settings: automatic });
+    const receipt = await service.submit('village-2026', input(), null);
+    expect(receipt.badgeCode).toMatch(/^ep-badge:/);
+  });
+
+  it('hands it over for a known address too, without any identifier of the registration', async () => {
+    const { service } = createSubmissionHarness({ existingPerson: person(), settings: automatic });
+    const receipt = await service.submit('village-2026', input(), null);
+    expect(receipt.badgeCode).toMatch(/^ep-badge:/);
+    // The participant space needs this id as well: it must never be in the public receipt.
+    expect(JSON.stringify(receipt)).not.toContain('registration-1');
+  });
+});

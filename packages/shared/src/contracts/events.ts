@@ -1,3 +1,4 @@
+import { badgeDesignSchema } from './badge-design';
 import { z } from 'zod';
 import { paginationQuerySchema, uuidSchema } from './common';
 import { brandColorSchema, slugSchema } from './workspace';
@@ -22,6 +23,14 @@ export type EventFormat = z.infer<typeof eventFormatSchema>;
 
 const isoDateTimeSchema = z.iso.datetime({ offset: true });
 
+/** Where an online event is joined. A bare "meet.google.com/…" is completed; '' removes it. */
+export const meetingUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((value) => (value && !/^[a-z][a-z0-9+.-]*:/i.test(value) ? `https://${value}` : value))
+  .refine((value) => value === '' || /^https?:\/\/[^\s.]+\.\S+$/i.test(value), 'Enter a web link, such as https://meet.google.com/abc-defg-hij');
+
 /**
  * Field definitions without defaults. Defaults belong to creation only: if they lived
  * here, `.partial()` would still apply them and a PATCH of `{ name }` would silently
@@ -38,6 +47,7 @@ const eventFieldsSchema = z.object({
     endsAt: isoDateTimeSchema,
     venueName: z.string().trim().max(180).optional(),
     venueAddress: z.string().trim().max(400).optional(),
+    meetingUrl: meetingUrlSchema.optional(),
     parentEventId: uuidSchema.optional(),
   });
 
@@ -71,7 +81,10 @@ export type BrandOverrides = z.infer<typeof brandOverridesSchema>;
 export const updateEventRequestSchema = eventFieldsSchema
   .partial()
   .omit({ parentEventId: true })
-  .extend({ brandOverrides: brandOverridesSchema.nullable().optional() });
+  .extend({
+    brandOverrides: brandOverridesSchema.nullable().optional(),
+    badgeDesign: badgeDesignSchema.nullable().optional(),
+  });
 
 export type UpdateEventRequest = z.infer<typeof updateEventRequestSchema>;
 
@@ -119,12 +132,14 @@ export const eventDetailSchema = eventSummarySchema.extend({
   description: z.string().nullable(),
   venueName: z.string().nullable(),
   venueAddress: z.string().nullable(),
+  meetingUrl: z.string().nullable(),
   parentEventId: uuidSchema.nullable(),
   registrationOpensAt: z.string().nullable(),
   registrationClosesAt: z.string().nullable(),
   enabledModules: z.array(z.string()),
   bannerUrl: z.string().nullable(),
   brandOverrides: brandOverridesSchema.nullable(),
+  badgeDesign: badgeDesignSchema.nullable(),
 });
 
 export type EventDetail = z.infer<typeof eventDetailSchema>;

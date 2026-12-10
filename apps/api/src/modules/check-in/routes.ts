@@ -17,6 +17,12 @@ export const routes: RouteDefinition[] = [
   },
   {
     method: 'GET',
+    path: '/workspaces/:slug/events/:eventId/check-ins/search',
+    capability: CAPABILITY_KEYS.checkInOperate,
+    handler: { controller: CheckInsController, method: 'search' },
+  },
+  {
+    method: 'GET',
     path: '/workspaces/:slug/events/:eventId/check-ins',
     capability: CAPABILITY_KEYS.checkInView,
     handler: { controller: CheckInsController, method: 'list' },

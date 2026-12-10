@@ -32,6 +32,7 @@ export interface CreateRegistrationData {
   reference: string;
   status: RegistrationStatus;
   answers: StoredAnswer[];
+  source?: RegistrationSource;
 }
 
 const DETAIL_INCLUDE = {
@@ -79,7 +80,8 @@ export class RegistrationsRepository {
     personId: string,
   ): Promise<{ id: string; reference: string } | null> {
     return tx.registration.findFirst({
-      where: { organizationId, eventId, personId },
+      // A cancelled registration does not count: that person may sign up again.
+      where: { organizationId, eventId, personId, status: { not: RegistrationStatus.CANCELLED } },
       select: { id: true, reference: true },
     });
   }
@@ -107,7 +109,7 @@ export class RegistrationsRepository {
         categoryId: data.categoryId,
         reference: data.reference,
         status: data.status,
-        source: RegistrationSource.PUBLIC,
+        source: data.source ?? RegistrationSource.PUBLIC,
         answers: {
           create: data.answers.map((answer) => ({
             organizationId: data.organizationId,
@@ -165,7 +167,7 @@ export class RegistrationsRepository {
         orderBy,
         skip,
         take,
-        include: { person: true, category: true },
+        include: { person: true, category: true, answers: { orderBy: { fieldKey: 'asc' } } },
       }),
       tx.registration.count({ where }),
     ]);
@@ -183,14 +185,6 @@ export class RegistrationsRepository {
     });
   }
 
-  /**
-   * Destroys the link between a person and reality, for every registration they hold in
-   * this organisation.
-   *
-   * The registration and check-in rows stay, so counts, reports and issued badges remain
-   * correct; answers, profile and listing content go, and the meetings or introductions that
-   * referenced the profile go with it (their foreign keys cascade from the profile).
-   */
   /**
    * Takes the category's row lock and reports whether a seat is left. The lock serialises
    * concurrent submissions for the same category, so two requests can never both take

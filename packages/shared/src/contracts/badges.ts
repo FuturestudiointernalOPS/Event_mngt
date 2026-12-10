@@ -82,3 +82,27 @@ export function parseParticipantCredential(
 
   return { organizationId, registrationId, token };
 }
+
+/** What staff learn about any badge of their organisation, whichever event it belongs to. */
+export const badgeLookupRequestSchema = z.object({ badgeCode: z.string().trim().min(1).max(512) });
+export type BadgeLookupRequest = z.infer<typeof badgeLookupRequestSchema>;
+
+export const badgeLookupSchema = z.object({
+  found: z.boolean(),
+  badge: z
+    .object({
+      reference: z.string(),
+      badgeStatus: z.string(),
+      registrationStatus: z.string(),
+      displayName: z.string(),
+      category: z.string().nullable(),
+      event: z.object({
+        id: z.string(),
+        name: z.string(),
+        startsAt: z.string(),
+        venueName: z.string().nullable(),
+      }),
+    })
+    .nullable(),
+});
+export type BadgeLookup = z.infer<typeof badgeLookupSchema>;

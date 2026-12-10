@@ -11,7 +11,7 @@ import {
   type TenantPrismaClient,
 } from '../../database/tenant-transaction.service';
 import { RegistrationStatus } from '../../database/prisma-client';
-import { createBadgeToken } from './badge.tokens';
+import { createBadgeToken, hashBadgeToken, tokenFromQrPayload } from './badge.tokens';
 import { toBadge } from './badges.mapper';
 import {
   BadgeNotifier,
@@ -201,6 +201,13 @@ export class BadgesService {
     });
 
     return this.noticeFor(created, token, registration);
+  }
+
+  /** True while this QR payload is still the valid badge of the registration. */
+  async isCurrentCode(tx: TenantPrismaClient, organizationId: string, registrationId: string, code: string): Promise<boolean> {
+    const badge = await this.repository.findBadge(tx, organizationId, registrationId);
+    const token = tokenFromQrPayload(code);
+    return badge?.status === 'ISSUED' && token !== null && badge.tokenHash === hashBadgeToken(token);
   }
 
   /** Sends the confirmation. A provider failure is logged, never thrown. */

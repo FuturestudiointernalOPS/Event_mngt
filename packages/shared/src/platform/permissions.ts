@@ -49,6 +49,7 @@ export const PERMISSIONS = {
   /** Platform-level only. Never granted to an organisation role. */
   platformOrganizations: 'platform:organizations',
   platformModules: 'platform:modules',
+  platformUsers: 'platform:users',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -157,7 +158,6 @@ const ROLE_TEMPLATE_DEFINITIONS: Array<Omit<SystemRoleTemplate, 'capabilities'>>
       PERMISSIONS.eventRead,
       PERMISSIONS.checkinRead,
       PERMISSIONS.checkinOperate,
-      PERMISSIONS.participantRead,
     ],
   },
   {

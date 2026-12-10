@@ -1,8 +1,8 @@
+import { paths } from '@/lib/paths';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Button, TextLink } from '@/components/ui/button';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { AuthCard } from '@/components/layout/AuthCard';
-import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { authApi } from '@/services/auth.api';
 
@@ -38,9 +38,9 @@ export default function ForgotPasswordPage(): JSX.Element {
           </Button>
         </form>
       )}
-      <Link to="/login" className="block text-center text-sm text-brand-primary underline">
+      <TextLink to={paths.login} className="block text-center text-sm">
         {t('auth.signIn')}
-      </Link>
+      </TextLink>
     </AuthCard>
   );
 }

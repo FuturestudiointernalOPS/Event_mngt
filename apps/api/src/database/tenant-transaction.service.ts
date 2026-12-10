@@ -23,12 +23,13 @@ const TRANSACTION_OPTIONS = { maxWait: 15_000, timeout: 30_000 } as const;
  * `set_config(name, value, true)` is transaction-local, so a pooled connection
  * returns to an empty context at commit/rollback and cannot leak between requests.
  *
- * Four scopes exist, and no other code sets these variables:
+ * These scopes exist, and no other code sets these variables:
  *   - withTenant          an authenticated member acting inside one organisation.
  *   - withUserScope       the caller's own identity, used to resolve a membership
  *                         before tenant context exists (bootstrap).
  *   - withOrganizationScope  a public read for one organisation, resolved from a
  *                         public identifier such as a workspace slug or a published event.
+ *   - withInvitationScope    the one invitation whose secret link the caller holds.
  *   - withPlatformAdmin   a verified platform administrator reading organisation
  *                         identity and managing organisation entitlements across tenants.
  */
@@ -45,8 +46,7 @@ export class TenantTransactionService {
     const context = this.tenantContext.getOrThrow();
 
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true)`;
-      await tx.$executeRaw`SELECT set_config('app.current_user_id', ${context.userId}, true)`;
+      await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${context.organizationId}, true), set_config('app.current_user_id', ${context.userId}, true)`;
 
       return callback(tx, context);
     });
@@ -96,6 +96,28 @@ export class TenantTransactionService {
   }
 
   /**
+   * Adds an organisation to a scope already open, so a follow-up read does not pay for a
+   * second transaction. The id must come from a row this scope has already verified.
+   */
+  async addOrganizationScope(tx: TenantPrismaClient, organizationId: string): Promise<void> {
+    await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true)`;
+  }
+
+  /**
+   * Invitation scope: somebody holding an invitation link who has no account yet. The
+   * policy exposes the single invitation matching the token hash, read-only.
+   */
+  async withInvitationScope<T>(
+    tokenHash: string,
+    callback: (tx: TenantPrismaClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.invitation_token_hash', ${tokenHash}, true)`;
+      return callback(tx);
+    });
+  }
+
+  /**
    * Onboarding scope: the first write for a brand-new organisation.
    *
    * The organisation id is generated server-side and the actor is authenticated. This
@@ -109,8 +131,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${actorUserId}, true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_organization_id', ${organizationId}, true), set_config('app.current_user_id', ${actorUserId}, true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,
@@ -128,8 +149,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_admin', 'true', true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true), set_config('app.platform_admin', 'true', true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,
@@ -147,9 +167,7 @@ export class TenantTransactionService {
   ): Promise<T> {
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_admin', 'true', true)`;
-        await tx.$executeRaw`SELECT set_config('app.platform_support', 'true', true)`;
+        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true), set_config('app.platform_admin', 'true', true), set_config('app.platform_support', 'true', true)`;
         return callback(tx);
       },
       TRANSACTION_OPTIONS,

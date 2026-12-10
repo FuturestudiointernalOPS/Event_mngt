@@ -1,3 +1,4 @@
+import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PurgeExpiredResult } from '@event-platform/shared';
 import { useState } from 'react';
@@ -59,8 +60,8 @@ export default function RetentionPage(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">{t('retention.title')}</h1>
-      {error ? <p role="alert" className="rounded-brand bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      <h1 className="text-3xl font-semibold tracking-tight text-brand-text">{t('retention.title')}</h1>
+      {error ? <p role="alert" className="rounded-brand bg-danger-soft p-3 text-sm text-danger">{error}</p> : null}
 
       <Section title={t('retention.period')}>
         <form
@@ -87,7 +88,7 @@ export default function RetentionPage(): JSX.Element {
       </Section>
 
       <Section title={t('retention.purge')}>
-        <p className="text-sm text-brand-text/80">{t('retention.purgeHelp')}</p>
+        <p className="text-sm text-muted">{t('retention.purgeHelp')}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="secondary" disabled={purge.isPending || current === null} onClick={() => purge.mutate(true)}>
             {t('retention.preview')}
@@ -96,9 +97,7 @@ export default function RetentionPage(): JSX.Element {
             variant="danger"
             disabled={purge.isPending || current === null}
             onClick={() => {
-              if (window.confirm(t('retention.confirm'))) {
-                purge.mutate(false);
-              }
+              void confirmAction({ title: t('ux.confirm.title'), message: t('retention.confirm'), confirmLabel: t('retention.run'), danger: true }).then((ok) => { if (ok) purge.mutate(false); });
             }}
           >
             {t('retention.run')}

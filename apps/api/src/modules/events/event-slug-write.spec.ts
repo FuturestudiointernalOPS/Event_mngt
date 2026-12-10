@@ -55,4 +55,37 @@ describe('createWithFreeSlug', () => {
 
     expect(attempts).toHaveLength(1);
   });
+
+  it('rolls back to a savepoint before retrying, because the failed insert aborts the transaction', async () => {
+    // Regression: retrying inside the aborted transaction failed with a 500 in PostgreSQL.
+    const statements: string[] = [];
+    const tx = {
+      $executeRawUnsafe: async (query: string) => {
+        statements.push(query);
+      },
+    };
+    let attempts = 0;
+
+    await createWithFreeSlug(
+      async () => {
+        statements.push('insert');
+        attempts += 1;
+
+        if (attempts === 1) {
+          throw uniqueViolation();
+        }
+
+        return row;
+      },
+      'village-2026',
+      tx,
+    );
+
+    expect(statements).toEqual([
+      'SAVEPOINT event_slug_attempt',
+      'insert',
+      'ROLLBACK TO SAVEPOINT event_slug_attempt',
+      'insert',
+    ]);
+  });
 });

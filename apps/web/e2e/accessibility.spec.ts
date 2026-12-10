@@ -11,7 +11,7 @@ async function violations(page: import('@playwright/test').Page): Promise<string
 
 test('public pages have no WCAG A/AA violations', async ({ page, request }) => {
   const seeded = await seedEvent(request);
-  for (const path of ['/login', `/e/${seeded.eventSlug}`, `/e/${seeded.eventSlug}/register`]) {
+  for (const path of ['/connexion', `/evenements/${seeded.eventSlug}`, `/evenements/${seeded.eventSlug}/inscription`]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await violations(page), path).toEqual([]);

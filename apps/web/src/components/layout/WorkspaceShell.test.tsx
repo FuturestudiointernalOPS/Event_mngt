@@ -34,9 +34,9 @@ function renderShell(): void {
   render(
     <QueryClientProvider client={client}>
       <I18nProvider>
-        <MemoryRouter initialEntries={['/workspace/acme']}>
+        <MemoryRouter initialEntries={['/organisation/acme']}>
           <Routes>
-            <Route path="/workspace/:slug" element={<WorkspaceShell />} />
+            <Route path="/organisation/:slug" element={<WorkspaceShell />} />
           </Routes>
         </MemoryRouter>
       </I18nProvider>
@@ -51,16 +51,17 @@ describe('WorkspaceShell', () => {
     grant(['organization.view_members', 'organization.view_audit_log']);
     renderShell();
 
-    expect(await screen.findByRole('link', { name: /^team|équipe/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /audit/i })).toBeInTheDocument();
+    // Team, branding, access and audit now live behind a single Settings entry.
+    expect(await screen.findByRole('link', { name: /^settings|paramètres/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /audit/i })).toBeNull();
   });
 
-  it('hides the team and audit links from a member without those capabilities', async () => {
+  it('keeps the sidebar short: settings entries are not listed individually', async () => {
     grant([]);
     renderShell();
 
     await screen.findByRole('navigation');
+    expect(screen.getByRole('link', { name: /^settings|paramètres/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^team|équipe/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: /audit/i })).toBeNull();
   });
 });

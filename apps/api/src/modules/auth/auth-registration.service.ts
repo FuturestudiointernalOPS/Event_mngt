@@ -9,6 +9,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { EMAIL_PORT } from '../../integrations/email/email.port';
 import type { EmailPort } from '../../integrations/email/email.port';
 import { hashPassword } from './credentials';
+import { verificationEmail } from './auth-emails';
 
 const VERIFICATION_TOKEN_TTL_HOURS = 24;
 const PASSWORD_RESET_TTL_HOURS = 0.5;
@@ -50,28 +51,23 @@ export class AuthRegistrationService {
       select: { id: true, email: true },
     });
 
-    const token = await this.issueVerificationToken(
-      user.id,
-      VerificationTokenType.EMAIL_VERIFICATION,
-      VERIFICATION_TOKEN_TTL_HOURS,
-    );
-
-    const verificationUrl = `${this.config.get('WEB_APP_URL', { infer: true })}/verify-email?token=${token}`;
-
-    await this.email.send({
-      to: user.email,
-      subject: 'Verify your email address',
-      text: [
-        'Welcome to the Event Platform.',
-        '',
-        'Confirm your email address to activate your account:',
-        verificationUrl,
-        '',
-        'This link can be used once and expires in 24 hours.',
-      ].join('\n'),
-    });
+    await this.sendVerification(user);
 
     return { accepted: true };
+  }
+
+  /** A new link for an account still waiting for one. Silent for any other address. */
+  async resendVerification(email: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, email: true, status: true },
+    });
+
+    if (user?.status !== UserStatus.PENDING_VERIFICATION) {
+      return;
+    }
+
+    await this.sendVerification(user);
   }
 
   async verifyEmail(token: string): Promise<{ verified: true }> {
@@ -108,7 +104,7 @@ export class AuthRegistrationService {
       PASSWORD_RESET_TTL_HOURS,
     );
 
-    const resetUrl = `${this.config.get('WEB_APP_URL', { infer: true })}/reset-password?token=${token}`;
+    const resetUrl = `${this.config.get('WEB_APP_URL', { infer: true })}/nouveau-mot-de-passe?token=${token}`;
 
     await this.email.send({
       to: user.email,
@@ -142,6 +138,17 @@ export class AuthRegistrationService {
         data: { revokedAt: new Date() },
       }),
     ]);
+  }
+
+  private async sendVerification(user: { id: string; email: string }): Promise<void> {
+    const token = await this.issueVerificationToken(
+      user.id,
+      VerificationTokenType.EMAIL_VERIFICATION,
+      VERIFICATION_TOKEN_TTL_HOURS,
+    );
+    const url = `${this.config.get('WEB_APP_URL', { infer: true })}/verifier-email?token=${token}`;
+
+    await this.email.send(verificationEmail(user.email, url, VERIFICATION_TOKEN_TTL_HOURS));
   }
 
   private async findUsableToken(token: string, type: VerificationTokenType) {

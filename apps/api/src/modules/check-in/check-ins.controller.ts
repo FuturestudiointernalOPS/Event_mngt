@@ -9,10 +9,13 @@ import {
 } from '@nestjs/common';
 import {
   CAPABILITY_KEYS,
+  checkInSearchQuerySchema,
   createCheckInRequestSchema,
   listCheckInsQuerySchema,
   syncCheckInsRequestSchema,
   type CheckIn,
+  type CheckInCandidate,
+  type CheckInSearchQuery,
   type CheckInSummary,
   type CreateCheckInRequest,
   type ListCheckInsQuery,
@@ -26,6 +29,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { RATE_LIMIT_BUDGETS } from '../../common/rate-limit/rate-limit.budgets';
 import { RateLimit } from '../../common/rate-limit/rate-limit.decorator';
 import type { PaginatedResult } from '../../common/types/authenticated-user';
+import { CheckInSearchService } from './check-in-search.service';
 import { CheckInSyncService } from './check-in-sync.service';
 import { CheckInsService } from './check-ins.service';
 
@@ -39,7 +43,18 @@ export class CheckInsController {
   constructor(
     private readonly checkIns: CheckInsService,
     private readonly syncService: CheckInSyncService,
+    private readonly searchService: CheckInSearchService,
   ) {}
+
+  /** The door's manual look-up: a narrow view, gated by the check-in role rather than registrations. */
+  @Get('check-ins/search')
+  @RequireCapability(CAPABILITY_KEYS.checkInOperate)
+  search(
+    @Param('eventId', new ParseUUIDPipe()) eventId: string,
+    @Query(new ZodValidationPipe(checkInSearchQuerySchema)) query: CheckInSearchQuery,
+  ): Promise<CheckInCandidate[]> {
+    return this.searchService.find(eventId, query.q);
+  }
 
   @Post('check-ins')
   @RequireCapability(CAPABILITY_KEYS.checkInOperate)

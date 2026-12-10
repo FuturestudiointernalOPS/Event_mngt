@@ -1,0 +1,21 @@
+/** Strings of the questions about a person. */
+export const frAccount = {
+  'profile.about': 'À propos de vous',
+  'profile.welcomeTitle': 'Faisons connaissance',
+  'profile.welcomeLead': 'Quelques questions, posées une seule fois. Vous pourrez modifier vos réponses dans vos paramètres. Les champs marqués * sont obligatoires.',
+  'profile.continue': 'Continuer',
+  'profile.displayName': 'Prénom et nom',
+  'profile.companyName': 'Entreprise ou organisation',
+  'profile.jobTitle': 'Fonction',
+  'profile.sector': 'Secteur d’activité',
+  'profile.phone': 'Téléphone',
+  'profile.country': 'Pays',
+  'profile.city': 'Ville',
+  'profile.websiteUrl': 'Site web ou LinkedIn',
+  'profile.websiteInvalid': 'Saisissez une adresse complète, commençant par https://',
+  'profile.bio': 'Courte présentation',
+  'profile.goal': 'Qu’est-ce qui vous amène ?',
+  'profile.goal.ORGANIZE': 'Organiser des événements',
+  'profile.goal.PARTICIPATE': 'Participer à des événements',
+  'profile.goal.BOTH': 'Les deux',
+} as const;

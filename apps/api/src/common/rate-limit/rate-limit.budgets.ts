@@ -25,6 +25,10 @@ export const RATE_LIMIT_BUDGETS = {
     refresh: [
       { bucket: 'auth-refresh', key: 'ip', limit: 300, windowSeconds: 60 },
     ],
+    resendVerification: [
+      { bucket: 'auth-resend-ip', key: 'ip', limit: 10, windowSeconds: 900 },
+      { bucket: 'auth-resend-email', key: 'email', limit: 3, windowSeconds: 900 },
+    ],
     forgotPassword: [
       { bucket: 'auth-forgot-ip', key: 'ip', limit: 10, windowSeconds: 900 },
       { bucket: 'auth-forgot-email', key: 'email', limit: 3, windowSeconds: 900 },
@@ -32,6 +36,9 @@ export const RATE_LIMIT_BUDGETS = {
     resetPassword: [
       { bucket: 'auth-reset', key: 'ip', limit: 10, windowSeconds: 900 },
     ],
+    /** Opening an invitation link, and choosing a password from it. */
+    invitationPreview: [{ bucket: 'invitation-preview', key: 'ip', limit: 60, windowSeconds: 600 }],
+    invitationActivate: [{ bucket: 'invitation-activate', key: 'ip', limit: 20, windowSeconds: 900 }],
     mfaSetup: [
       { bucket: 'mfa-setup', key: 'user', limit: 10, windowSeconds: 300 },
     ],
@@ -61,6 +68,10 @@ export const RATE_LIMIT_BUDGETS = {
     registration: [
       { bucket: 'public-registration', key: 'ip', limit: 120, windowSeconds: 60 },
     ],
+    /** A returning registrant reading, or forgetting, their own confirmation. */
+    recognition: [{ bucket: 'public-recognition', key: 'ip', limit: 120, windowSeconds: 60 }],
+    /** A data wall polls every few seconds; this leaves room for a screen and a few viewers. */
+    wall: [{ bucket: 'public-wall', key: 'ip', limit: 60, windowSeconds: 60 }],
   },
   /** The participant space is reached with a secret link, so budgets key on the address. */
   participant: {

@@ -1,3 +1,4 @@
+import type { BadgeDesign } from './badge-design';
 import { z } from 'zod';
 import { uuidSchema } from './common';
 
@@ -16,6 +17,7 @@ export interface ParticipantOverview {
     timeZone: string;
     venueName: string | null;
     venueAddress: string | null;
+    badgeDesign: BadgeDesign | null;
   };
   badge: { reference: string; qrPayload: string };
   checkedIn: boolean;

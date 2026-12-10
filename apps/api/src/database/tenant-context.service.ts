@@ -16,6 +16,10 @@ export interface TenantContext {
   capabilities?: string[];
   /** Legacy permissions implied by the capabilities (compatibility only). */
   permissions: string[];
+  /** A platform administrator acting as support rather than as a member. */
+  support?: boolean;
+  /** Set for check-in agents: the only events they may reach. Undefined means all. */
+  eventIds?: string[];
   /** Correlation and origin of the request, when there is one (not set for jobs). */
   requestId?: string;
   ipAddress?: string;

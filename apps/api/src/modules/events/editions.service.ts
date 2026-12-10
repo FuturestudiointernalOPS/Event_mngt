@@ -85,6 +85,7 @@ export class EditionsService {
           endsAt: new Date(input.endsAt),
           venueName: input.venueName ?? null,
           venueAddress: input.venueAddress ?? null,
+          meetingUrl: input.meetingUrl || null,
           initialModuleKeys: INITIAL_MODULE_KEYS,
         });
 
@@ -96,7 +97,7 @@ export class EditionsService {
         }
       }
 
-      return toDetail(await createWithFreeSlug(insert, slug));
+      return toDetail(await createWithFreeSlug(insert, slug, tx));
     });
   }
 

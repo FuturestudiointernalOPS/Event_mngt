@@ -1,8 +1,10 @@
+import { getModuleDefinition } from '@event-platform/shared';
 import { describe, expect, it } from 'vitest';
 import { AppException } from '../../common/app-exception';
 import type { ModuleChange } from './module-registry.rules';
 import {
   applyChanges,
+  assertOrganizationModules,
   assertCoreNotDisabled,
   assertDependenciesMet,
   assertKnownModules,
@@ -116,7 +118,6 @@ describe('assertKnownSettings', () => {
   it('accepts the keys the registry defines', () => {
     expect(() =>
       assertKnownSettings('registration', {
-        approvalMode: 'automatic',
         requiresConsent: false,
         duplicatePolicy: 'block',
       }),
@@ -124,7 +125,7 @@ describe('assertKnownSettings', () => {
   });
 
   it('refuses an unknown key instead of letting Zod strip it', () => {
-    const error = capture(() => assertKnownSettings('registration', { approvalMode: 'automatic', nope: true }));
+    const error = capture(() => assertKnownSettings('registration', { requiresConsent: true, nope: true }));
 
     expect(error.code).toBe('invalid_module_settings');
     expect(error.details).toEqual([{ path: 'nope', message: 'Unknown setting' }]);
@@ -137,3 +138,21 @@ describe('assertKnownSettings', () => {
     );
   });
 });
+
+describe('assertOrganizationModules', () => {
+  it('accepts a coherent choice, removing duplicates and the always-on modules', () => {
+    expect(assertOrganizationModules(['core', 'registration', 'checkin', 'registration'])).toEqual(['registration', 'checkin']);
+  });
+
+  it('refuses a module whose dependency is missing, and unknown modules', () => {
+    expect(() => assertOrganizationModules(['checkin'])).toThrow();
+    expect(() => assertOrganizationModules(['teleport'])).toThrow();
+  });
+});
+
+describe('registration defaults', () => {
+  it('refuses a second registration of the same person unless an event says otherwise', () => {
+    expect(getModuleDefinition('registration')?.defaults).toMatchObject({ duplicatePolicy: 'block' });
+  });
+});
+

@@ -1,8 +1,11 @@
 import type {
+  BadgeLookup,
   AuditEntry,
   CheckIn,
+  CheckInCandidate,
   CheckInSummary,
   CreateCheckInRequest,
+  CreateOutcomeRequest,
   CreateReportExportRequest,
   EditionComparison,
   EventReport,
@@ -11,15 +14,17 @@ import type {
   IntroductionRequestDetail,
   Meeting,
   ModerateProfileRequest,
+  Outcome,
+  OutcomeList,
   OrganizationProfile,
   OrganizationReport,
   ParticipantProfile,
-  RegistrationSummary,
   ReportExport,
   SyncCheckInsRequest,
   SyncCheckInsResponse,
   UpdateIntroductionRequest,
   UpdateMeetingRequest,
+  UpdateOutcomeRequest,
 } from '@event-platform/shared';
 import { apiRequest, apiRequestWithMeta } from './api-client';
 import { env } from '@/lib/env';
@@ -42,6 +47,15 @@ async function page<T>(
 
 /** Staff operations on one event: moderation, meetings, introductions, check-in, reports. */
 export const staffOpsApi = {
+  lookupBadge: (slug: string, badgeCode: string) =>
+    apiRequest<BadgeLookup>(`/api/v1/workspaces/${slug}/badges/lookup`, { method: 'POST', body: { badgeCode } }),
+  outcomes: (slug: string, id: string) => apiRequest<OutcomeList>(`${ev(slug, id)}/outcomes`),
+  createOutcome: (slug: string, id: string, body: CreateOutcomeRequest) =>
+    apiRequest<Outcome>(`${ev(slug, id)}/outcomes`, { method: 'POST', body }),
+  updateOutcome: (slug: string, id: string, outcomeId: string, body: UpdateOutcomeRequest) =>
+    apiRequest<Outcome>(`${ev(slug, id)}/outcomes/${outcomeId}`, { method: 'PATCH', body }),
+  deleteOutcome: (slug: string, id: string, outcomeId: string) =>
+    apiRequest<void>(`${ev(slug, id)}/outcomes/${outcomeId}`, { method: 'DELETE' }),
   profiles: (slug: string, id: string, pageNumber = 1) =>
     page<ParticipantProfile>(`${ev(slug, id)}/profiles?page=${pageNumber}&pageSize=50`),
   innovations: (slug: string, id: string, pageNumber = 1) =>
@@ -100,10 +114,9 @@ export const staffOpsApi = {
     apiRequest<SyncCheckInsResponse>(`${ev(slug, id)}/check-ins/sync`, { method: 'POST', body }),
   checkInSummary: (slug: string, id: string) =>
     apiRequest<CheckInSummary>(`${ev(slug, id)}/check-ins/summary`),
-  searchRegistrations: (slug: string, id: string, search: string) =>
-    page<RegistrationSummary>(
-      `${ev(slug, id)}/registrations?search=${encodeURIComponent(search)}&pageSize=10`,
-    ),
+  /** The door's manual look-up (check-in role): approved registrations only, no contact data. */
+  searchCheckInCandidates: (slug: string, id: string, q: string) =>
+    apiRequest<CheckInCandidate[]>(`${ev(slug, id)}/check-ins/search?q=${encodeURIComponent(q)}`),
 
   report: (slug: string, id: string) => apiRequest<EventReport>(`${ev(slug, id)}/reports/summary`),
   editions: (slug: string, id: string) =>

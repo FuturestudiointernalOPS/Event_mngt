@@ -1,7 +1,9 @@
 import { CAPABILITY_KEYS } from '@event-platform/shared';
 import type { RouteDefinition } from '../../common/routes/route-definition';
+import { EventStaffController } from './event-staff.controller';
 import { InvitationsController } from './invitations.controller';
 import { MembershipsController } from './memberships.controller';
+import { StaffActivationController } from './staff-activation.controller';
 
 export const routes: RouteDefinition[] = [
   {
@@ -47,9 +49,39 @@ export const routes: RouteDefinition[] = [
     handler: { controller: MembershipsController, method: 'remove' },
   },
   {
+    method: 'GET',
+    path: '/workspaces/:slug/events/:eventId/staff',
+    capability: CAPABILITY_KEYS.organizationViewMembers,
+    handler: { controller: EventStaffController, method: 'list' },
+  },
+  {
+    method: 'POST',
+    path: '/workspaces/:slug/events/:eventId/staff',
+    capability: CAPABILITY_KEYS.organizationInviteMembers,
+    handler: { controller: EventStaffController, method: 'add' },
+  },
+  {
+    method: 'DELETE',
+    path: '/workspaces/:slug/events/:eventId/staff/:staffId',
+    capability: CAPABILITY_KEYS.organizationRemoveMembers,
+    handler: { controller: EventStaffController, method: 'remove' },
+  },
+  {
     method: 'POST',
     path: '/auth/invitations/:token/accept',
     capability: null,
     handler: { controller: InvitationsController, method: 'accept' },
+  },
+  {
+    method: 'GET',
+    path: '/auth/invitations/:token',
+    capability: null,
+    handler: { controller: StaffActivationController, method: 'preview' },
+  },
+  {
+    method: 'POST',
+    path: '/auth/invitations/:token/activate',
+    capability: null,
+    handler: { controller: StaffActivationController, method: 'activate' },
   },
 ];

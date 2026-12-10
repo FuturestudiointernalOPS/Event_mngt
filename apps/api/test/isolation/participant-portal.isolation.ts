@@ -43,7 +43,7 @@ describe.skipIf(!isolationEnabled)('participant space', () => {
     return { status: response.status, body: (text ? JSON.parse(text) : {}) as { data?: any; error?: { code?: string } } };
   };
 
-  /** Registers, approves and returns the participant's credential and registration id. */
+  /** Registers and returns the participant's credential and registration id. */
   async function enrol(name: string): Promise<{ credential: string; registrationId: string }> {
     const receipt = await pub(`/public/events/${eventSlug}/registrations`, {
       email: `${tag}-${name}@example.test`, firstName: name, lastName: 'Tester', categoryKey: 'visitor', answers: [],
@@ -51,7 +51,6 @@ describe.skipIf(!isolationEnabled)('participant space', () => {
     });
     expect(receipt.status, JSON.stringify(receipt.body)).toBe(201);
     const row = await owner.registration.findFirstOrThrow({ where: { eventId, reference: receipt.body.data.reference } });
-    expect((await staff('POST', `${ws()}/events/${eventId}/registrations/${row.id}/approve`, {})).status).toBeLessThan(300);
     // Reissue returns the raw token once, exactly as the e-mail carries it.
     const issued = await staff('POST', `${ws()}/events/${eventId}/registrations/${row.id}/badge/reissue`);
     expect(issued.status).toBeLessThan(300);
@@ -73,7 +72,7 @@ describe.skipIf(!isolationEnabled)('participant space', () => {
     eventSlug = (created.body.data as { slug: string }).slug;
     expect((await staff('PATCH', `${ws()}/events/${eventId}/modules`, {
       modules: [
-        { key: 'registration', enabled: true, settings: { approvalMode: 'manual' } },
+        { key: 'registration', enabled: true },
         { key: 'showcase', enabled: true },
         { key: 'meetings', enabled: true, settings: { requiresStaffConfirmation: false } },
         { key: 'introductions', enabled: true },

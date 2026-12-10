@@ -1,0 +1,18 @@
+export const frSettings = {
+  'nav.settings': 'Paramètres',
+  'settings.title': 'Paramètres',
+  'settings.subtitle': 'Votre profil, votre organisation et qui peut faire quoi, au même endroit.',
+  'settings.group.you': 'Vous',
+  'settings.group.org': 'Organisation',
+  'settings.profile': 'Mon profil',
+  'settings.profile.account': 'Compte',
+  'settings.profile.name': 'Nom',
+  'settings.profile.email': 'E-mail',
+  'settings.profile.preferences': 'Préférences',
+  'settings.profile.language': 'Langue',
+  'settings.profile.appearance': 'Apparence',
+  'settings.profile.appearanceHint': 'Passez du mode clair au mode sombre.',
+  'settings.profile.security': 'Sécurité',
+  'settings.profile.securityHint': "Protégez votre compte avec une application d'authentification.",
+  'settings.profile.noName': 'Non renseigné',
+};

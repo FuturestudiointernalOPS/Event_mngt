@@ -9,6 +9,7 @@ import {
   Prisma,
 } from '../../database/prisma-client';
 import type { EventWithEditionCount, EventWithModules } from './events.mapper';
+import { startingModuleKeys, startingRegistrationForm } from './events.constants';
 import {
   NON_PUBLIC_STATUSES,
   PUBLIC_EVENT_CONTEXT_SELECT,
@@ -25,6 +26,8 @@ export interface PublicEventTarget {
   visibility: EventVisibility;
   registrationOpensAt: Date | null;
   registrationClosesAt: Date | null;
+  format: EventFormat;
+  meetingUrl: string | null;
 }
 
 export interface CreateEventData {
@@ -41,6 +44,7 @@ export interface CreateEventData {
   endsAt: Date;
   venueName: string | null;
   venueAddress: string | null;
+  meetingUrl: string | null;
   initialModuleKeys: string[];
 }
 
@@ -83,6 +87,17 @@ export class EventsRepository {
     });
   }
 
+  findBySlug(
+    tx: TenantPrismaClient,
+    organizationId: string,
+    slug: string,
+  ): Promise<EventWithModules | null> {
+    return tx.event.findFirst({
+      where: { slug, organizationId },
+      include: { modules: true },
+    });
+  }
+
   findStatus(
     tx: TenantPrismaClient,
     organizationId: string,
@@ -116,7 +131,14 @@ export class EventsRepository {
     });
   }
 
-  create(tx: TenantPrismaClient, data: CreateEventData): Promise<EventWithModules> {
+  /** Every new event also gets the modules its organisation is granted. */
+  async create(tx: TenantPrismaClient, data: CreateEventData): Promise<EventWithModules> {
+    const organization = await tx.organization.findUnique({
+      where: { id: data.organizationId },
+      select: { moduleKeys: true },
+    });
+    const moduleKeys = startingModuleKeys(data.initialModuleKeys, organization?.moduleKeys);
+
     return tx.event.create({
       data: {
         organizationId: data.organizationId,
@@ -132,8 +154,10 @@ export class EventsRepository {
         endsAt: data.endsAt,
         venueName: data.venueName,
         venueAddress: data.venueAddress,
+        meetingUrl: data.meetingUrl,
+        registrationForm: startingRegistrationForm(data.organizationId),
         modules: {
-          create: data.initialModuleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
+          create: moduleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
         },
       },
       include: { modules: true },
@@ -201,6 +225,8 @@ export class EventsRepository {
         visibility: true,
         registrationOpensAt: true,
         registrationClosesAt: true,
+        format: true,
+        meetingUrl: true,
       },
     });
   }

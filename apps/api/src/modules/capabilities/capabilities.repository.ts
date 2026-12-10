@@ -73,6 +73,13 @@ export class CapabilitiesRepository {
     return rows.map((row) => row.capabilityKey);
   }
 
+  findUserSummary(tx: TenantPrismaClient, userId: string) {
+    return tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, displayName: true },
+    });
+  }
+
   findMember(tx: TenantPrismaClient, organizationId: string, memberId: string) {
     return tx.organizationMember.findFirst({
       where: { id: memberId, organizationId },

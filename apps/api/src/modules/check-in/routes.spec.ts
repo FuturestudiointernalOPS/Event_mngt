@@ -28,17 +28,23 @@ describe('check-in route catalogue', () => {
     }
   });
 
-  it('requires check_in.operate to scan or sync and check_in.view to look', () => {
+  it('requires check_in.operate to scan, sync or look someone up at the door, and check_in.view to read', () => {
     const writes = actual.filter((entry) => entry.httpMethod === 'POST');
     const reads = actual.filter((entry) => entry.httpMethod === 'GET');
+    const lookup = reads.filter((entry) => entry.path.endsWith('/check-ins/search'));
+    const views = reads.filter((entry) => !entry.path.endsWith('/check-ins/search'));
 
     expect(writes).toHaveLength(2);
     for (const write of writes) {
       expect(write.capabilities).toEqual([CAPABILITY_KEYS.checkInOperate]);
     }
 
-    expect(reads).toHaveLength(2);
-    for (const read of reads) {
+    // The manual look-up belongs to the check-in role, not to registrations.view.
+    expect(lookup).toHaveLength(1);
+    expect(lookup[0]?.capabilities).toEqual([CAPABILITY_KEYS.checkInOperate]);
+
+    expect(views).toHaveLength(2);
+    for (const read of views) {
       expect(read.capabilities).toEqual([CAPABILITY_KEYS.checkInView]);
     }
   });

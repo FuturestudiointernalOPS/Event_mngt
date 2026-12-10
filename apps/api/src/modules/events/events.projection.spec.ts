@@ -43,9 +43,11 @@ function publicRow(overrides: Partial<PublicEventContextRow> = {}): PublicEventC
     venueName: null,
     venueAddress: null,
     bannerUrl: null,
+    modules: [],
     brandPrimaryColor: null,
     brandSecondaryColor: null,
     brandAccentColor: null,
+    badgeDesign: null,
     organization: {
       slug: 'acme',
       name: 'Acme',
@@ -74,7 +76,7 @@ describe('mergeEventBranding', () => {
     expect(branding.primaryColor).toBe('#ABCDEF');
     expect(branding.secondaryColor).toBe('#222222');
     expect(branding.accentColor).toBe('#333333');
-    expect(branding.backgroundColor).toBe('#FFFFFF');
+    expect(branding.backgroundColor).toBe(DEFAULT_BRANDING.backgroundColor);
   });
 });
 
@@ -89,6 +91,11 @@ describe('toPublicContext', () => {
     expect(context.branding.primaryColor).toBe('#111111');
   });
 
+  it('says whether there is a showcase to link to (regression: the button led to "not found")', () => {
+    expect(toPublicContext(publicRow()).event.showcaseEnabled).toBe(false);
+    expect(toPublicContext(publicRow({ modules: [{ moduleKey: 'showcase' }] })).event.showcaseEnabled).toBe(true);
+  });
+
   it('falls back to the neutral branding when the workspace has none', () => {
     const context = toPublicContext(
       publicRow({
@@ -96,7 +103,7 @@ describe('toPublicContext', () => {
       }),
     );
 
-    expect(context.branding.primaryColor).toBe('#173F5F');
+    expect(context.branding.primaryColor).toBe(DEFAULT_BRANDING.primaryColor);
     expect(context.event.bannerUrl).toBeNull();
   });
 });

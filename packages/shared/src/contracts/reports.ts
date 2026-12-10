@@ -110,6 +110,13 @@ export const organizationReportEventSchema = z.object({
   startsAt: z.string(),
   parentEventId: uuidSchema.nullable(),
   registrations: registrationBreakdownSchema,
+  endsAt: z.string(),
+  venueName: z.string().nullable(),
+  bannerUrl: z.string().nullable(),
+  /** Whether the check-in module is on: without it the event has no scanner. */
+  checkInEnabled: z.boolean(),
+  /** Sum of the active categories' capacities; null when any category is unlimited. */
+  capacity: z.number().int().min(0).nullable(),
 });
 
 export type OrganizationReportEvent = z.infer<typeof organizationReportEventSchema>;
@@ -122,8 +129,25 @@ export const organizationReportSchema = z.object({
     registrations: registrationBreakdownSchema,
     /** People recorded at the door across the whole portfolio. */
     checkedIn: z.number().int().min(0),
+    badgesIssued: z.number().int().min(0),
+    /** Meetings accepted or completed across the portfolio. */
+    meetings: z.number().int().min(0),
+    /** Seats of every event with a finite capacity (null when none has one). */
+    capacity: z.number().int().min(0).nullable(),
   }),
   events: z.array(organizationReportEventSchema),
+  recentRegistrations: z.array(
+    z.object({
+      id: uuidSchema,
+      eventId: uuidSchema,
+      eventName: z.string(),
+      displayName: z.string(),
+      organizationName: z.string().nullable(),
+      categoryName: z.string().nullable(),
+      status: z.string(),
+      createdAt: z.string(),
+    }),
+  ),
 });
 
 export type OrganizationReport = z.infer<typeof organizationReportSchema>;

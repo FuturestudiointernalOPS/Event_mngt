@@ -13,6 +13,9 @@ import {
   CAPABILITY_KEYS,
   decideRegistrationRequestSchema,
   listRegistrationsQuerySchema,
+  importRegistrationsRequestSchema,
+  type ImportOutcome,
+  type ImportRegistrationsRequest,
   type DecideRegistrationRequest,
   type ListRegistrationsQuery,
   type RegistrationDetail,
@@ -22,13 +25,28 @@ import { RequireCapability } from '../../common/decorators/require-capability.de
 import { TenantScoped } from '../../common/decorators/tenant-scoped.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import type { PaginatedResult } from '../../common/types/authenticated-user';
+import { RegistrationImportService } from './registration-import.service';
 import { RegistrationsService } from './registrations.service';
 
 /** Staff registration list, detail and the approval decisions. */
 @Controller('workspaces/:slug/events/:eventId/registrations')
 @TenantScoped('slug')
 export class RegistrationsController {
-  constructor(private readonly registrations: RegistrationsService) {}
+  constructor(
+    private readonly registrations: RegistrationsService,
+    private readonly imports: RegistrationImportService,
+  ) {}
+
+  @Post('import')
+  @RequireCapability(CAPABILITY_KEYS.registrationsImport)
+  @HttpCode(HttpStatus.OK)
+  import(
+    @Param('eventId', new ParseUUIDPipe()) eventId: string,
+    @Body(new ZodValidationPipe(importRegistrationsRequestSchema))
+    body: ImportRegistrationsRequest,
+  ): Promise<ImportOutcome[]> {
+    return this.imports.import(eventId, body);
+  }
 
   @Get()
   @RequireCapability(CAPABILITY_KEYS.registrationsView)

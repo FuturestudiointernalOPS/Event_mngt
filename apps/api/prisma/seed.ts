@@ -14,14 +14,13 @@ import {
   SYSTEM_ROLE_TEMPLATES,
 } from '@event-platform/shared';
 import 'dotenv/config';
-import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import {
   MemberStatus,
   OrganizationStatus,
-  PrismaClient,
   UserStatus,
 } from '../src/database/prisma-client';
+import { createDatabaseClient } from '../src/database/client-factory';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -29,7 +28,7 @@ if (!connectionString) {
   throw new Error('DATABASE_URL is required to seed the database.');
 }
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+const prisma = createDatabaseClient(connectionString);
 
 async function main(): Promise<void> {
   // 1. Global permission catalogue

@@ -18,6 +18,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Set by `npm run start:salle` to let other devices of the network open the site.
+    host: process.env.DEV_HOST || undefined,
   },
   test: {
     // happy-dom replaces jsdom: it drops the deprecated whatwg-encoding tree and is

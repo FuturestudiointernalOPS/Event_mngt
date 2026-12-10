@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 test.skip(!process.env.E2E_WEB_URL?.includes('4173'), 'run against the preview build');
 
 test('after one visit the app shell loads with no connection', async ({ page, context }) => {
-  await page.goto('/login');
+  await page.goto('/connexion');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
 

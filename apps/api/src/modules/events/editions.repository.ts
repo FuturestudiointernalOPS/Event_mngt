@@ -4,6 +4,7 @@ import {
   EventFormat,
   EventVisibility,
 } from '../../database/prisma-client';
+import { startingModuleKeys, startingRegistrationForm } from './events.constants';
 import type { EventWithEditionCount, EventWithModules } from './events.mapper';
 
 export interface CreateEditionData {
@@ -20,6 +21,7 @@ export interface CreateEditionData {
   endsAt: Date;
   venueName: string | null;
   venueAddress: string | null;
+  meetingUrl: string | null;
   initialModuleKeys: string[];
 }
 
@@ -84,7 +86,13 @@ export class EditionsRepository {
     });
   }
 
-  create(tx: TenantPrismaClient, data: CreateEditionData): Promise<EventWithModules> {
+  async create(tx: TenantPrismaClient, data: CreateEditionData): Promise<EventWithModules> {
+    const organization = await tx.organization.findUnique({
+      where: { id: data.organizationId },
+      select: { moduleKeys: true },
+    });
+    const moduleKeys = startingModuleKeys(data.initialModuleKeys, organization?.moduleKeys);
+
     return tx.event.create({
       data: {
         organizationId: data.organizationId,
@@ -100,8 +108,10 @@ export class EditionsRepository {
         endsAt: data.endsAt,
         venueName: data.venueName,
         venueAddress: data.venueAddress,
+        meetingUrl: data.meetingUrl,
+        registrationForm: startingRegistrationForm(data.organizationId),
         modules: {
-          create: data.initialModuleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
+          create: moduleKeys.map((moduleKey) => ({ moduleKey, enabled: true })),
         },
       },
       include: { modules: true },

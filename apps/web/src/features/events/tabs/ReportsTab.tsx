@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
+import { MoreList } from '@/components/ui/MoreList';
 import { Section, Stat } from '@/components/ui/section';
 import { EmptyState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
@@ -10,26 +11,31 @@ import { useStatusLabel } from '@/lib/status';
 import { staffOpsApi } from '@/services/staff-ops.api';
 import type { EventOutletContext } from '../pages/EventLayout';
 
-function Bars({ rows }: { rows: { label: string; value: number }[] }): JSX.Element {
+function Bars({ title, rows }: { title: string; rows: { label: string; value: number }[] }): JSX.Element {
+  const { t } = useI18n();
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <ul className="space-y-2">
-      {rows.map((row) => (
-        <li key={row.label} className="text-sm">
-          <div className="flex justify-between"><span>{row.label}</span><span>{row.value}</span></div>
-          <div className="mt-1 h-2 rounded-full bg-brand-surface">
-            <div className="h-2 rounded-full bg-brand-primary" style={{ width: `${(row.value / max) * 100}%` }} role="presentation" />
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <h3 className="mb-3 text-sm font-semibold text-brand-text">{title}</h3>
+      {rows.length === 0 ? <p className="text-sm text-muted">{t('common.empty')}</p> : null}
+      <MoreList className="space-y-2">
+        {rows.map((row) => (
+          <li key={row.label} className="text-sm">
+            <div className="flex justify-between"><span>{row.label}</span><span className="tnum">{row.value}</span></div>
+            <div className="mt-1 h-2 rounded-full bg-brand-background">
+              <div className="h-2 rounded-full bg-brand-primary" style={{ width: `${(row.value / max) * 100}%` }} role="presentation" />
+            </div>
+          </li>
+        ))}
+      </MoreList>
+    </div>
   );
 }
 
 /** Event dashboard: registrations, participants, showcase and edition comparison. */
 export default function ReportsTab(): JSX.Element {
   const { slug, eventId, can } = useOutletContext<EventOutletContext>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const statusLabel = useStatusLabel();
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
@@ -58,37 +64,34 @@ export default function ReportsTab(): JSX.Element {
 
   if (report.isLoading || !report.data) return <LoadingState label={t('common.loading')} />;
   const value = report.data;
-  const byStatus = Object.entries(value.registrations.byStatus).map(([label, count]) => ({ label: statusLabel(label), value: count }));
   const bySource = Object.entries(value.registrations.bySource).map(([label, count]) => ({ label: statusLabel(label), value: count }));
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Stat label={t('reports.registrations')} value={value.registrations.total} />
-        <Stat
-          label={t('reports.approvalRate')}
-          value={value.registrations.approvalRate === null ? '—' : `${Math.round(value.registrations.approvalRate * 100)}%`}
-        />
         <Stat label={t('reports.participants')} value={value.participants.total} />
         <Stat label={t('checkin.checkedIn')} value={value.badges.issued} />
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <Section title={t('reports.byStatus')}><Bars rows={byStatus} /></Section>
-        <Section title={t('reports.byCategory')}><Bars rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} /></Section>
-        <Section title={t('reports.bySource')}><Bars rows={bySource} /></Section>
-        <Section title={t('reports.byDay')}><Bars rows={value.timeline.map((point) => ({ label: point.date, value: point.count }))} /></Section>
-      </div>
+      <Section title={t('reports.dashboard')}>
+        <div className="grid items-start gap-x-8 gap-y-6 md:grid-cols-2">
+          <Bars title={t('reports.byCategory')} rows={value.registrations.byCategory.map((category) => ({ label: category.name, value: category.count }))} />
+          <Bars title={t('reports.bySource')} rows={bySource} />
+          {/* Newest day first, so the first rows shown are the ones that matter. */}
+          <Bars title={t('reports.byDay')} rows={[...value.timeline].reverse().map((point) => ({ label: new Date(point.date).toLocaleDateString(locale, { timeZone: 'UTC' }), value: point.count }))} />
+        </div>
+      </Section>
 
       {editions.data && editions.data.editions.length > 1 ? (
         <Section title={t('reports.editions')}>
           <table className="w-full text-left text-sm">
-            <thead><tr className="text-xs text-brand-text/70"><th>{t('events.name')}</th><th>{t('reports.registrations')}</th></tr></thead>
+            <thead><tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted"><th>{t('events.name')}</th><th>{t('reports.registrations')}</th></tr></thead>
             <tbody>
               {editions.data.editions.map((entry) => (
-                <tr key={entry.id} className="border-t border-brand-primary/10">
-                  <td className="py-2">{entry.name}</td>
-                  <td>{entry.registrations.total}</td>
+                <tr key={entry.id} className="border-t border-line">
+                  <td className="py-3">{entry.name}</td>
+                  <td className="tnum">{entry.registrations.total}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,11 +104,11 @@ export default function ReportsTab(): JSX.Element {
           <Button variant="secondary" disabled={requestExport.isPending} onClick={() => requestExport.mutate()}>
             {t('reports.exportCsv')}
           </Button>
-          {failure ? <p role="alert" className="mt-2 text-sm text-red-600">{failure}</p> : null}
+          {failure ? <p role="alert" className="mt-2 text-sm text-danger">{failure}</p> : null}
           {exports.data && exports.data.items.length === 0 ? (
             <div className="mt-3"><EmptyState title={t('common.empty')} /></div>
           ) : null}
-          <ul className="mt-3 divide-y divide-brand-primary/10 text-sm">
+          <MoreList className="mt-3 divide-y divide-line text-sm">
             {exports.data?.items.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-2 py-2">
                 <span>
@@ -122,7 +125,7 @@ export default function ReportsTab(): JSX.Element {
                 </Button>
               </li>
             ))}
-          </ul>
+          </MoreList>
         </Section>
       ) : null}
     </div>

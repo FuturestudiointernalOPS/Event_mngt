@@ -6,6 +6,7 @@ import {
   EventTransitionAction,
   ListEventsQuery,
   UpdateEventRequest,
+  uuidSchema,
 } from '@event-platform/shared';
 import { AppException } from '../../common/app-exception';
 import { AUDIT_ACTIONS } from '../../common/audit/audit.actions';
@@ -47,7 +48,7 @@ export class EventsService {
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
       const [rows, total] = await this.events.list(
         tx,
-        buildListWhere(query, tenant.organizationId),
+        buildListWhere(query, tenant.organizationId, tenant.eventIds),
         buildOrderBy(query.sort),
         (query.page - 1) * query.pageSize,
         query.pageSize,
@@ -116,6 +117,7 @@ export class EventsService {
           endsAt: new Date(input.endsAt),
           venueName: input.venueName ?? null,
           venueAddress: input.venueAddress ?? null,
+          meetingUrl: input.meetingUrl || null,
           initialModuleKeys: INITIAL_MODULE_KEYS,
         });
 
@@ -129,13 +131,16 @@ export class EventsService {
         }
       }
 
-      return toDetail(await createWithFreeSlug(insert, slug));
+      return toDetail(await createWithFreeSlug(insert, slug, tx));
     });
   }
 
-  async getById(eventId: string): Promise<EventDetail> {
+  /** One event of the workspace, designated by its id or by its slug. */
+  async getByRef(ref: string): Promise<EventDetail> {
     return this.tenantTransaction.withTenant(async (tx, tenant) => {
-      const event = await this.events.findById(tx, tenant.organizationId, eventId);
+      const event = uuidSchema.safeParse(ref).success
+        ? await this.events.findById(tx, tenant.organizationId, ref)
+        : await this.events.findBySlug(tx, tenant.organizationId, ref);
 
       if (!event) {
         throw AppException.notFound('not_found', 'Event not found.');

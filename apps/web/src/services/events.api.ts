@@ -2,6 +2,7 @@ import {
   API_PATHS,
   type CreateEventRequest,
   type EventDetail,
+  type EventWall,
   type EventSummary,
 } from '@event-platform/shared';
 import { apiRequest, apiRequestWithMeta } from './api-client';
@@ -33,6 +34,8 @@ export interface PublicEventContextView {
     venueName: string | null;
     venueAddress: string | null;
     bannerUrl: string | null;
+    showcaseEnabled?: boolean;
+    badgeDesign?: import('@event-platform/shared').BadgeDesign | null;
   };
   organization: { slug: string; name: string };
   branding: import('@event-platform/shared').Branding;
@@ -81,6 +84,10 @@ export const eventsApi = {
     return apiRequest<EventDetail>(API_PATHS.events.publish(slug, eventId), {
       method: 'POST',
     });
+  },
+
+  wall(eventSlug: string): Promise<EventWall> {
+    return apiRequest<EventWall>(`/api/v1/public/events/${encodeURIComponent(eventSlug)}/wall`);
   },
 
   publicContext(eventSlug: string): Promise<PublicEventContextView> {

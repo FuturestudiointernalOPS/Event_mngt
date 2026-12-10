@@ -227,3 +227,22 @@ or proven by a secret credential, never trusted from a request.
 
 The isolation spec enforces the property structurally: any table with an `organization_id`
 column must have RLS forced and at least one policy.
+
+## Platform support access
+
+The one deliberate exception to "no membership, no access": a verified platform administrator
+(`users.is_platform_admin`) who is not a member of a workspace is let in as **support**. The
+organisation is resolved with the platform-admin scope (any status), and the access is the
+organisation administrator's capabilities intersected with the organisation's entitlements
+(`apps/api/src/common/access/support-access.ts`). Row-level security is unchanged: the request still
+runs inside that organisation's tenant scope only. Every opening and every non-read request is appended
+to that organisation's audit log (`platform.support.entered`, `platform.support.action`). A member who
+is also a platform administrator keeps their own role.
+
+The platform console's dashboard, global audit log and access overview read across tenants inside the
+**platform-support scope** (`app.platform_support`). The policies behind it are `FOR SELECT` only and exist
+for `organization_members`, `organization_roles`, `events`, `registrations`, `people`, `check_ins` and
+`audit_logs`; nothing in that scope can write another tenant's rows. The routes are
+`GET /platform/dashboard`, `/platform/audit` and `/platform/access`, all behind
+`platform.organizations.manage`.
+

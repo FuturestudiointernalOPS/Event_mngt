@@ -3,6 +3,7 @@ import type {
   RegistrationReceipt,
   SubmitRegistrationRequest,
 } from '@event-platform/shared';
+import { badgeQrPayload } from '@event-platform/shared';
 import { AppException } from '../../common/app-exception';
 import {
   TenantTransactionService,
@@ -16,12 +17,11 @@ import { ConsentService } from '../consent/consent.service';
 import { EventsService } from '../events/events.service';
 import { ModuleRegistryService } from '../module-registry/module-registry.service';
 import { answeredFields, validateAnswers } from './registration-answers';
-import { createReference } from './registration-reference';
+import { allocateReference } from './registration-reference';
 import { RegistrationsRepository } from './registrations.repository';
 import {
   assertRegistrationOpen,
   duplicatePolicy,
-  initialStatus,
 } from './registrations.rules';
 
 interface SubmissionOutcome {
@@ -100,11 +100,7 @@ export class RegistrationSubmissionService {
 
         const email = input.email.trim().toLowerCase();
         const person =
-          (await this.repository.findPersonByEmail(
-            tx,
-            target.organizationId,
-            email,
-          )) ??
+          (await this.repository.findPersonByEmail(tx, target.organizationId, email)) ??
           (await this.repository.createPerson(tx, {
             organizationId: target.organizationId,
             email,
@@ -142,8 +138,11 @@ export class RegistrationSubmissionService {
           );
         }
 
-        const reference = await this.uniqueReference(tx, target.id);
-        const status = initialStatus(settings.approvalMode);
+        const reference = await allocateReference(
+          async (candidate) => (await this.repository.findReference(tx, target.id, candidate)) !== null,
+        );
+        // Nobody approves a registration: it is confirmed, and badged, as soon as it is sent.
+        const status = RegistrationStatus.APPROVED;
 
         const registration = await this.repository.create(tx, {
           organizationId: target.organizationId,
@@ -169,15 +168,12 @@ export class RegistrationSubmissionService {
           ipAddress,
         });
 
-        const notice =
-          status === RegistrationStatus.APPROVED
-            ? await this.badges.issueForApproved(
-                tx,
-                target.organizationId,
-                target.id,
-                registration.id,
-              )
-            : null;
+        const notice = await this.badges.issueForApproved(
+          tx,
+          target.organizationId,
+          target.id,
+          registration.id,
+        );
 
         return {
           notice,
@@ -186,8 +182,9 @@ export class RegistrationSubmissionService {
             status,
             submittedAt: registration.submittedAt.toISOString(),
             duplicate: existing !== null,
-            requiresApproval: status === RegistrationStatus.PENDING,
             badgeIssued: notice !== null,
+            ...(notice?.token ? { badgeCode: badgeQrPayload(notice.token) } : {}),
+            ...(target.format !== 'IN_PERSON' && target.meetingUrl ? { meetingUrl: target.meetingUrl } : {}),
           },
         };
       },
@@ -226,25 +223,5 @@ export class RegistrationSubmissionService {
     }
 
     return category.id;
-  }
-
-  /** The unique constraint is the final authority; this avoids the common collision. */
-  private async uniqueReference(
-    tx: TenantPrismaClient,
-    eventId: string,
-  ): Promise<string> {
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const reference = createReference();
-      const clash = await this.repository.findReference(tx, eventId, reference);
-
-      if (!clash) {
-        return reference;
-      }
-    }
-
-    throw AppException.conflict(
-      'conflict',
-      'A registration reference could not be allocated. Try again.',
-    );
   }
 }

@@ -1,233 +1,120 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  CAPABILITY_MODULES,
-  type CapabilityAssignmentView,
-  type PlatformOrganizationSummary,
-} from '@event-platform/shared';
-import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { Button, LinkButton, TextLink } from '@/components/ui/button';
+import { landingFor } from '@/features/auth/landing';
+import { SignOutButton } from '@/features/auth/components/SignOutButton';
+import { preferredSeat } from '@/features/check-in/staff-access';
+import { paths } from '@/lib/paths';
+import { authApi } from '@/services/auth.api';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { ErrorState, LoadingState, ForbiddenState } from '@/components/ui/states';
-import { queryKeys } from '@/lib/query-keys';
-import { ApiRequestError } from '@/services/api-client';
-import { capabilitiesApi } from '@/features/capabilities/capabilities.api';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { PageHeader } from '@/components/ui/section';
+import { ForbiddenState, LoadingState } from '@/components/ui/states';
+import { Tabs } from '@/components/ui/Tabs';
 import { useSessionStore } from '@/stores/session.store';
+import { OrganizationsView } from '../components/OrganizationsView';
+import { UsersView } from '../components/UsersView';
+import { PlatformAccessView } from '../components/PlatformAccessView';
+import { PlatformAuditView } from '../components/PlatformAuditView';
+import { PlatformDashboardView } from '../components/PlatformDashboardView';
+import { PlatformEventsView } from '../components/PlatformEventsView';
+import { PlatformHealthView } from '../components/PlatformHealthView';
+
+const TABS = ['dashboard', 'orgs', 'events', 'users', 'audit', 'access', 'health'] as const;
+type Tab = (typeof TABS)[number];
+
+/** How each tab is named in the address. */
+const TAB_NAMES: Record<Tab, string> = {
+  dashboard: 'tableau-de-bord',
+  orgs: 'organisations',
+  events: 'evenements',
+  users: 'utilisateurs',
+  audit: 'journal',
+  access: 'acces',
+  health: 'sante',
+};
 
 /**
- * Platform administration. A platform administrator chooses an organisation and
- * manages its entitlement set. Every call is independently authorised by the API; this
- * screen simply makes the catalogue usable.
+ * Platform console for Future Studio: a general dashboard across every organisation, the
+ * organisation list with creation and suspension, the global audit log, and who has access
+ * where. Every call is independently authorised by the API; the screen only makes it usable.
  */
 export default function PlatformAdminPage(): JSX.Element {
   const { t } = useI18n();
-  const queryClient = useQueryClient();
   const user = useSessionStore((state) => state.user);
-  const [organizationId, setOrganizationId] = useState('');
-  const [pendingKey, setPendingKey] = useState<string | null>(null);
-
-  const organizationsQuery = useQuery({
-    queryKey: queryKeys.platformOrganizations(),
-    queryFn: () => capabilitiesApi.organizations(),
-    enabled: user?.isPlatformAdmin === true,
-    retry: false,
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const seat = useSessionStore((state) => preferredSeat(state.memberships)?.organizationSlug);
+  const logout = useMutation({
+    mutationFn: () => authApi.logout(),
+    meta: { silent: true },
+    onSuccess: () => navigate(paths.login, { replace: true }),
   });
+  const requested = params.get('onglet');
+  const tab: Tab = TABS.find((key) => TAB_NAMES[key] === requested) ?? 'dashboard';
 
-  useEffect(() => {
-    if (!organizationId && organizationsQuery.data && organizationsQuery.data.length > 0) {
-      setOrganizationId(organizationsQuery.data[0].id);
-    }
-  }, [organizationId, organizationsQuery.data]);
-
-  const entitlementsQuery = useQuery({
-    queryKey: queryKeys.platformOrganizationCapabilities(organizationId),
-    queryFn: () => capabilitiesApi.organizationEntitlements(organizationId),
-    enabled: Boolean(organizationId),
-    retry: false,
-  });
-
-  const changeMutation = useMutation({
-    mutationFn: (capability: CapabilityAssignmentView) =>
-      capability.organizationEntitled
-        ? capabilitiesApi.revokeOrganization(organizationId, capability.key)
-        : capabilitiesApi.grantOrganization(organizationId, capability.key),
-    onMutate: (capability) => setPendingKey(capability.key),
-    onSuccess: (view) => {
-      queryClient.setQueryData(
-        queryKeys.platformOrganizationCapabilities(organizationId),
-        view,
-      );
-      void queryClient.invalidateQueries({ queryKey: queryKeys.platformOrganizations() });
-      setPendingKey(null);
-    },
-    onError: () => setPendingKey(null),
-  });
-
-  if (!user) {
-    return <LoadingState label={t('common.loading')} />;
-  }
-
+  if (!user) return <LoadingState label={t('common.loading')} />;
   if (user.isPlatformAdmin !== true) {
-    return <ForbiddenState title={t('platform.forbidden')} message={t('platform.forbiddenBody')} />;
-  }
-
-  if (organizationsQuery.isLoading) {
-    return <LoadingState label={t('common.loading')} />;
-  }
-
-  if (organizationsQuery.isError) {
+    // Another account is signed in: say so, and offer its own space or a change of account.
     return (
-      <ErrorState
-        title={t('common.error')}
-        message={
-          organizationsQuery.error instanceof ApiRequestError
-            ? organizationsQuery.error.message
-            : t('common.error')
-        }
-        onRetry={() => void organizationsQuery.refetch()}
-        retryLabel={t('common.retry')}
-      />
+      <main className="mx-auto max-w-xl space-y-4 p-8">
+        <ForbiddenState title={t('platform.forbidden')} message={t('platform.forbiddenBody')} />
+        <p className="text-sm text-muted">{t('auth.alreadyIn', { email: user.email })}</p>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton to={landingFor(seat, false)}>{t('site.nav.mySpace')}</LinkButton>
+          <SignOutButton variant="outline" label={t('auth.switch')} />
+        </div>
+      </main>
     );
   }
 
-  const organizations: PlatformOrganizationSummary[] = organizationsQuery.data ?? [];
-  const entitlements = entitlementsQuery.data;
+  const labels: Record<Tab, string> = {
+    dashboard: t('plat.tab.dashboard'),
+    orgs: t('plat.tab.orgs'),
+    events: t('plat.tab.events'),
+    users: t('plat.tab.users'),
+    audit: t('plat.tab.audit'),
+    access: t('plat.tab.access'),
+    health: t('health.tab'),
+  };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-brand-text">{t('platform.title')}</h1>
-        <p className="mt-1 text-sm text-brand-text/70">{t('platform.subtitle')}</p>
+    <div className="min-h-screen bg-brand-background">
+      <header className="bg-night text-white">
+        <div className="mx-auto max-w-6xl px-4 pt-3 md:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="font-display text-lg font-bold">{t('plat.console')}</span>
+            <div className="flex flex-wrap items-center gap-3 rounded-full bg-brand-surface px-3 py-1">
+              <LanguageSwitcher />
+              <ThemeToggle />
+              {seat ? <TextLink to={paths.workspace(seat)} className="text-sm">{t('plat.mySpace')}</TextLink> : null}
+              <TextLink to={paths.home} className="text-sm">{t('plat.viewSite')}</TextLink>
+              <Button variant="ghost" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending}>{t('nav.signOut')}</Button>
+            </div>
+          </div>
+          <Tabs
+            tone="night"
+            className="mt-2"
+            ariaLabel={t('plat.console')}
+            value={tab}
+            onChange={(key) => setParams(key === 'dashboard' ? {} : { onglet: TAB_NAMES[key as Tab] })}
+            items={TABS.map((key) => ({ key, label: labels[key] }))}
+          />
+        </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor="organization" className="text-sm font-medium text-brand-text">
-          {t('platform.organization')}
-        </label>
-        <select
-          id="organization"
-          value={organizationId}
-          onChange={(event) => setOrganizationId(event.target.value)}
-          className="rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm"
-        >
-          {organizations.map((organization) => (
-            <option key={organization.id} value={organization.id}>
-              {organization.name} ({organization.status}) — {organization.capabilityCount}
-            </option>
-          ))}
-        </select>
-      </div>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 md:px-8">
+        <PageHeader title={labels[tab]} subtitle={t('plat.sub')} />
 
-      {entitlementsQuery.isLoading ? <LoadingState label={t('common.loading')} /> : null}
-
-      {entitlementsQuery.isError ? (
-        <ErrorState
-          title={t('common.error')}
-          message={
-            entitlementsQuery.error instanceof ApiRequestError
-              ? entitlementsQuery.error.message
-              : t('common.error')
-          }
-          onRetry={() => void entitlementsQuery.refetch()}
-          retryLabel={t('common.retry')}
-        />
-      ) : null}
-
-      {changeMutation.isError ? (
-        <ErrorState
-          title={t('common.error')}
-          message={
-            changeMutation.error instanceof ApiRequestError
-              ? changeMutation.error.message
-              : t('common.error')
-          }
-        />
-      ) : null}
-
-      {entitlements ? (
-        <>
-          <p className="rounded-brand bg-brand-surface p-4 text-sm text-brand-text/80">
-            {t('platform.entitlement', {
-              organization: entitlements.organization.name,
-              granted: entitlements.capabilities.filter((entry) => entry.organizationEntitled)
-                .length,
-              total: entitlements.capabilities.length,
-            })}
-          </p>
-
-          <div className="space-y-5">
-            {CAPABILITY_MODULES.map((module) => {
-              const items = entitlements.capabilities.filter(
-                (entry) => entry.module === module.key,
-              );
-
-              if (items.length === 0) {
-                return null;
-              }
-
-              return (
-                <section
-                  key={module.key}
-                  className="rounded-brand border border-brand-primary/10 bg-white"
-                >
-                  <header className="border-b border-brand-primary/10 px-5 py-3">
-                    <h2 className="text-sm font-semibold text-brand-text">{module.name}</h2>
-                    <p className="mt-0.5 text-xs text-brand-text/60">{module.description}</p>
-                  </header>
-
-                  <ul className="divide-y divide-brand-primary/5">
-                    {items.map((capability) => (
-                      <li
-                        key={capability.key}
-                        className="flex items-start justify-between gap-4 px-5 py-4"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-brand-text">
-                              {capability.name}
-                            </span>
-                            {capability.sensitive ? (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                                {t('capabilities.sensitive')}
-                              </span>
-                            ) : null}
-                            {capability.destructive ? (
-                              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
-                                {t('capabilities.destructive')}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 text-xs text-brand-text/60">
-                            {capability.description}
-                          </p>
-                          {capability.organizationEntitled &&
-                          capability.missingDependencies.length > 0 ? (
-                            <p className="mt-1 text-[11px] text-amber-800">
-                              {t('capabilities.missingDependencies', {
-                                dependencies: capability.missingDependencies.join(', '),
-                              })}
-                            </p>
-                          ) : null}
-                        </div>
-
-                        <label className="flex shrink-0 items-center gap-2 text-xs text-brand-text/70">
-                          <input
-                            type="checkbox"
-                            checked={capability.organizationEntitled}
-                            disabled={pendingKey === capability.key}
-                            onChange={() => changeMutation.mutate(capability)}
-                            aria-label={`Assign ${capability.name}`}
-                            className="h-4 w-4 rounded border-brand-primary/30"
-                          />
-                          {t('platform.enabled')}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        </>
-      ) : null}
+        {tab === 'dashboard' ? <PlatformDashboardView /> : null}
+        {tab === 'orgs' ? <OrganizationsView /> : null}
+        {tab === 'events' ? <PlatformEventsView /> : null}
+        {tab === 'users' ? <UsersView /> : null}
+        {tab === 'audit' ? <PlatformAuditView /> : null}
+        {tab === 'access' ? <PlatformAccessView /> : null}
+        {tab === 'health' ? <PlatformHealthView /> : null}
+      </main>
     </div>
   );
 }

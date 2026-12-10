@@ -7,16 +7,21 @@ import {
 /**
  * Introduction queue state machine and settings (WP-17), as pure functions.
  *
- * INTRODUCED and DECLINED are terminal: a decided request is never reopened, so the
- * history stays a complete account of what happened.
+ * The queue follows the concept note: Received (REQUESTED) > Under review (ASSIGNED) >
+ * Approved > Introduced > Closed. Approval may be skipped (an assigned request can be
+ * introduced directly), and a request can be declined until it is introduced. CLOSED and
+ * DECLINED are terminal: a decided request is never reopened, so the history stays a
+ * complete account of what happened.
  */
 
-export type IntroductionAction = 'assign' | 'decline' | 'introduce';
+export type IntroductionAction = 'assign' | 'approve' | 'decline' | 'introduce' | 'close';
 
 const TARGET: Record<IntroductionAction, IntroductionStatus> = {
   assign: IntroductionStatus.ASSIGNED,
+  approve: IntroductionStatus.APPROVED,
   decline: IntroductionStatus.DECLINED,
   introduce: IntroductionStatus.INTRODUCED,
+  close: IntroductionStatus.CLOSED,
 };
 
 const ALLOWED: Record<IntroductionStatus, readonly IntroductionStatus[]> = {
@@ -25,16 +30,28 @@ const ALLOWED: Record<IntroductionStatus, readonly IntroductionStatus[]> = {
     IntroductionStatus.DECLINED,
   ],
   [IntroductionStatus.ASSIGNED]: [
+    IntroductionStatus.APPROVED,
     IntroductionStatus.INTRODUCED,
     IntroductionStatus.DECLINED,
   ],
-  [IntroductionStatus.INTRODUCED]: [],
+  [IntroductionStatus.APPROVED]: [
+    IntroductionStatus.INTRODUCED,
+    IntroductionStatus.DECLINED,
+  ],
+  [IntroductionStatus.INTRODUCED]: [IntroductionStatus.CLOSED],
+  [IntroductionStatus.CLOSED]: [],
   [IntroductionStatus.DECLINED]: [],
 };
 
 const OUTCOMES: Record<IntroductionStatus, readonly IntroductionOutcome[]> = {
   [IntroductionStatus.REQUESTED]: [],
   [IntroductionStatus.ASSIGNED]: [],
+  [IntroductionStatus.APPROVED]: [],
+  [IntroductionStatus.CLOSED]: [
+    IntroductionOutcome.CONNECTED,
+    IntroductionOutcome.FOLLOW_UP,
+    IntroductionOutcome.NO_MATCH,
+  ],
   [IntroductionStatus.INTRODUCED]: [
     IntroductionOutcome.CONNECTED,
     IntroductionOutcome.FOLLOW_UP,

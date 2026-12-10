@@ -1,24 +1,19 @@
 import { forwardRef } from 'react';
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { CONTROL_CLASSES } from './control-classes';
 
-const CONTROL_CLASSES =
-  'w-full rounded-brand border border-brand-primary/20 bg-white px-3 py-2 text-sm text-brand-text ' +
-  'placeholder:text-brand-text/40 disabled:opacity-60';
+import { DateInput } from './DateInput';
+
+export { Select } from './Select';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
+    // Dates use the site's calendar instead of the operating system's.
+    if (props.type === 'date' || props.type === 'datetime-local') {
+      return <DateInput ref={ref} className={className} {...props} />;
+    }
     return <input ref={ref} className={cn(CONTROL_CLASSES, className)} {...props} />;
-  },
-);
-
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
-  function Select({ className, children, ...props }, ref) {
-    return (
-      <select ref={ref} className={cn(CONTROL_CLASSES, className)} {...props}>
-        {children}
-      </select>
-    );
   },
 );
 
@@ -36,14 +31,14 @@ export interface FieldProps {
  */
 export function Field({ label, htmlFor, error, hint, children }: FieldProps): JSX.Element {
   return (
-    <div className="space-y-1">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-brand-text">
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-brand-text">
         {label}
       </label>
       {children}
-      {hint ? <p className="text-xs text-brand-text/70">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
       {error ? (
-        <p role="alert" aria-live="polite" className="text-xs font-medium text-red-600">
+        <p role="alert" aria-live="polite" className="text-xs font-medium text-danger">
           {error}
         </p>
       ) : null}

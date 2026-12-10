@@ -1,19 +1,25 @@
+import { paths } from '@/lib/paths';
+import { pendingInvitationPath } from '@/lib/pending-invitation';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, TextLink } from '@/components/ui/button';
 import { registerRequestSchema, type RegisterRequest } from '@event-platform/shared';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import { useMySpace } from '../landing';
 import { useI18n } from '@/app/providers/I18nProvider';
-import { ThemeProvider } from '@/components/branding/ThemeProvider';
-import { Button } from '@/components/ui/button';
+import { AuthCard } from '@/components/layout/AuthCard';
 import { Field, Input } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { ApiRequestError } from '@/services/api-client';
 import { authApi } from '@/services/auth.api';
+import { ResendVerification } from '../components/ResendVerification';
 
 export default function RegisterPage(): JSX.Element {
   const { t } = useI18n();
   const [failure, setFailure] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [registered, setRegistered] = useState<string | null>(null);
+  const mySpace = useMySpace();
 
   const {
     register,
@@ -32,24 +38,27 @@ export default function RegisterPage(): JSX.Element {
         password: values.password,
         displayName: values.displayName ? values.displayName : undefined,
       });
-      setDone(true);
+      setRegistered(values.email);
     } catch (error) {
       setFailure(error instanceof ApiRequestError ? error.message : t('common.error'));
     }
   });
 
-  return (
-    <ThemeProvider value={null}>
-      <div className="flex min-h-screen items-center justify-center bg-brand-background px-4">
-        <div className="w-full max-w-sm rounded-brand border border-brand-primary/10 bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-semibold text-brand-text">{t('auth.registerTitle')}</h1>
+  // Already signed in: there is no account to create.
+  if (mySpace) return <Navigate to={pendingInvitationPath() ?? mySpace} replace />;
 
-          {done ? (
-            <p role="status" className="mt-6 text-sm text-brand-text">
-              {t('auth.checkEmail')}
-            </p>
+  return (
+    <AuthCard title={t('auth.registerTitle')}>
+          {pendingInvitationPath() ? <p className="text-sm font-medium text-brand-text">{t('team.joinSameEmail')}</p> : null}
+          {registered ? (
+            <div className="space-y-4">
+              <p role="status" className="text-brand-text">
+                {t('auth.checkEmail')}
+              </p>
+              <ResendVerification email={registered} />
+            </div>
           ) : (
-            <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
+            <form className="space-y-4" onSubmit={onSubmit} noValidate>
               <Field
                 label={t('auth.displayName')}
                 htmlFor="displayName"
@@ -73,9 +82,8 @@ export default function RegisterPage(): JSX.Element {
                 htmlFor="password"
                 error={errors.password?.message}
               >
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.password)}
                   {...register('password')}
@@ -83,25 +91,23 @@ export default function RegisterPage(): JSX.Element {
               </Field>
 
               {failure ? (
-                <p role="alert" className="text-sm font-medium text-red-600">
+                <p role="alert" className="text-sm font-medium text-danger">
                   {failure}
                 </p>
               ) : null}
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                 {t('auth.createAccount')}
               </Button>
             </form>
           )}
 
-          <p className="mt-6 text-sm text-brand-text/70">
+          <p className="text-sm text-muted">
             {t('auth.haveAccount')}{' '}
-            <Link to="/login" className="font-medium text-brand-primary underline">
+            <TextLink to={paths.login}>
               {t('auth.signIn')}
-            </Link>
+            </TextLink>
           </p>
-        </div>
-      </div>
-    </ThemeProvider>
+    </AuthCard>
   );
 }

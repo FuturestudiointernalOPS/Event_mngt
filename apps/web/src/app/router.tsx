@@ -20,7 +20,10 @@ const BrandingSettingsPage = lazy(
 const AccessSettingsPage = lazy(
   () => import('@/features/capabilities/pages/AccessSettingsPage'),
 );
-const RetentionPage = lazy(() => import('@/features/workspace/pages/RetentionPage'));
+const SettingsLayout = lazy(() => import('@/features/settings/pages/SettingsLayout'));
+const ProfilePage = lazy(() => import('@/features/settings/pages/ProfilePage'));
+// Data retention page disabled for now:
+// const RetentionPage = lazy(() => import('@/features/workspace/pages/RetentionPage'));
 const EventsListPage = lazy(() => import('@/features/events/pages/EventsListPage'));
 const EventCreatePage = lazy(() => import('@/features/events/pages/EventCreatePage'));
 const PublicEventPage = lazy(() => import('@/features/public/pages/PublicEventPage'));
@@ -28,25 +31,36 @@ const EventRegistrationPage = lazy(
   () => import('@/features/public/pages/EventRegistrationPage'),
 );
 const CheckInPage = lazy(() => import('@/features/check-in/pages/CheckInPage'));
+const CompleteProfilePage = lazy(() => import('@/features/account/pages/CompleteProfilePage'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
 const OnboardingPage = lazy(() => import('@/features/onboarding/pages/OnboardingPage'));
 const JoinPage = lazy(() => import('@/features/team/pages/JoinPage'));
-const TeamPage = lazy(() => import('@/features/team/pages/TeamPage'));
+// Team page disabled: check-in agents are added on each event (CheckInButton).
+// const TeamPage = lazy(() => import('@/features/team/pages/TeamPage'));
 const EventLayout = lazy(() => import('@/features/events/pages/EventLayout'));
 const OverviewTab = lazy(() => import('@/features/events/tabs/OverviewTab'));
-const ModulesTab = lazy(() => import('@/features/events/tabs/ModulesTab'));
 const RegistrationSetupTab = lazy(() => import('@/features/events/tabs/RegistrationSetupTab'));
 const RegistrationsTab = lazy(() => import('@/features/events/tabs/RegistrationsTab'));
+const VisitorsTab = lazy(() => import('@/features/events/tabs/VisitorsTab'));
 const ShowcaseTab = lazy(() => import('@/features/events/tabs/ShowcaseTab'));
 const NetworkingTab = lazy(() => import('@/features/events/tabs/NetworkingTab'));
 const CheckInTab = lazy(() => import('@/features/events/tabs/CheckInTab'));
-const ReportsTab = lazy(() => import('@/features/events/tabs/ReportsTab'));
+// Reports page disabled for now:
+// const ReportsTab = lazy(() => import('@/features/events/tabs/ReportsTab'));
+const PublicWallPage = lazy(() => import('@/features/public/pages/PublicWallPage'));
+// Outcomes page disabled for now:
+// const OutcomesTab = lazy(() => import('@/features/events/tabs/OutcomesTab'));
 const PublicShowcasePage = lazy(() => import('@/features/public/pages/PublicShowcasePage'));
 const SecurityPage = lazy(() => import('@/features/account/pages/SecurityPage'));
-const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
+// Audit log page disabled for now:
+// const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
 const ParticipantPage = lazy(() => import('@/features/participant/pages/ParticipantPage'));
+const HomePage = lazy(() => import('@/features/public/pages/HomePage'));
+const CatalogPage = lazy(() => import('@/features/public/pages/CatalogPage'));
+const HelpPage = lazy(() => import('@/features/help/pages/HelpPage'));
+const SignUpPage = lazy(() => import('@/features/public/pages/SignUpPage'));
 const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
 function suspended(node: ReactNode): JSX.Element {
@@ -54,36 +68,39 @@ function suspended(node: ReactNode): JSX.Element {
 }
 
 /**
- * Route tree mirrors docs/09-frontend-architecture.md. The five experiences are
- * separated by URL prefix so they can evolve (and lazy-load) independently.
+ * Route tree mirrors docs/09-frontend-architecture.md. Addresses are listed in
+ * `lib/paths.ts`; the ones used before are translated by `lib/legacy-paths.ts`.
  */
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/login" replace /> },
+  { path: '/', element: suspended(<HomePage />) },
+  { path: '/evenements', element: suspended(<CatalogPage />) },
+  { path: '/inscriptions', element: suspended(<SignUpPage />) },
 
   // Auth
-  { path: '/login', element: suspended(<LoginPage />) },
-  { path: '/register', element: suspended(<RegisterPage />) },
-  { path: '/verify-email', element: suspended(<VerifyEmailPage />) },
-  { path: '/forgot-password', element: suspended(<ForgotPasswordPage />) },
-  { path: '/reset-password', element: suspended(<ResetPasswordPage />) },
-  { path: '/onboarding', element: <RequireAuth>{suspended(<OnboardingPage />)}</RequireAuth> },
-  { path: '/account/security', element: <RequireAuth>{suspended(<SecurityPage />)}</RequireAuth> },
-  { path: '/join', element: suspended(<JoinPage />) },
+  { path: '/connexion', element: suspended(<LoginPage />) },
+  { path: '/creer-un-compte', element: suspended(<RegisterPage />) },
+  { path: '/verifier-email', element: suspended(<VerifyEmailPage />) },
+  { path: '/mot-de-passe-oublie', element: suspended(<ForgotPasswordPage />) },
+  { path: '/nouveau-mot-de-passe', element: suspended(<ResetPasswordPage />) },
+  { path: '/creer-mon-organisation', element: <RequireAuth>{suspended(<OnboardingPage />)}</RequireAuth> },
+  { path: '/mon-compte/faire-connaissance', element: <RequireAuth>{suspended(<CompleteProfilePage />)}</RequireAuth> },
+  { path: '/mon-compte/securite', element: <RequireAuth>{suspended(<SecurityPage />)}</RequireAuth> },
+  { path: '/invitation', element: suspended(<JoinPage />) },
 
   // Super Admin (Future Studio branding, cross-tenant views)
   {
-    path: '/platform',
+    path: '/administration',
     element: <RequireAuth>{suspended(<PlatformAdminPage />)}</RequireAuth>,
   },
 
   // Organisation workspace
   {
-    path: '/workspace/:slug',
+    path: '/organisation/:slug',
     element: <RequireAuth>{suspended(<WorkspaceShell />)}</RequireAuth>,
     children: [
       { index: true, element: suspended(<WorkspaceDashboardPage />) },
       {
-        path: 'events',
+        path: 'evenements',
         element: suspended(
           <RequireWorkspaceCapability capability={CAPABILITY_KEYS.eventsView}>
             <EventsListPage />
@@ -91,7 +108,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'events/new',
+        path: 'evenements/nouveau',
         element: suspended(
           <RequireWorkspaceCapability capability={CAPABILITY_KEYS.eventsCreate}>
             <EventCreatePage />
@@ -99,7 +116,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'events/:eventId',
+        path: 'evenements/:eventRef',
         element: suspended(
           <RequireWorkspaceCapability capability={CAPABILITY_KEYS.eventsView}>
             <EventLayout />
@@ -107,56 +124,70 @@ export const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: suspended(<OverviewTab />) },
-          { path: 'modules', element: suspended(<ModulesTab />) },
-          { path: 'registration', element: suspended(<RegistrationSetupTab />) },
-          { path: 'registrations', element: suspended(<RegistrationsTab />) },
-          { path: 'showcase', element: suspended(<ShowcaseTab />) },
-          { path: 'networking', element: suspended(<NetworkingTab />) },
-          { path: 'check-in', element: suspended(<CheckInTab />) },
-          { path: 'reports', element: suspended(<ReportsTab />) },
+          { path: 'formulaire', element: suspended(<RegistrationSetupTab />) },
+          { path: 'inscrits', element: suspended(<RegistrationsTab />) },
+          { path: 'visiteurs', element: suspended(<VisitorsTab />) },
+          { path: 'projets', element: suspended(<ShowcaseTab />) },
+          { path: 'rencontres', element: suspended(<NetworkingTab />) },
+          { path: 'accueil', element: suspended(<CheckInTab />) },
+          // { path: 'resultats', element: suspended(<OutcomesTab />) },
+          // { path: 'rapports', element: suspended(<ReportsTab />) },
+          // A removed or mistyped tab shows the event itself.
+          { path: '*', element: <Navigate to=".." replace /> },
         ],
       },
-      { path: 'team', element: suspended(<TeamPage />) },
-      { path: 'audit', element: suspended(<AuditPage />) },
+      { path: 'aide', element: suspended(<HelpPage />) },
       {
-        path: 'settings/branding',
-        element: suspended(
-          <RequireWorkspaceCapability capability={CAPABILITY_KEYS.organizationManageBranding}>
-            <BrandingSettingsPage />
-          </RequireWorkspaceCapability>,
-        ),
-      },
-      {
-        path: 'settings/retention',
-        element: suspended(
-          <RequireWorkspaceCapability capability={CAPABILITY_KEYS.registrationsErase}>
-            <RetentionPage />
-          </RequireWorkspaceCapability>,
-        ),
-      },
-      {
-        path: 'settings/access',
-        element: suspended(
-          <RequireWorkspaceCapability capability={CAPABILITY_KEYS.organizationViewMembers}>
-            <AccessSettingsPage />
-          </RequireWorkspaceCapability>,
-        ),
+        path: 'parametres',
+        element: suspended(<SettingsLayout />),
+        children: [
+          { index: true, element: <Navigate to="profil" replace /> },
+          { path: 'profil', element: suspended(<ProfilePage />) },
+          // { path: 'equipe', element: suspended(<TeamPage />) },
+          // { path: 'journal', element: suspended(<AuditPage />) },
+          {
+            path: 'apparence',
+            element: suspended(
+              <RequireWorkspaceCapability capability={CAPABILITY_KEYS.organizationManageBranding}>
+                <BrandingSettingsPage />
+              </RequireWorkspaceCapability>,
+            ),
+          },
+          // {
+          //   path: 'conservation',
+          //   element: suspended(
+          //     <RequireWorkspaceCapability capability={CAPABILITY_KEYS.registrationsErase}>
+          //       <RetentionPage />
+          //     </RequireWorkspaceCapability>,
+          //   ),
+          // },
+          {
+            path: 'acces',
+            element: suspended(
+              <RequireWorkspaceCapability capability={CAPABILITY_KEYS.organizationViewMembers}>
+                <AccessSettingsPage />
+              </RequireWorkspaceCapability>,
+            ),
+          },
+          { path: '*', element: <Navigate to=".." replace /> },
+        ],
       },
     ],
   },
 
   // Public event experience
-  { path: '/e/:eventSlug', element: suspended(<PublicEventPage />) },
-  { path: '/e/:eventSlug/register', element: suspended(<EventRegistrationPage />) },
-  { path: '/e/:eventSlug/showcase', element: suspended(<PublicShowcasePage />) },
+  { path: '/evenements/:eventSlug', element: suspended(<PublicEventPage />) },
+  { path: '/evenements/:eventSlug/inscription', element: suspended(<EventRegistrationPage />) },
+  { path: '/evenements/:eventSlug/projets', element: suspended(<PublicShowcasePage />) },
+  { path: '/evenements/:eventSlug/mur', element: suspended(<PublicWallPage />) },
 
   // Participant experience: opened from the link in the badge e-mail, authenticated by its
   // credential rather than by a staff session.
-  { path: '/participant', element: suspended(<ParticipantPage />) },
+  { path: '/mon-espace', element: suspended(<ParticipantPage />) },
 
   // Event staff / check-in
   {
-    path: '/staff/:slug/:eventId/check-in',
+    path: '/organisation/:slug/evenements/:eventRef/scanner',
     element: <RequireAuth>{suspended(<CheckInPage />)}</RequireAuth>,
   },
 

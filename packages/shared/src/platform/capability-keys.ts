@@ -28,6 +28,7 @@ export const CAPABILITY_KEYS = {
 
   registrationsView: 'registrations.view',
   registrationsApprove: 'registrations.approve',
+  registrationsImport: 'registrations.import',
   registrationsReject: 'registrations.reject',
   registrationsViewCategories: 'registrations.view_categories',
   registrationsManageCategories: 'registrations.manage_categories',
@@ -54,9 +55,13 @@ export const CAPABILITY_KEYS = {
   introductionsView: 'introductions.view',
   introductionsManage: 'introductions.manage',
 
+  outcomesView: 'outcomes.view',
+  outcomesManage: 'outcomes.manage',
+
   reportsView: 'reports.view',
   reportsExport: 'reports.export',
 
   platformOrganizationsManage: 'platform.organizations.manage',
+  platformUsersManage: 'platform.users.manage',
   platformCapabilitiesView: 'platform.capabilities.view',
 } as const;

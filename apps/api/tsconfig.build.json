@@ -9,6 +9,7 @@
     "dist",
     "**/*.spec.ts",
     "prisma/seed.ts",
+    "prisma/demo",
     "prisma.config.ts"
   ]
 }

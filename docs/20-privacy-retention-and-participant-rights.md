@@ -22,12 +22,15 @@ data is about a route that does not depend on staff availability.
 
 ## What already exists
 
-- **Anonymisation rules.** Erasing a person replaces their identifying fields and keeps the
-  registration, check-in and badge rows, so counts, reports and issued badges stay correct.
-  The replacement address uses a reserved domain that cannot receive e-mail.
+- **Anonymisation rules (retention).** The retention purge replaces a person's identifying
+  fields and keeps the registration, check-in and badge rows, so past figures stay correct.
+  The replacement address uses a reserved domain that cannot receive e-mail; staff lists
+  leave these rows out.
+- **Erasure on request deletes.** Whether staff or the participant asks, the person and all
+  their registrations, attendance, badges and profile are removed from the database.
 - **Staff erasure of one registration.** It exists, it is authorised by `registrations.erase`,
   and it is audited. It operates on the **person**, not on the registration: the person row is
-  shared across the organisation, so one erasure removes that identity from every
+  shared across the organisation, so one erasure removes that person and every
   registration of that person in that workspace.
 - **Organisation-wide exports.** Staff with `reports.export` can request a CSV or PDF of one
   event's registrations; the file expires after seven days.
@@ -102,9 +105,8 @@ usable credential (shown once, never retrievable), and there is no participant a
 4. **The answer.** Everything held about that person in that workspace, grouped by event:
    identity, registrations, answers, consents, badges and check-ins. A structured document
    is the honest machine-readable answer; a readable table can be derived from it.
-5. **Erasure.** Reuse the existing anonymisation. The confirmation must state that the
-   identity disappears from **all** of that person's registrations in the workspace, because
-   that is what the mechanism does.
+5. **Erasure.** The person is deleted. The confirmation must state that **all** of their
+   registrations in the workspace go with them, because that is what the mechanism does.
 6. **Audit.** The existing erasure entry, plus a marker distinguishing a self-service request
    from a staff action, so support can answer "did they ask us, or did we do it?".
 7. **Tests.** Expired link, reused link, a link from one workspace cannot read another,

@@ -20,6 +20,10 @@ import { HealthModule } from '../../modules/health/health.module';
 import { routes as healthRoutes } from '../../modules/health/routes';
 import { IntroductionsModule } from '../../modules/introductions/introductions.module';
 import { routes as introductionRoutes } from '../../modules/introductions/routes';
+import { OutcomesModule } from '../../modules/outcomes/outcomes.module';
+import { routes as outcomeRoutes } from '../../modules/outcomes/routes';
+import { WallModule } from '../../modules/wall/wall.module';
+import { routes as wallRoutes } from '../../modules/wall/routes';
 import { MeetingsModule } from '../../modules/meetings/meetings.module';
 import { routes as meetingRoutes } from '../../modules/meetings/routes';
 import { MembershipsModule } from '../../modules/memberships/memberships.module';
@@ -40,6 +44,8 @@ import { RegistrationFormsModule } from '../../modules/registration-forms/regist
 import { routes as registrationFormRoutes } from '../../modules/registration-forms/routes';
 import { RegistrationsModule } from '../../modules/registrations/registrations.module';
 import { routes as registrationRoutes } from '../../modules/registrations/routes';
+import { VisitsModule } from '../../modules/visits/visits.module';
+import { routes as visitRoutes } from '../../modules/visits/routes';
 import { ReportsModule } from '../../modules/reports/reports.module';
 import { routes as reportRoutes } from '../../modules/reports/routes';
 import { WorkspacesModule } from '../../modules/workspaces/workspaces.module';
@@ -65,6 +71,8 @@ export const MODULES: Array<Type<unknown>> = [
   EventsModule,
   HealthModule,
   IntroductionsModule,
+  OutcomesModule,
+  WallModule,
   MeetingsModule,
   MembershipsModule,
   ModuleRegistryModule,
@@ -75,6 +83,7 @@ export const MODULES: Array<Type<unknown>> = [
   ProfilesModule,
   RegistrationFormsModule,
   RegistrationsModule,
+  VisitsModule,
   ReportsModule,
   WorkspacesModule,
 ];
@@ -90,6 +99,8 @@ export const CATALOGUES: Record<string, RouteDefinition[]> = {
   events: eventRoutes,
   health: healthRoutes,
   introductions: introductionRoutes,
+  outcomes: outcomeRoutes,
+  wall: wallRoutes,
   meetings: meetingRoutes,
   memberships: membershipRoutes,
   'module-registry': moduleRegistryRoutes,
@@ -101,6 +112,7 @@ export const CATALOGUES: Record<string, RouteDefinition[]> = {
   'registration-forms': registrationFormRoutes,
   registrations: registrationRoutes,
   reports: reportRoutes,
+  visits: visitRoutes,
   workspaces: workspaceRoutes,
 };
 

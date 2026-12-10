@@ -85,6 +85,25 @@ export type SyncScan = z.infer<typeof syncScanSchema>;
 
 export const MAX_SYNC_SCANS = 500;
 
+/**
+ * Manual look-up at the door. A narrow view for the check-in role: enough to pick the right
+ * person, nothing else (no e-mail, phone or answers).
+ */
+export const checkInSearchQuerySchema = z.object({
+  q: z.string().trim().min(2).max(120),
+});
+export type CheckInSearchQuery = z.infer<typeof checkInSearchQuerySchema>;
+
+export const checkInCandidateSchema = z.object({
+  registrationId: uuidSchema,
+  firstName: z.string(),
+  lastName: z.string(),
+  organizationName: z.string().nullable(),
+  category: z.string().nullable(),
+  checkedIn: z.boolean(),
+});
+export type CheckInCandidate = z.infer<typeof checkInCandidateSchema>;
+
 export const syncCheckInsRequestSchema = z.object({
   deviceId: z.string().trim().min(1).max(120).optional(),
   scans: z.array(syncScanSchema).min(1).max(MAX_SYNC_SCANS),
