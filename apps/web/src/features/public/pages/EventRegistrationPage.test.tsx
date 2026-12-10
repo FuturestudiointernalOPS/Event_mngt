@@ -9,6 +9,7 @@ import EventRegistrationPage from './EventRegistrationPage';
 const field = (key: string, type: string) => ({ key, label: key, type, required: false, sortOrder: 1, placeholder: null, helpText: null, options: null });
 
 vi.mock('@/services/events.api', () => ({ eventsApi: { publicContext: vi.fn().mockResolvedValue({ organization: { name: 'Org', slug: 'org' }, branding: null, event: { name: 'Talent', slug: 'talent', startsAt: '2026-12-10T09:00:00.000Z', endsAt: '2026-12-10T17:00:00.000Z' } }) } }));
+vi.mock('@/services/visits.api', () => ({ visitsApi: { record: vi.fn().mockResolvedValue(undefined), list: vi.fn() } }));
 vi.mock('@/services/public.api', () => ({ publicApi: { form: vi.fn(), register: vi.fn(), myRegistration: vi.fn(), forgetRegistration: vi.fn() } }));
 vi.mock('@/components/branding/ThemeProvider', () => ({ ThemeProvider: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/components/branding/BrandLogo', () => ({ BrandLogo: () => null }));

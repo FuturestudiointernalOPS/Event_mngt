@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Pill, Section } from '@/components/ui/section';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { errorMessage } from '@/lib/errors';
+import type { TranslationKey } from '@/lib/i18n';
 import { platformApi } from '@/services/platform.api';
 import { toggleModule } from './module-selection';
 
@@ -42,12 +43,12 @@ export function OrganizationModulesCard({ organizationId }: { organizationId: st
             <li key={entry.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0 max-w-xl">
                 <p className="flex items-center gap-2 text-sm font-medium text-brand-text">
-                  {entry.name} {on ? <Pill tone="success">{t('plat.modules.on')}</Pill> : null}
+                  {t(`module.name.${entry.key}` as TranslationKey)} {on ? <Pill tone="success">{t('plat.modules.on')}</Pill> : null}
                 </p>
                 <p className="text-xs text-muted">{entry.summary}</p>
-                {needs.length > 0 ? <p className="mt-1 text-xs text-muted">{t('event.requires')}: {needs.join(', ')}</p> : null}
+                {needs.length > 0 ? <p className="mt-1 text-xs text-muted">{t('event.requires')}: {needs.map((k) => t(`module.name.${k}` as TranslationKey)).join(', ')}</p> : null}
               </div>
-              <Button size="sm" variant={on ? 'outline' : 'primary'} disabled={save.isPending} aria-label={`${on ? t('event.disable') : t('event.enable')} ${entry.name}`} onClick={() => save.mutate(toggleModule(selected, entry.key))}>
+              <Button size="sm" variant={on ? 'outline' : 'primary'} disabled={save.isPending} aria-label={`${on ? t('event.disable') : t('event.enable')} ${t(`module.name.${entry.key}` as TranslationKey)}`} onClick={() => save.mutate(toggleModule(selected, entry.key))}>
                 {on ? t('event.disable') : t('event.enable')}
               </Button>
             </li>

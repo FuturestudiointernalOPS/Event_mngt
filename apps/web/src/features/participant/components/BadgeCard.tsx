@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { downloadBadge, renderBadge, type BadgeContent } from './badge-image';
@@ -11,27 +11,32 @@ export function BadgeCard({
   category,
   reference,
   photo = null,
+  design = null,
+  eventSlug,
   autoDownload = false,
 }: BadgeContent & { autoDownload?: boolean }): JSX.Element {
   const { t } = useI18n();
   const [src, setSrc] = useState<string | null>(null);
-  const content = { payload, name, eventName, category, reference, photo };
+  const content = useMemo(
+    () => ({ payload, name, eventName, category, reference, photo, design, eventSlug }),
+    [payload, name, eventName, category, reference, photo, design, eventSlug],
+  );
 
   // Right after signing up the file is saved without a click; the button stays as a fallback.
   const saved = useRef(false);
   useEffect(() => {
     if (!autoDownload || saved.current) return;
     saved.current = true;
-    void downloadBadge({ payload, name, eventName, category, reference, photo });
-  }, [autoDownload, payload, name, eventName, category, reference, photo]);
+    void downloadBadge(content);
+  }, [autoDownload, content]);
 
   useEffect(() => {
     let cancelled = false;
-    void renderBadge({ payload, name, eventName, category, reference, photo }).then((url) => {
+    void renderBadge(content).then((url) => {
       if (!cancelled) setSrc(url);
     });
     return () => { cancelled = true; };
-  }, [payload, name, eventName, category, reference, photo]);
+  }, [content]);
 
   return (
     <div className="mx-auto w-full max-w-xs space-y-3">

@@ -12,7 +12,7 @@ export const frForms = {
   'status.CLOSED': 'Clôturée',
   'intro.approve': 'Approuver',
   'intro.close': 'Clôturer la demande',
-  'event.tab.outcomes': 'Résultats',
+  'event.tab.outcomes': 'Bilan de l’événement',
   'outcomes.title': 'Résultats après l’événement',
   'outcomes.add': 'Enregistrer un résultat',
   'outcomes.empty': 'Aucun résultat enregistré pour l’instant.',

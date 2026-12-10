@@ -9,6 +9,7 @@ import { frForms } from './fr.forms';
 import { frPlatform } from './fr.platform';
 import { frAccount } from './fr.account';
 import { frStaff } from './fr.staff';
+import { frEventTools } from './fr.event-tools';
 import { frRegistrations } from './fr.registrations';
 import { frSite } from './fr.site';
 
@@ -26,9 +27,9 @@ export const fr: Record<TranslationKey, string> = {
 
   'nav.dashboard': 'Tableau de bord',
   'nav.events': 'Événements',
-  'nav.team': 'Équipe',
-  'nav.branding': 'Identité visuelle',
-  'nav.access': 'Accès',
+  'nav.team': 'Mon équipe',
+  'nav.branding': 'Logo et couleurs',
+  'nav.access': 'Droits des membres',
   'nav.reports': 'Rapports',
   'nav.signOut': 'Déconnexion',
   'nav.backToSite': 'Retour au site public',
@@ -143,5 +144,6 @@ export const fr: Record<TranslationKey, string> = {
   ...frSite,
   ...frAccount,
   ...frStaff,
+  ...frEventTools,
   ...frRegistrations,
 };

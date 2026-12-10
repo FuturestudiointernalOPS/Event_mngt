@@ -1,3 +1,5 @@
+import { copyText } from '@/lib/clipboard';
+import { publicOrigin } from '@/lib/public-origin';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { downloadIcs, toIcs } from '@/lib/calendar';
@@ -16,7 +18,7 @@ interface Props {
 export function EventActions({ event, reference, meetingUrl }: Props): JSX.Element {
   const { t } = useI18n();
   const location = [event.venueName, event.venueAddress].filter(Boolean).join(', ');
-  const url = `${window.location.origin}${paths.publicEvent(event.slug)}`;
+  const url = `${publicOrigin()}${paths.publicEvent(event.slug)}`;
   // Not every calendar shows the location field beside the notes: both say where to go.
   const description = [
     t('site.event.calendarNumber', { reference }),
@@ -31,8 +33,8 @@ export function EventActions({ event, reference, meetingUrl }: Props): JSX.Eleme
         await navigator.share({ title: event.name, url });
         return;
       }
-      await navigator.clipboard.writeText(url);
-      notify(t('site.event.linkCopied'));
+      if (await copyText(url)) notify(t('site.event.linkCopied'));
+      else notify(`${t('share.copyManually')} ${url}`, 'error');
     } catch {
       /* the visitor closed the share sheet: nothing to report */
     }

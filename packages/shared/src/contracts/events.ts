@@ -1,3 +1,4 @@
+import { badgeDesignSchema } from './badge-design';
 import { z } from 'zod';
 import { paginationQuerySchema, uuidSchema } from './common';
 import { brandColorSchema, slugSchema } from './workspace';
@@ -80,7 +81,10 @@ export type BrandOverrides = z.infer<typeof brandOverridesSchema>;
 export const updateEventRequestSchema = eventFieldsSchema
   .partial()
   .omit({ parentEventId: true })
-  .extend({ brandOverrides: brandOverridesSchema.nullable().optional() });
+  .extend({
+    brandOverrides: brandOverridesSchema.nullable().optional(),
+    badgeDesign: badgeDesignSchema.nullable().optional(),
+  });
 
 export type UpdateEventRequest = z.infer<typeof updateEventRequestSchema>;
 
@@ -135,6 +139,7 @@ export const eventDetailSchema = eventSummarySchema.extend({
   enabledModules: z.array(z.string()),
   bannerUrl: z.string().nullable(),
   brandOverrides: brandOverridesSchema.nullable(),
+  badgeDesign: badgeDesignSchema.nullable(),
 });
 
 export type EventDetail = z.infer<typeof eventDetailSchema>;

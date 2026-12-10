@@ -28,6 +28,7 @@ const event: EventDetail = {
   enabledModules: [],
   bannerUrl: null,
   brandOverrides: null,
+  badgeDesign: null,
 };
 
 function renderAppearance(): void {

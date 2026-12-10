@@ -1,4 +1,10 @@
-import type { BrandOverrides, EventDetail, EventSummary } from '@event-platform/shared';
+import {
+  badgeDesignSchema,
+  type BadgeDesign,
+  type BrandOverrides,
+  type EventDetail,
+  type EventSummary,
+} from '@event-platform/shared';
 import type { Event, EventModule } from '../../database/prisma-client';
 
 /** Row shapes the mappers accept. Named so the Prisma payload stays in one place. */
@@ -17,6 +23,12 @@ export function toBrandOverrides(event: Event): BrandOverrides | null {
   };
 
   return Object.keys(overrides).length > 0 ? overrides : null;
+}
+
+/** Stored JSON is read back through the contract: an unreadable value means automatic. */
+export function toBadgeDesign(value: unknown): BadgeDesign | null {
+  const parsed = badgeDesignSchema.safeParse(value);
+  return parsed.success && Object.keys(parsed.data).length > 0 ? parsed.data : null;
 }
 
 export function toSummary(event: EventWithEditionCount): EventSummary {
@@ -63,5 +75,6 @@ export function toDetail(event: EventWithModules): EventDetail {
     enabledModules: event.modules.filter((module) => module.enabled).map((m) => m.moduleKey),
     bannerUrl: event.bannerUrl,
     brandOverrides: toBrandOverrides(event),
+    badgeDesign: toBadgeDesign(event.badgeDesign),
   };
 }

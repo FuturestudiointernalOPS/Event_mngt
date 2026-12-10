@@ -8,6 +8,7 @@ import { enForms } from './en.forms';
 import { enPlatform } from './en.platform';
 import { enAccount } from './en.account';
 import { enStaff } from './en.staff';
+import { enEventTools } from './en.event-tools';
 import { enRegistrations } from './en.registrations';
 import { enSite } from './en.site';
 export const en = {
@@ -24,9 +25,9 @@ export const en = {
 
   'nav.dashboard': 'Dashboard',
   'nav.events': 'Events',
-  'nav.team': 'Team',
-  'nav.branding': 'Branding',
-  'nav.access': 'Access',
+  'nav.team': 'My team',
+  'nav.branding': 'Logo & colours',
+  'nav.access': 'Member rights',
   'nav.reports': 'Reports',
   'nav.signOut': 'Sign out',
   'nav.backToSite': 'Back to public site',
@@ -136,6 +137,7 @@ export const en = {
   ...enSite,
   ...enAccount,
   ...enStaff,
+  ...enEventTools,
   ...enRegistrations,
 } as const;
 

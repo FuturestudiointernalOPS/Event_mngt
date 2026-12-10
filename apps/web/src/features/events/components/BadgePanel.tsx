@@ -1,3 +1,4 @@
+import type { BadgeDesign } from '@event-platform/shared';
 import { LoadingState } from '@/components/ui/states';
 import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,6 +19,8 @@ export interface BadgeHolderInfo {
   name: string;
   eventName: string;
   category: string | null;
+  eventSlug?: string;
+  design?: BadgeDesign | null;
 }
 
 /** The QR a freshly issued badge encodes, drawn locally (no third-party QR service). */

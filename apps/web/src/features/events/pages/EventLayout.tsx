@@ -92,6 +92,7 @@ export default function EventLayout(): JSX.Element {
       label: t("event.tab.networking"),
       show: has("meetings") || has("introductions"),
     },
+    { to: `${base}/visiteurs`, label: t("event.tab.visitors"), show: can("registrations.view") },
     // Outcomes page disabled for now:
     // {
     //   to: `${base}/resultats`,
@@ -126,7 +127,7 @@ export default function EventLayout(): JSX.Element {
         actions={
           <>
             {event.visibility !== "PRIVATE" && event.status !== "DRAFT" ? (
-              <LinkButton to={paths.publicEvent(event.slug)} variant="outline">{t("public.details")}</LinkButton>
+              <LinkButton to={paths.publicEvent(event.slug)} variant="outline">{t("event.viewPublicPage")}</LinkButton>
             ) : null}
             {has("checkin") && can("check_in.operate") ? (
               <LinkButton to={paths.scanner(slug, event.slug)}>{t("checkin.openScanner")}</LinkButton>

@@ -159,3 +159,14 @@ at the Supabase project that holds real data.
 registrations, check-ins, showcase, meetings, introductions and outcomes.
 The accounts use `DEMO_PASSWORD`, or `SEED_ADMIN_PASSWORD`. Never run it on real data.
 
+## Showing the app to people in the same room
+
+`npm run start:salle` is `npm start` opened to the network: it prints `http://<address>:5173`, which
+others on the same Wi-Fi open in their browser. E-mailed links use that address.
+
+- Allow Node to accept connections if macOS asks. Some Wi-Fi networks forbid devices from reaching
+  each other: use a phone hotspot then.
+- It is plain http, so browsers refuse the camera on other devices. Scan from this computer at
+  `http://localhost:5173`, or type the badge reference.
+- It is the development server, on the database of `apps/api/.env`: use it on a trusted network only,
+  and stop it afterwards.

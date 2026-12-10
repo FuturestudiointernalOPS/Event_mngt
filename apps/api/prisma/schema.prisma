@@ -318,6 +318,7 @@ model Organization {
   introductionRequests IntroductionRequest[]
   introductionHistory  IntroductionStatusHistory[]
   reportExports        ReportExport[]
+  eventVisits EventVisit[]
 
   @@map("organizations")
   eventOutcomes EventOutcome[]
@@ -527,6 +528,8 @@ model Event {
   venueName            String?         @map("venue_name")
   venueAddress         String?         @map("venue_address")
   meetingUrl           String?         @map("meeting_url")
+  /// Layout, colours and headline of the badges; null means automatic.
+  badgeDesign          Json?           @map("badge_design")
   // Presentation overrides. Null means "inherit the workspace branding"; the public
   // read model merges whatever is set over the workspace colours.
   bannerUrl            String?         @map("banner_url")
@@ -556,6 +559,7 @@ model Event {
   participantProfiles ParticipantProfile[]
   innovations       Innovation[]
   checkIns          CheckIn[]
+  visits            EventVisit[]
   meetings          Meeting[]
   introductionRequests IntroductionRequest[]
   introductionHistory  IntroductionStatusHistory[]
@@ -704,6 +708,7 @@ model Registration {
   badge        Badge?
   profile      ParticipantProfile?
   checkIns     CheckIn[]
+  visits       EventVisit[]
 
   @@unique([eventId, reference])
   @@index([organizationId, eventId, status])
@@ -1135,4 +1140,26 @@ model EventOutcome {
 
   @@index([organizationId, eventId, kind])
   @@map("event_outcomes")
+}
+
+/// One browser's visits to the public pages of one event.
+model EventVisit {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  visitorId      String   @map("visitor_id") @db.Uuid
+  /// Set once that browser registered; erasing the registration forgets who it was.
+  registrationId String?  @map("registration_id") @db.Uuid
+  page           String
+  visits         Int      @default(1)
+  firstSeenAt    DateTime @default(now()) @map("first_seen_at")
+  lastSeenAt     DateTime @default(now()) @map("last_seen_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registration Registration? @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, visitorId])
+  @@index([organizationId, eventId, lastSeenAt])
+  @@map("event_visits")
 }

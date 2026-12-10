@@ -173,6 +173,8 @@ see `docs/16-capability-authorization.md`.
 | reports | GET | `/workspaces/:slug/events/:eventId/exports` | `reports.view` | `ExportsController.list` |
 | reports | GET | `/workspaces/:slug/exports/:exportId` | `reports.view` | `ExportsController.detail` |
 | reports | GET | `/workspaces/:slug/exports/:exportId/download` | `reports.export` | `ExportsController.download` |
+| visits | POST | `/public/events/:eventSlug/visits` | — | `PublicVisitsController.record` |
+| visits | GET | `/workspaces/:slug/events/:eventId/visits` | `registrations.view` | `VisitsController.list` |
 | workspaces | GET | `/workspaces/:slug/context` | — | `WorkspacesController.context` |
 | workspaces | GET | `/workspaces/:slug/settings` | `organization.view` | `WorkspacesController.settings` |
 | workspaces | PATCH | `/workspaces/:slug/settings` | `organization.edit` | `WorkspacesController.updateSettings` |

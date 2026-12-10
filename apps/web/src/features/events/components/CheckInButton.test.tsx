@@ -28,7 +28,7 @@ describe('CheckInButton', () => {
     );
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Check-in' }));
+    fireEvent.click(screen.getByRole('button', { name: /Entries on the day|Entrées le jour J/ }));
     fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'door@example.org' } });
     expect(screen.queryByRole('combobox')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Send invitation|Envoyer l/ }));

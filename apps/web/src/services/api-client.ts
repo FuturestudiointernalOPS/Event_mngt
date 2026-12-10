@@ -6,6 +6,7 @@ import {
   type ApiError as ApiErrorBody,
   type RefreshResponse,
 } from '@event-platform/shared';
+import { reachableUploads } from '../lib/api-url';
 import { readCookie } from '../lib/cookies';
 import { env } from '../lib/env';
 import { useSessionStore } from '../stores/session.store';
@@ -187,7 +188,7 @@ async function sendEnvelope<T>(
 
   if (text.length > 0) {
     try {
-      payload = JSON.parse(text);
+      payload = JSON.parse(reachableUploads(text, env.apiUrl));
     } catch {
       payload = null;
     }

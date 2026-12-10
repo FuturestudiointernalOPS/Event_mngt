@@ -94,6 +94,14 @@ export class RegistrantSessionService {
     return { registration: { receipt, firstName, lastName, categoryKey } };
   }
 
+  /** The registration this browser made for the event, read from its cookies. */
+  async registrationIdFor(request: Request, eventId: string): Promise<string | null> {
+    const claims =
+      (await this.tokens.read('access', this.cookies.read(request, 'access'))) ??
+      (await this.tokens.read('refresh', this.cookies.read(request, 'refresh')));
+    return claims && claims.eventId === eventId ? claims.registrationId : null;
+  }
+
   forget(response: Response, eventSlug: string): void {
     this.cookies.clear(response, eventSlug);
   }

@@ -12,6 +12,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { ApiRequestError } from '@/services/api-client';
 import { eventsApi } from '@/services/events.api';
 import { EventInfoCard } from '../components/EventInfoCard';
+import { useRecordVisit } from '../use-record-visit';
 
 /**
  * Public event page. Branding is resolved from the event context, so the page is
@@ -20,6 +21,7 @@ import { EventInfoCard } from '../components/EventInfoCard';
 export default function PublicEventPage(): JSX.Element {
   const { eventSlug = '' } = useParams<{ eventSlug: string }>();
   const { t } = useI18n();
+  useRecordVisit(eventSlug, 'event');
 
   const eventQuery = useQuery({
     queryKey: queryKeys.publicEvent(eventSlug),
@@ -84,6 +86,7 @@ export default function PublicEventPage(): JSX.Element {
           </div>
           <EventInfoCard event={event} />
         </main>
+        <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted">{t('visitors.notice')}</p>
       </div>
     </ThemeProvider>
   );

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button } from '@/components/ui/button';
 import { Section } from '@/components/ui/section';
+import { copyText } from '@/lib/clipboard';
+import { publicOrigin } from '@/lib/public-origin';
 import type { TranslationKey } from '@/lib/i18n';
 import type { CheckKey } from '../registration-readiness';
 import { isShareable, shareLinks } from './share-links';
@@ -25,20 +27,19 @@ export function ShareLinks({
   const shareable = isShareable(status, visibility);
 
   async function copy(url: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(url);
-      window.setTimeout(() => setCopied(null), 1800);
-    } catch {
+    if (!(await copyText(url))) {
       notify(`${t('share.copyManually')} ${url}`, 'error');
+      return;
     }
+    setCopied(url);
+    window.setTimeout(() => setCopied(null), 1800);
   }
 
   return (
     <Section title={t('share.title')}>
       {shareable ? null : <p className="mb-3 rounded-brand bg-warning-soft p-3 text-sm text-warning-text">{t('share.notLive')}</p>}
       <ul className="divide-y divide-line">
-        {shareLinks(window.location.origin, slug).map((link) => {
+        {shareLinks(publicOrigin(), slug).map((link) => {
           const blockers = link.key === 'register' ? registrationBlockers : [];
           const enabled = shareable && blockers.length === 0;
           return (

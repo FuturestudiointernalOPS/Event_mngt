@@ -222,6 +222,13 @@ CREATE POLICY registrations_tenant_isolation ON registrations
   USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
   WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
 
+ALTER TABLE event_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_visits FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS event_visits_tenant_isolation ON event_visits;
+CREATE POLICY event_visits_tenant_isolation ON event_visits
+  USING (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = nullif(current_setting('app.current_organization_id', true), '')::uuid);
+
 ALTER TABLE registration_answers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE registration_answers FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS registration_answers_tenant_isolation ON registration_answers;

@@ -12,7 +12,7 @@ export const enForms = {
   'status.CLOSED': 'Closed',
   'intro.approve': 'Approve',
   'intro.close': 'Close the request',
-  'event.tab.outcomes': 'Outcomes',
+  'event.tab.outcomes': 'Event results',
   'outcomes.title': 'Outcomes after the event',
   'outcomes.add': 'Record an outcome',
   'outcomes.empty': 'No outcome recorded yet.',

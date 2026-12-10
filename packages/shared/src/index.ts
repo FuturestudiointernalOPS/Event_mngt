@@ -5,6 +5,8 @@ export * from './contracts/workspace';
 export * from './contracts/event-staff';
 export * from './contracts/staff-activation';
 export * from './contracts/default-registration-form';
+export * from './contracts/badge-design';
+export * from './contracts/visits';
 export * from './contracts/events';
 export * from './contracts/public-catalog';
 export * from './contracts/editions';

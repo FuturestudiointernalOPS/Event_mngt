@@ -1,3 +1,4 @@
+import { badgeDesignOf } from '../badge-design-of';
 import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -114,7 +115,7 @@ export default function RegistrationsTab(): JSX.Element {
                 </dl>
               ) : null}
               {row.status === 'APPROVED' && canViewBadge ? (
-                <BadgePanel slug={slug} eventId={eventId} registrationId={row.id} canManage={canManageBadge} holder={{ name: fullName(row), eventName: event.name, category: row.category?.name ?? null }} />
+                <BadgePanel slug={slug} eventId={eventId} registrationId={row.id} canManage={canManageBadge} holder={{ name: fullName(row), eventName: event.name, category: row.category?.name ?? null, eventSlug: event.slug, design: badgeDesignOf(event) }} />
               ) : null}
             </>
           )}

@@ -5,6 +5,7 @@
  * losing connectivity or closing the browser never loses an attendance record.
  * See docs/09-frontend-architecture.md (Offline check-in).
  */
+import { randomId } from '@/lib/random-id';
 
 export interface QueuedScan {
   id: string;
@@ -59,7 +60,7 @@ function transaction<T>(
 
 export function createScan(eventId: string, badgeToken: string): QueuedScan {
   return {
-    id: crypto.randomUUID(),
+    id: randomId(),
     eventId,
     badgeToken,
     scannedAt: new Date().toISOString(),

@@ -41,6 +41,6 @@ import { RegistrationsService } from './registrations.service';
     RegistrationsRepository,
     RegistrationsErasureRepository,
   ],
-  exports: [RegistrationsService],
+  exports: [RegistrationsService, RegistrantSessionService],
 })
 export class RegistrationsModule {}

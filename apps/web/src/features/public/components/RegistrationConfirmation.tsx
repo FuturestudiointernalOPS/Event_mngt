@@ -1,4 +1,4 @@
-import type { RecognizedRegistration } from '@event-platform/shared';
+import type { BadgeDesign, RecognizedRegistration } from '@event-platform/shared';
 import type { ComponentProps } from 'react';
 import { useI18n } from '@/app/providers/I18nProvider';
 import { Button, LinkButton } from '@/components/ui/button';
@@ -19,7 +19,7 @@ export function RegistrationConfirmation({
   onSomeoneElse,
 }: {
   confirmation: Confirmation;
-  event: ComponentProps<typeof EventActions>['event'];
+  event: ComponentProps<typeof EventActions>['event'] & { badgeDesign?: BadgeDesign | null };
   eventSlug: string;
   eventName: string;
   categoryName: string | null;
@@ -40,6 +40,8 @@ export function RegistrationConfirmation({
             payload={receipt.badgeCode}
             reference={receipt.reference}
             eventName={eventName}
+            eventSlug={eventSlug}
+            design={event.badgeDesign}
             name={`${firstName} ${lastName}`}
             category={categoryName}
           />

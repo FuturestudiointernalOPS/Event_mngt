@@ -24,6 +24,12 @@ describe('toEventUpdate', () => {
     });
   });
 
+  it('forgets the badge design only when asked to', () => {
+    expect(toEventUpdate({ badgeDesign: null })).toHaveProperty('badgeDesign');
+    expect(toEventUpdate({})).not.toHaveProperty('badgeDesign');
+    expect(toEventUpdate({ badgeDesign: { template: 'night' } })).toEqual({ badgeDesign: { template: 'night' } });
+  });
+
   it('treats a colour missing from the object as inherited', () => {
     expect(toEventUpdate({ brandOverrides: { accentColor: '#123456' } })).toEqual({
       brandPrimaryColor: null,

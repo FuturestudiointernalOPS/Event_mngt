@@ -32,6 +32,7 @@ function eventRow(overrides: Partial<EventWithModules> = {}): EventWithModules {
     brandPrimaryColor: null,
     brandSecondaryColor: null,
     brandAccentColor: null,
+    badgeDesign: null,
     registrationOpensAt: null,
     registrationClosesAt: null,
     publishedAt: null,

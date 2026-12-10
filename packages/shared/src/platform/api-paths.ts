@@ -86,6 +86,7 @@ export const API_PATHS = {
     context: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}/context`,
     detail: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}`,
     metrics: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}/metrics`,
+    visits: (eventSlug: string) => `${API_BASE_PATH}/public/events/${eventSlug}/visits`,
   },
 
   reports: {

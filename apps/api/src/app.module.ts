@@ -42,6 +42,7 @@ import { PlatformModule } from './modules/platform/platform.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { RegistrationFormsModule } from './modules/registration-forms/registration-forms.module';
 import { RegistrationsModule } from './modules/registrations/registrations.module';
+import { VisitsModule } from './modules/visits/visits.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 
@@ -88,6 +89,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     BadgesModule,
     CheckInModule,
     RegistrationsModule,
+    VisitsModule,
     ProfilesModule,
     ParticipantPortalModule,
     ParticipantsModule,

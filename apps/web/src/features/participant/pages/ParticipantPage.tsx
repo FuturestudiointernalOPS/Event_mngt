@@ -73,7 +73,7 @@ export default function ParticipantPage(): JSX.Element {
 
           {tab === 'badge' ? (
             <>
-              <BadgeCard eventName={data.event.name} payload={data.badge.qrPayload} name={`${data.person.firstName} ${data.person.lastName}`} category={data.category?.name ?? null} reference={data.badge.reference} />
+              <BadgeCard eventName={data.event.name} eventSlug={data.event.slug} design={data.event.badgeDesign} payload={data.badge.qrPayload} name={`${data.person.firstName} ${data.person.lastName}`} category={data.category?.name ?? null} reference={data.badge.reference} />
               <p className="text-center text-xs text-muted" role="status">{data.checkedIn ? t('participant.checkedIn') : t('participant.showBadge')}</p>
             </>
           ) : null}

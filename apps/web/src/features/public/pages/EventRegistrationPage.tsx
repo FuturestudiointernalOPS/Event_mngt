@@ -1,3 +1,4 @@
+import { randomId } from '@/lib/random-id';
 import { paths } from '@/lib/paths';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import { RegistrationConfirmation } from '../components/RegistrationConfirmation
 import { StepIndicator } from '../components/StepIndicator';
 import { formAnswers, identityForm, identityProblems, readIdentity } from '../registration-identity';
 import { useMyRegistration } from '../use-my-registration';
+import { useRecordVisit } from '../use-record-visit';
 
 type Answer = RegistrationAnswerValue;
 
@@ -43,8 +45,9 @@ export default function EventRegistrationPage(): JSX.Element {
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const mine = useMyRegistration(eventSlug);
+  useRecordVisit(eventSlug, 'registration');
   // One key per form instance: a double click or a retry after a timeout cannot register twice.
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey, setIdempotencyKey] = useState(() => randomId());
 
   if (context.isLoading || form.isLoading || mine.isLoading) return <LoadingState label={t('common.loading')} />;
   if (context.data && form.isError) {
@@ -75,7 +78,7 @@ export default function EventRegistrationPage(): JSX.Element {
     setAnswers({});
     setConsents({});
     setCategoryKey('');
-    setIdempotencyKey(crypto.randomUUID());
+    setIdempotencyKey(randomId());
   }
 
   async function submit(event: React.FormEvent): Promise<void> {
@@ -147,6 +150,7 @@ export default function EventRegistrationPage(): JSX.Element {
                 ) : (
                   <form className="space-y-5" onSubmit={(e) => void submit(e)} noValidate>
                     <p className="text-sm text-muted">{t('site.reg.required')}</p>
+                    <p className="text-xs text-muted">{t('visitors.notice')}</p>
                     {data.categories.length > 0 ? (
                       <Field label={t('reg.category')} htmlFor="category">
                         <Select id="category" value={categoryKey} onChange={(e) => setCategoryKey(e.target.value)}>

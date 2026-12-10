@@ -47,6 +47,7 @@ function publicRow(overrides: Partial<PublicEventContextRow> = {}): PublicEventC
     brandPrimaryColor: null,
     brandSecondaryColor: null,
     brandAccentColor: null,
+    badgeDesign: null,
     organization: {
       slug: 'acme',
       name: 'Acme',

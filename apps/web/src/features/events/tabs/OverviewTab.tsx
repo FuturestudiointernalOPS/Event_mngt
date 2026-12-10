@@ -1,3 +1,4 @@
+import { BadgeDesigner } from '../components/BadgeDesigner';
 import { paths } from '@/lib/paths';
 import { confirmAction } from '@/stores/feedback.store';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -80,6 +81,7 @@ export default function OverviewTab(): JSX.Element {
 
       {canEdit && editable ? <EventDetailsForm slug={slug} event={event} onSaved={refresh} /> : null}
       {canEdit && editable ? <EventAppearance slug={slug} event={event} /> : null}
+      {canEdit && editable && event.enabledModules.includes('registration') ? <BadgeDesigner slug={slug} event={event} /> : null}
     </div>
   );
 }

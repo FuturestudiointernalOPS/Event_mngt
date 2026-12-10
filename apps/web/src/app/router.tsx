@@ -43,6 +43,7 @@ const EventLayout = lazy(() => import('@/features/events/pages/EventLayout'));
 const OverviewTab = lazy(() => import('@/features/events/tabs/OverviewTab'));
 const RegistrationSetupTab = lazy(() => import('@/features/events/tabs/RegistrationSetupTab'));
 const RegistrationsTab = lazy(() => import('@/features/events/tabs/RegistrationsTab'));
+const VisitorsTab = lazy(() => import('@/features/events/tabs/VisitorsTab'));
 const ShowcaseTab = lazy(() => import('@/features/events/tabs/ShowcaseTab'));
 const NetworkingTab = lazy(() => import('@/features/events/tabs/NetworkingTab'));
 const CheckInTab = lazy(() => import('@/features/events/tabs/CheckInTab'));
@@ -125,6 +126,7 @@ export const router = createBrowserRouter([
           { index: true, element: suspended(<OverviewTab />) },
           { path: 'formulaire', element: suspended(<RegistrationSetupTab />) },
           { path: 'inscrits', element: suspended(<RegistrationsTab />) },
+          { path: 'visiteurs', element: suspended(<VisitorsTab />) },
           { path: 'projets', element: suspended(<ShowcaseTab />) },
           { path: 'rencontres', element: suspended(<NetworkingTab />) },
           { path: 'accueil', element: suspended(<CheckInTab />) },

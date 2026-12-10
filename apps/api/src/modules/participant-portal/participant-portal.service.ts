@@ -1,3 +1,4 @@
+import { badgeDesignSchema } from '@event-platform/shared';
 import { Injectable } from '@nestjs/common';
 import {
   badgeQrPayload,
@@ -42,6 +43,7 @@ export class ParticipantPortalService {
               timeZone: true,
               venueName: true,
               venueAddress: true,
+              badgeDesign: true,
               modules: { where: { enabled: true }, select: { moduleKey: true } },
             },
           },
@@ -65,6 +67,7 @@ export class ParticipantPortalService {
           timeZone: row.event.timeZone,
           venueName: row.event.venueName,
           venueAddress: row.event.venueAddress,
+          badgeDesign: badgeDesignSchema.safeParse(row.event.badgeDesign).data ?? null,
         },
         badge: { reference: participant.badgeReference, qrPayload: badgeQrPayload(participant.badgeToken) },
         checkedIn: row.checkIns.length > 0,
